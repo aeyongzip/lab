@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 영상 렌더링 카탈로그 · 직접 렌더 7종 &amp; 외부 참고 재현 22선 · 에용.zip</title>
+<meta name="description" content="같은 32초 영상을 7가지 화풍으로 직접 렌더한 결과와, 외부 참고 22선을 저희가 다시 만든 재현 영상을 6초 루프로 바로 보는 갤러리예요. 카드를 누르면 큰 영상과 팔레트·글꼴·주의점·복사용 요청문이 열려요.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #f6f2ea; --surface: #fffdf8; --ink: #1d1a17; --muted: #554e45; --line: #e2d9cb;
+  --accent: #e2553c; --accent-soft: #fbe3da; --mint: #1f8f80; --mint-soft: #dcf1ec; --code: #f0ebe1;
+  --accent-ink: #b53520; --mint-ink: #126359;
+  --shadow: 0 1px 2px rgba(29,26,23,.06), 0 8px 24px rgba(29,26,23,.08);
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #171412; --surface: #211d1a; --ink: #f1ebe2; --muted: #b3a89b; --line: #3a332d;
+  --accent: #ff8a70; --accent-soft: #3d241d; --mint: #6fd3c4; --mint-soft: #16302c; --code: #2a2521;
+  --accent-ink: #ff8a70; --mint-ink: #6fd3c4;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.35); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #171412; --surface: #211d1a; --ink: #f1ebe2; --muted: #b3a89b; --line: #3a332d;
+  --accent: #ff8a70; --accent-soft: #3d241d; --mint: #6fd3c4; --mint-soft: #16302c; --code: #2a2521;
+  --accent-ink: #ff8a70; --mint-ink: #6fd3c4;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.35); color-scheme: dark }
+* { box-sizing: border-box; }
+html.lock { overflow: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.65 var(--sans); -webkit-text-size-adjust: 100%; }
+img, svg { max-width: 100%; }
+button { font: inherit; color: inherit; }
+code { font-family: var(--mono); font-size: .88em; background: var(--code); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
+a { color: var(--mint-ink); }
+a:focus-visible, button:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-block: 18px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* header */
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding-bottom: 14px; }
+.top-main { min-width: 0; flex: 1 1 520px; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 13px; }
+.back { color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--accent-ink); }
+.brand { font: 600 13px/1 var(--mono); color: var(--accent-ink); letter-spacing: .03em; }
+.brand span { color: var(--muted); }
+h1 { font-size: clamp(24px, 4.2vw, 34px); line-height: 1.2; margin: 8px 0 6px; letter-spacing: -.02em; }
+.subline { margin: 0; color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.subline b { color: var(--ink); font-weight: 600; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.dot.ok { background: var(--mint); }
+.dot.unk { background: var(--accent); }
+.ghost { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; font: 600 13px/1 var(--sans); }
+.ghost:hover { border-color: var(--accent); color: var(--accent-ink); }
+
+/* toolbar */
+.toolbar { position: sticky; top: 0; z-index: 5; margin: 0 -2px 16px; padding: 10px 2px; background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.tb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-width: 0; }
+.seg { display: inline-flex; background: var(--code); border-radius: 10px; padding: 3px; gap: 2px; min-width: 0; }
+.seg button { border: 0; background: transparent; border-radius: 8px; padding: 7px 12px; font: 600 13px/1.1 var(--sans); cursor: pointer; white-space: nowrap; color: var(--muted); }
+.seg button .n { font: 500 11px/1 var(--mono); margin-left: 3px; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.pvt { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 13px; font: 600 13px/1 var(--sans); cursor: pointer; white-space: nowrap; }
+.pvt:hover { border-color: var(--ink); }
+.pvt i { flex: none; width: 10px; height: 11px; }
+.pvt[data-on="1"] i { border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+.pvt[data-on="0"] i { width: 0; height: 0; border-left: 9px solid currentColor; border-top: 5.5px solid transparent; border-bottom: 5.5px solid transparent; }
+.count { margin: 0 0 0 auto; font: 500 12px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+.count b { color: var(--ink); font-size: 14px; margin-right: 2px; }
+.pills { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; padding: 1px; }
+.pills::-webkit-scrollbar { display: none; }
+.pills button { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font: 500 13px/1 var(--sans); cursor: pointer; color: var(--ink); white-space: nowrap; }
+.pills button:hover { border-color: var(--muted); }
+.pills button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+/* gallery */
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.card { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; cursor: pointer; }
+.media { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; margin: 0; overflow: hidden; background: #14110f; cursor: pointer; }
+.media > img, .media > svg, .media > video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.media > video { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.media.live > video { opacity: 1; }
+.media:focus-visible { outline-offset: -3px; }
+.badge { position: absolute; left: 8px; top: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 5px; font: 600 11px/1 var(--sans); border-radius: 999px; padding: 5px 8px; pointer-events: none; }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge.ok { background: #126359; color: #fff; }
+.badge.unk { background: #fffdf8; color: #b53520; box-shadow: 0 0 0 1px rgba(181,53,32,.35); }
+.corner { position: absolute; right: 8px; bottom: 8px; z-index: 1; font: 600 11px/1 var(--sans); font-variant-numeric: tabular-nums; border-radius: 6px; padding: 4px 6px; pointer-events: none; }
+.corner.tc { background: rgba(20,17,14,.72); color: #fff; }
+.corner.concept { background: #fffdf8; color: #554e45; border: 1px dashed #b9ad9c; }
+.foot { display: grid; gap: 4px; padding: 11px 13px 12px; min-width: 0; flex: 1; align-content: start; }
+.title-row { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.card h3 { margin: 0; font-size: 15px; line-height: 1.35; font-weight: 700; letter-spacing: -.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sid { font: 500 11px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+.line1 { margin: 0; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.foot-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; min-width: 0; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); }
+.meta { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+.src { font: 600 11px/1 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.axis { flex: none; font-size: 11px; line-height: 1; border: 1px solid var(--line); border-radius: 5px; padding: 3px 6px; color: var(--ink); background: var(--bg); }
+.acts { display: inline-flex; gap: 6px; margin-left: auto; flex: none; }
+.mini { display: inline-flex; align-items: center; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 7px; padding: 5px 9px; font: 600 12px/1 var(--sans); cursor: pointer; text-decoration: none; white-space: nowrap; }
+.mini:hover { border-color: var(--ink); }
+.mini.done { background: var(--mint-ink); border-color: var(--mint-ink); color: var(--surface); }
+.divider { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); margin: 6px 0 -4px; }
+.divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.divider b { color: var(--ink); }
+.empty { text-align: center; color: var(--muted); padding: 40px 12px; border: 1px dashed var(--line); border-radius: 14px; }
+.empty button { margin-top: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: box-shadow .2s, transform .2s, border-color .2s; }
+  .media > img, .media > svg { transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+  .media > video { transition: transform .45s cubic-bezier(.2,.7,.2,1), opacity .3s; }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--line) 50%, var(--muted)); }
+  .card:hover .media > img, .card:hover .media > svg, .card:hover .media > video { transform: scale(1.045); }
+  .seg button, .pills button, .mini, .ghost, .pvt { transition: background-color .15s, border-color .15s, color .15s; }
+}
+
+/* accordions */
+.below { margin-top: 40px; display: grid; gap: 12px; }
+.acc { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; scroll-margin-top: 12px; min-width: 0; }
+.acc > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 15px 18px; font-weight: 600; font-size: 16px; }
+.acc > summary::-webkit-details-marker { display: none; }
+.acc > summary .num { font: 600 12px/1 var(--mono); color: var(--accent-ink); }
+.acc > summary small { font-weight: 400; color: var(--muted); font-size: 13px; }
+.acc > summary::after { content: "+"; margin-left: auto; font: 600 20px/1 var(--mono); color: var(--accent-ink); flex: none; }
+.acc[open] > summary::after { content: "−"; }
+.acc-body { padding: 0 18px 20px; min-width: 0; }
+.acc-body > :first-child { margin-top: 0; }
+.acc img.sheet { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.cap { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+h4 { font-size: 13px; margin: 22px 0 8px; letter-spacing: .02em; color: var(--muted); }
+ol, ul { margin: 0; padding-left: 22px; }
+li { margin: 3px 0; }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; counter-reset: s; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.steps li { counter-increment: s; background: var(--bg); border-radius: 12px; padding: 13px 15px; margin: 0; }
+.steps li::before { content: "0" counter(s); display: block; font: 700 20px/1 var(--mono); color: var(--accent-ink); margin-bottom: 6px; }
+.steps b { display: block; margin-bottom: 2px; }
+.steps p { margin: 0; font-size: 14px; }
+.vs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.bad { background: var(--bg); border-radius: 12px; padding: 13px 15px; border-left: 4px solid var(--accent); font-size: 14px; }
+.plabel { font: 600 12px/1.3 var(--mono); color: var(--muted); display: block; margin-bottom: 8px; }
+.bad .plabel { color: var(--accent-ink); }
+.good .plabel { color: var(--mint-ink); }
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; margin: 0; }
+.roles div { background: var(--mint-soft); border-radius: 12px; padding: 11px 14px; min-width: 0; }
+.roles dt { font-weight: 600; color: var(--mint-ink); font-size: 14px; }
+.roles dd { margin: 3px 0 0; font-size: 14px; }
+.files { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.files li { display: grid; grid-template-columns: minmax(0, 290px) minmax(0, 1fr); gap: 4px 16px; align-items: baseline; margin: 0; background: var(--bg); border-radius: 12px; padding: 11px 14px; }
+.files a { font-weight: 600; overflow-wrap: anywhere; }
+.files a code { background: none; padding: 0; color: inherit; }
+.files span { font-size: 14px; min-width: 0; }
+.warn li::marker { color: var(--accent-ink); }
+.tips li { margin: 8px 0; }
+.claim { display: inline-block; font: 600 11px/1 var(--sans); color: var(--accent-ink); background: var(--accent-soft); border-radius: 5px; padding: 3px 6px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+
+/* prompt boxes */
+.prompt { background: var(--code); border-radius: 12px; padding: 12px 14px; position: relative; min-width: 0; }
+.prompt .plabel { padding-right: 96px; }
+.prompt p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.65; }
+.prompt + .prompt { margin-top: 10px; }
+.prompt .mini { position: absolute; top: 9px; right: 10px; }
+.ph { color: var(--accent-ink); font-weight: 600; }
+
+/* modal */
+dialog.detail { padding: 0; border: 0; border-radius: 18px; background: var(--surface); color: var(--ink); width: min(1060px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; box-shadow: 0 30px 90px rgba(0,0,0,.4); }
+dialog.detail::backdrop { background: rgba(20,17,14,.58); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.d-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px 14px; padding: 12px 16px 12px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.d-head .d-title { min-width: 0; flex: 1; }
+.d-kicker { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font: 500 12px/1.2 var(--sans); color: var(--muted); }
+.d-kicker .src { font-size: 11px; }
+.tag { display: inline-flex; align-items: center; gap: 5px; font: 600 11px/1 var(--sans); border-radius: 999px; padding: 4px 8px; }
+.tag.ok { background: var(--mint-soft); color: var(--mint-ink); }
+.tag.unk { background: var(--accent-soft); color: var(--accent-ink); }
+.tag.lic { background: var(--code); color: var(--ink); font-family: var(--mono); }
+.d-head h2 { margin: 5px 0 0; font-size: clamp(18px, 3vw, 22px); line-height: 1.3; letter-spacing: -.01em; }
+.d-head h2 .sid { margin-left: 8px; font-size: 12px; }
+.close { flex: none; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 8px 14px; font: 600 14px/1 var(--sans); cursor: pointer; }
+.close:hover { border-color: var(--ink); }
+.d-body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; padding: 18px 20px 22px; }
+.d-media { min-width: 0; }
+.frame { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #14110f; }
+.frame > img, .frame > svg, .frame > video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.frame .badge { left: 10px; top: 10px; }
+.frame .corner { top: 10px; right: 10px; bottom: auto; }
+.d-scenes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 10px; background: var(--code); border-radius: 12px; padding: 4px; }
+.d-scenes button { border: 0; background: transparent; border-radius: 9px; padding: 8px 6px; font: 600 13px/1.25 var(--sans); cursor: pointer; color: var(--muted); min-width: 0; }
+.d-scenes button small { display: block; font: 500 11px/1.3 var(--mono); margin-top: 2px; }
+.d-scenes button[aria-pressed="true"] { background: var(--surface); color: var(--accent-ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.d-cap { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.d-info { min-width: 0; font-size: 14px; }
+.d-info .lead { margin: 0 0 12px; font-size: 15px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; padding: 0; list-style: none; }
+.chips li { display: inline-flex; align-items: center; gap: 6px; margin: 0; font: 500 11.5px/1 var(--mono); color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px 3px 3px; }
+.chips i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.18); flex: none; }
+.kv { margin: 12px 0 0; display: grid; gap: 8px; }
+.kv div { background: var(--bg); border-radius: 10px; padding: 9px 12px; min-width: 0; }
+.kv dt { font-size: 12px; color: var(--muted); }
+.kv dd { margin: 2px 0 0; }
+.kv .warnrow dt { color: var(--accent-ink); }
+.kv small { display: inline-block; font: 600 10.5px/1 var(--mono); color: var(--mint-ink); background: var(--mint-soft); border-radius: 5px; padding: 3px 5px; margin-left: 4px; vertical-align: 1px; }
+.kv small.ed { color: var(--accent-ink); background: var(--accent-soft); }
+.notice { border: 1.5px dashed var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 11px 14px; margin-top: 12px; font-size: 13.5px; }
+.notice p { margin: 0 0 4px; }
+.notice p:last-child { margin: 0; }
+.notice b { color: var(--accent-ink); }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; font: 600 14px/1 var(--sans); border-radius: 10px; padding: 10px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.d-prompts { grid-column: 1 / -1; min-width: 0; }
+.manual { margin: 0 0 12px; border: 1.5px solid var(--accent); border-radius: 12px; padding: 12px; background: var(--surface); }
+.manual label { display: block; font: 600 12px/1.4 var(--mono); color: var(--accent-ink); margin-bottom: 6px; }
+/* 16px keeps iOS Safari from zooming when the field takes focus */
+.manual textarea { display: block; width: 100%; min-height: 8em; resize: vertical; margin: 0; background: var(--code); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: 16px/1.55 var(--sans); }
+.manual .mini { margin-top: 8px; }
+
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 36px; }
+footer p { margin: 0 0 6px; }
+
+@media (max-width: 959px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+@media (max-width: 760px) {
+  .d-body { grid-template-columns: minmax(0, 1fr); padding: 14px 14px 18px; gap: 14px; }
+  .files li { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 599px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .top { align-items: flex-start; }
+  .tb-row.r1 .seg { flex: 1 1 100%; }
+  .tb-row.r1 .seg button { flex: 1; padding-inline: 6px; }
+  .d-scenes button { padding-inline: 3px; font-size: 12px; }
+  dialog.detail { width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: 18px 18px 0 0; }
+  .d-head { padding: 10px 12px 10px 14px; }
+  .acc > summary { padding: 14px; font-size: 15px; }
+  .acc-body { padding: 0 14px 16px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="top-main">
+    <div class="crumbs"><a class="back" href="../">← 에용.zip 실험 따라 하기</a><span class="brand">에용<span>.zip / rendering</span></span></div>
+    <h1>AI 영상 렌더링 카탈로그</h1>
+    <p class="subline"><span><span class="dot ok"></span><b>직접 렌더 7</b> 같은 32초 영상을 직접 렌더해 확인한 화풍 · 6초 루프</span><span><span class="dot unk"></span><b>외부 참고 22</b> 외부 자료의 개념을 저희가 다시 만든 재현 영상 · 원본은 확인 못 함</span></p>
+  </div>
+  <a class="ghost" href="#sec-howto" data-open="sec-howto sec-skill">사용법 · 스킬 펼치기 ↓</a>
+</header>
+
+<main>
+<section id="gallery" aria-label="렌더링 갤러리">
+  <div class="toolbar">
+    <div class="tb-row r1">
+      <div class="seg" role="group" aria-label="출처로 거르기">
+        <button type="button" data-src="all" aria-pressed="true">전체 <span class="n">(29)</span></button>
+        <button type="button" data-src="direct" aria-pressed="false">직접 렌더 <span class="n">(7)</span></button>
+        <button type="button" data-src="ext" aria-pressed="false">외부 참고 <span class="n">(22)</span></button>
+      </div>
+      <button type="button" class="pvt" id="pvToggle" data-on="1"><i aria-hidden="true"></i><span>미리보기 멈춤</span></button>
+      <p class="count" aria-live="polite"><b id="count">29</b>개 표시 중</p>
+    </div>
+    <div class="pills" role="group" aria-label="축·주제로 거르기">
+      <button type="button" data-key="all" aria-pressed="true">전체</button>
+      <button type="button" data-key="style" aria-pressed="false">화풍</button>
+      <button type="button" data-key="motion" aria-pressed="false">모션</button>
+      <button type="button" data-key="structure" aria-pressed="false">영상 구성</button>
+      <button type="button" data-key="info" aria-pressed="false">정보·수치</button>
+      <button type="button" data-key="game" aria-pressed="false">게임·도전</button>
+      <button type="button" data-key="history" aria-pressed="false">역사·수사</button>
+      <button type="button" data-key="immersive" aria-pressed="false">몰입·친근</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden><p>이 조건에 맞는 카드가 없어요.</p><button type="button" class="mini" id="reset">필터 초기화</button></div>
+  <noscript><p class="empty">갤러리는 자바스크립트로 그려져요. 아래 <a href="#sec-compare">7종 비교 시트</a>에서 직접 렌더 7종을 한 번에 볼 수 있어요.</p></noscript>
+</section>
+
+<div class="below">
+  <details class="acc" id="sec-compare">
+    <summary><span class="num">01</span>7종 한눈에 비교 시트 보기 <small>5개 시점 × 7종</small></summary>
+    <div class="acc-body">
+      <img class="sheet" src="assets/style-compare-sheet.jpg" width="1600" height="1178" loading="lazy" decoding="async" alt="7가지 화풍을 같은 5개 시점(1.0초, 7.2초, 13.0초, 24.3초, 31.0초)으로 나란히 놓은 비교 시트">
+      <p class="cap">위에서부터 잉크 기준본, 정보 그래픽(클린 인포), 소프트 플랫, 픽셀 퀘스트, 빈티지 판화, 클레이 디오라마, 시네마틱 누아르 순서예요. 모두 1920×1080, 30fps, 961프레임짜리 같은 훅이에요.</p>
+    </div>
+  </details>
+
+  <details class="acc" id="sec-howto">
+    <summary><span class="num">02</span>사용 방법 · 4단계 따라 하기 · 2차 수정 &amp; 오케스트레이션 팁</summary>
+    <div class="acc-body">
+      <ol class="steps">
+        <li><b>스킬 폴더 배치</b><p>아래 <a href="#sec-skill" data-open="sec-skill">스킬 파일</a>을 <code>video-style-renderer</code> 폴더째 쓰는 에이전트의 스킬 위치(예: Claude Code는 <code>.claude/skills/</code>)에 넣고, 갤러리 카드에서 화풍 요청문을 복사해요.</p></li>
+        <li><b>스틸 먼저 확인</b><p><code>--stills</code>로 시작·중간·끝 정지컷과 휴대폰 크기 시트부터 받아요. 전체 렌더는 이게 괜찮을 때만 해요.</p></li>
+        <li><b>좌표·규칙으로 2차 수정</b><p>“예쁘게”보다 시점, 좌표, 지킬 규칙을 말해요. 글자·숫자는 <code>x 64–1856</code>, <code>y &lt; 880</code> 안이 기준이에요.</p></li>
+        <li><b>전체 렌더 &amp; QA</b><p>전체 렌더 뒤 자동 QA로 디코드·프레임·음성·자막을 검사해 보고서를 남기고, 마지막엔 사람이 처음부터 끝까지 보고 들어요.</p></li>
+      </ol>
+
+      <h4>2차 수정 요청, 이렇게 해 보세요</h4>
+      <div class="vs">
+        <div>
+          <div class="prompt good"><span class="plabel">좋은 요청 · 시점 + 좌표 + 규칙</span><p class="ptext">장면 2(00:23)에서 102.54 WETH 카드가 화면 오른쪽 끝에 붙어 있어. 카드 전체를 x 64–1856, y 880 위쪽 안으로 옮기고, ‘풀 총인출’ 라벨은 숫자 바로 위에 붙여 둬. 9.37 WETH는 별도 카드로 두고, 음성·자막 타이밍은 건드리지 마. 수정한 뒤 --stills 정지컷만 다시 보여 줘.</p><button class="mini pcopy" type="button">복사</button></div>
+          <div class="prompt good"><span class="plabel">좋은 요청 · 결말 고정</span><p class="ptext">결말의 9.37 WETH와 ‘≈ $12,000 · 당시 시세’는 마지막 1.5초(45프레임 이상) 동안 크기·위치·회전·글자가 변하지 않게 고정해 줘. 오디오가 페이드아웃돼도 화면은 흐리게 하지 마.</p><button class="mini pcopy" type="button">복사</button></div>
+        </div>
+        <div class="bad">
+          <span class="plabel">피해야 할 모호한 요청</span>
+          <ul>
+            <li>“좀 더 예쁘게 해 줘.” — 무엇을 어디서 바꿀지 알 수 없어요.</li>
+            <li>“숫자가 잘 안 보여.” — 어느 장면, 어떤 숫자인지 빠졌어요.</li>
+            <li>“전체적으로 느낌 있게 다시.” — 전부 다시 렌더하느라 시간·할당량만 들어요.</li>
+            <li>“자막도 알아서 맞춰 줘.” — 맞춰 둔 음성·자막 타이밍이 깨질 수 있어요.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h4>Mixdog 멀티모델 오케스트레이션 · 4역할</h4>
+      <dl class="roles">
+        <div><dt>PM</dt><dd>요청을 작업으로 쪼개고, 범위와 완료 기준을 정해요.</dd></div>
+        <div><dt>Worker</dt><dd>화풍 코드와 에셋을 만들고 정지컷을 렌더해요.</dd></div>
+        <div><dt>Heavy-Moonshot Worker</dt><dd>전체 렌더나 큰 수정처럼 무겁고 오래 걸리는 작업을 맡아요.</dd></div>
+        <div><dt>Independent Reviewer</dt><dd>만든 쪽과 따로, 정지컷과 최종본을 독립적으로 검수해요.</dd></div>
+      </dl>
+      <p class="cap">역할마다 어떤 LLM을 붙일지는 Mixdog 설정에서 정해요. 만든 모델과 검수하는 모델을 나누는 게 핵심이에요.</p>
+
+      <h4>주의할 점</h4>
+      <ul class="warn">
+        <li>렌더와 이미지 생성은 계정의 비용·할당량을 써요. 정지컷으로 먼저 확인하면 전체 렌더 횟수를 줄일 수 있어요.</li>
+        <li>자동 QA는 그림에 박힌 글자나 휴대폰 가독성까지 판단하지 못해요. 마지막엔 꼭 사람이 처음부터 끝까지 재생하고 들어 보세요.</li>
+        <li>외부 참고 자료는 각 출처의 라이선스와 출처 표시 조건을 직접 확인한 뒤 쓰세요.</li>
+        <li>예시 영상의 달러 금액은 당시 시세로 환산한 값이고, 실제로 받은 돈이 아니에요.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="acc" id="sec-skill">
+    <summary><span class="num">03</span>공개 스킬 (video-style-renderer) 5개 파일 &amp; 한 줄 시작</summary>
+    <div class="acc-body">
+      <p>아래 5개 파일을 같은 폴더 구조 그대로 내려받아 <code>video-style-renderer/</code> 폴더에 넣으면 돼요. 먼저 <code>SKILL.md</code>를 열어 보면 전체 흐름이 보여요.</p>
+      <div class="prompt"><span class="plabel">한 줄로 시작하기</span><p class="ptext">video-style-renderer 스킬의 SKILL.md를 처음부터 끝까지 따라서, 이 영상을 [화풍 ID] 화풍으로 바꾸되 --stills 정지컷과 휴대폰 시트부터 보여 줘.</p><button class="mini pcopy" type="button">복사</button></div>
+      <ul class="files">
+        <li><a href="./skill/SKILL.md"><code>SKILL.md</code></a><span>스킬 본문이에요. 7가지 화풍 고르기, 준비물과 사용자 승인, 5단계 절차, 자주 걸리는 함정과 검증을 담았어요.</span></li>
+        <li><a href="./skill/references/style-contract.md"><code>references/style-contract.md</code></a><span>시간·화면 계약이에요. <code>beats.json</code> 쓰는 법, 안전 영역과 읽는 시간, 여러 화풍을 나눠 맡는 법.</span></li>
+        <li><a href="./skill/references/styles-catalog.md"><code>references/styles-catalog.md</code></a><span>일곱 화풍 카탈로그예요. 화풍마다 팔레트, 글꼴, 모션을 정할 때 봐요.</span></li>
+        <li><a href="./skill/references/prompts-and-qa.md"><code>references/prompts-and-qa.md</code></a><span>바로 쓰는 요청문(기존 클립 바꾸기·새 클립), 실패 부분만 고치는 2차 요청, 자동 QA와 독립 검수 기준이에요.</span></li>
+        <li><a href="./skill/scripts/check-beats-contract.mjs"><code>scripts/check-beats-contract.mjs</code></a><span>렌더 전에 <code>beats.json</code>이 계약을 지키는지 검사하는 Node 스크립트예요. 작업본에서 <code>node &lt;스킬폴더&gt;/scripts/check-beats-contract.mjs edit/beats.json</code>처럼 실행하면 PASS나 FAIL을 알려 줘요. <code>&lt;스킬폴더&gt;</code>는 <code>video-style-renderer</code> 폴더를 넣은 위치예요.</span></li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="acc" id="sec-workflow">
+    <summary><span class="num">04</span>모션 작업 흐름 팁 · 여섯 관문 &amp; 숫자로 고치기 <small>@woodxbt 님 글 요약</small></summary>
+    <div class="acc-body">
+      <p class="cap">출처: <a href="https://x.com/woodxbt/status/2130694007047032835" target="_blank" rel="noopener noreferrer">@woodxbt 님의 X 글 “Fable 5.2 Motion Studio: More Films, Less Usage” ↗</a> — 원문을 옮기지 않고 저희 말로 요약했어요. <span class="claim">제작자 주장</span> 표시가 붙은 숫자는 글쓴이가 밝힌 값이고, 이 랩에서 다시 재 보지는 않았어요.</p>
+
+      <h4>여섯 관문 · 앞 관문을 통과해야 다음으로 가요</h4>
+      <ol class="steps">
+        <li><b>숫자로 쓴 요청서</b><p>길이·프레임·시점·크기를 말 대신 숫자로 적어 둬요.</p></li>
+        <li><b>스타일 프레임 한 장</b><p>화풍을 정지 프레임 한 장으로 먼저 정하고 승인받아요.</p></li>
+        <li><b>핵심 정지컷 시트</b><p>주요 순간의 정지컷을 한 장짜리 시트로 모아 확인해요.</p></li>
+        <li><b>만들기</b><p>승인된 프레임을 기준으로 장면을 짜요.</p></li>
+        <li><b>모션 QA</b><p>움직임의 경로·간격·멈춤을 따로 검사해요.</p></li>
+        <li><b>스크립트로 렌더</b><p>렌더는 스크립트에 맡겨요. 모델이 진행 막대를 지켜보며 할당량을 쓰지 않게 해요.</p></li>
+      </ol>
+
+      <h4>확인과 수정을 싸게 하는 법</h4>
+      <ul class="tips">
+        <li><b>스크린샷 여러 장 대신 컨택트 시트 한 장.</b> 글쓴이 계산으로는 1920×1080 정지컷 8장이 약 21,528토큰, 1600×450 시트 한 장이 약 986토큰이라 약 22배 적게 든다고 해요.<span class="claim">제작자 주장</span></li>
+        <li><b>어니언 스킨.</b> 여러 프레임을 흐리게 겹쳐 한 장에서 움직임의 경로·간격·오버슈트를 한눈에 봐요.</li>
+        <li><b>수정 메모는 숫자로.</b> 숫자로 쓴 메모는 한 번 고치면 끝나지만, 모호한 메모는 장면을 통째로 다시 쓰게 만든다고 해요.<span class="claim">제작자 주장</span></li>
+      </ul>
+      <div class="prompt good"><span class="plabel">숫자로 쓴 수정 메모 예시</span><p class="ptext">2.4초에서 제목이 40px 낮고 6프레임 늦게 나와. 제목을 40px 올리고 2.3초에 시작하게 해 줘. 다른 건 아무것도 바꾸지 마.</p><button class="mini pcopy" type="button">복사</button></div>
+
+      <h4>렌더를 믿을 수 있게 만드는 습관</h4>
+      <ul class="tips">
+        <li><b>시드를 고정한 무작위.</b> 흩날림·흔들림 같은 무작위 값에 시드를 정해 두면 몇 번을 렌더해도 같은 결과가 나와요.</li>
+        <li><b>BT.709 변환과 태그.</b> 인코딩할 때 BT.709 출력 행렬로 색을 변환하고, 파일에도 같은 BT.709 색 정보를 붙여요. 두 가지가 맞아야 재생기에서 빨강이 탁해지지 않아요. 태그만 붙여서는 고쳐지지 않아요.</li>
+        <li><b>화면 비율마다 다시 렌더.</b> 16:9를 잘라 9:16을 만들지 말고 비율별로 다시 렌더해요. 세로 피드에서는 위 10%와 아래 18%를 비워 둬요.</li>
+        <li><b>소리가 시계.</b> 박자와 단어 타임스탬프로 컷과 자막 시점을 정하고, 그림이 소리보다 1프레임 먼저 나오게 맞춰요.</li>
+        <li><b>최종 렌더 전 점검.</b> 화면이 멈춰 버린 구간(프리즈)과 루프 이음새를 먼저 검사해요.</li>
+      </ul>
+    </div>
+  </details>
+</div>
+</main>
+
+<footer>
+  <p><b>확인 못 함</b> 표시는 나쁘거나 틀렸다는 뜻이 아니라, 이 랩에서 원본을 처음부터 끝까지 직접 실행해 보지 않았다는 뜻이에요. 외부 참고 카드의 영상은 원본 화면이 아니라 저희가 설명을 바탕으로 다시 만든 재현이에요. 재현 영상이 아직 준비되지 않은 카드는 저희가 그린 컨셉 도식으로 대신 보여 드려요.</p>
+  <p>다른 제작자의 작품과 도구는 각 링크의 라이선스와 출처 표시 조건을 직접 확인한 뒤 쓰세요. 이 페이지는 에용.zip이 만든 안내이고, 각 서비스의 공식 페이지가 아니에요.</p>
+  <p>직접 렌더 미리보기는 2026년 12월 에용.zip 화풍 랩에서 같은 32초 훅을 화풍별로 렌더한 영상에서 6초씩 잘라 낸 루프와 정지컷이에요. 여러분 환경에서는 결과가 다를 수 있어요.</p>
+  <p>미리보기는 소리 없이 화면에 보일 때만 재생되고, 화면 밖으로 나가면 멈춰요. 움직임 줄이기 설정을 켠 기기에서는 멈춘 상태로 시작해요.</p>
+</footer>
+</div>
+
+<dialog class="detail" id="detail" aria-labelledby="dTitle">
+  <div class="d-head">
+    <div class="d-title"><div class="d-kicker" id="dKicker"></div><h2 id="dTitle"></h2></div>
+    <button type="button" class="close" data-close>닫기</button>
+  </div>
+  <div class="d-body" id="dBody"></div>
+</dialog>
+
+<script>
+(() => {
+  const SCENES = {
+    intro: { label: '도입', tc: '0:02', ftc: '00:02.0', cap: '도입: 풀 총인출과 지갑 순유입이 다르다는 걸 먼저 보여 주는 장면이에요.' },
+    compare: { label: '대조', tc: '0:23', ftc: '00:23.0', cap: '대조: 공개 거래 영수증을 열어 소문의 숫자와 지갑 순유입을 나눠 보는 장면이에요.' },
+    payoff: { label: '결말', tc: '0:31', ftc: '00:31.2', cap: '결말: 지갑 순유입 9.37 WETH와 ≈ $12,000 · 당시 시세를 멈춰 두는 장면이에요.' }
+  };
+  const KEYS = { style: '화풍', motion: '모션', structure: '영상 구성', info: '정보·수치', game: '게임·도전', history: '역사·수사', immersive: '몰입·친근' };
+  const STYLES = [
+    { id: 'ink', file: 'ink-baseline', loop: [19, 25], loopNote: '전개: 공개 거래 영수증을 돋보기로 살핀 뒤, 총인출 102.54 WETH와 지갑 순유입 9.37 WETH 사이에 ≠ 표시가 뜨는 구간이에요.', name: '기본 잉크', sub: '채널 기본 · 굵은 잉크 외곽선의 셀 삽화', topics: ['info', 'immersive'],
+      palette: [['#14171C', '잉크'], ['#EDE5D2', '종이'], ['#285C82', '코발트'], ['#E5A93A', '금'], ['#DF3842', '주홍'], ['#2CC295', '민트']],
+      fonts: 'Pretendard(라벨·자막) · IBM Plex Mono(수치)',
+      fit: '채널의 다른 영상과 톤을 맞춰야 할 때, 실제 캡처·영수증과 삽화를 섞어 설명할 때.',
+      caveat: '기본 무대가 카메라 드리프트와 잉크 그레인을 함께 붙여요. 다른 화풍으로 갈 땐 이 무대로 감싸지 말고 화풍 전용 무대로 바꿔야 해요.',
+      look: '굵고 일정한 #14171C 잉크 외곽선, 단순한 도형과 단색 셀 면, 종이 바탕과 하드 섀도우로 그려 줘.',
+      rule: '기본 잉크 무대(카메라 드리프트·잉크 그레인)를 그대로 써도 돼.' },
+    { id: 'clean-info', file: 'clean-info', loop: [26, 32], loopNote: '결말: 102칸 격자가 지갑으로 줄어들며 9.37 WETH와 ≈ $12,000만 남는 구간이에요.', name: '클린 인포', sub: '모눈종이 위 선·도형 인포그래픽', topics: ['info'],
+      palette: [['#F4F3EE', '종이'], ['#141414', '잉크'], ['#77756E', '보조'], ['#E4E2DA', '격자'], ['#FFFFFF', '패널'], ['#FF4D1A', '오렌지']],
+      fonts: 'Pretendard 700·800 · IBM Plex Mono Medium(수치)',
+      fit: '수치 비교, 흐름, 면적처럼 구조가 주인공인 해설. 랩 검수에서 정보가 가장 선명했어요.',
+      review: '정보 전달 가장 선명',
+      caveat: '‘AI가 돈 버는 세상?’ 문구가 약 1.1초만 보였고, 카메라가 빠질 때 $130,000+ 윗부분이 잘린 프레임이 있었어요.',
+      look: '모눈종이(50px·250px 격자) 위에 둥근 선 끝의 선·도형 인포그래픽으로, 강조색은 오렌지 #FF4D1A 하나만 써 줘. 그레인·그라디언트는 빼 줘.',
+      rule: '도식 한 장 위를 팬하고 마지막 카메라는 고정해 줘. 상태·환산 고지는 화면 고정 레이어에 둬.' },
+    { id: 'soft-flat', file: 'soft-flat', loop: [0, 6], loopNote: '도입 훅: 102.54와 9.37이 다르다는 질문 뒤로 캐릭터들이 몰려와 “커뮤니티 발칵!”이 뜨는 구간이에요.', name: '소프트 플랫', sub: '외곽선 없는 파스텔 플랫 삽화', topics: ['immersive'],
+      palette: [['#2B2550', '남색 글자'], ['#FFF8EE', '크림'], ['#B49CFF', '라벤더'], ['#7FE0C0', '민트'], ['#FF6F61', '산호'], ['#FFD45E', '노랑'], ['#7CC4FF', '하늘']],
+      fonts: 'Pretendard 700·800 · IBM Plex Mono Medium(수치)',
+      fit: '차가운 수치보다 친근한 안내자가 필요한 입문 설명. 캐릭터 반응으로 다음 단서로 데려갈 때.',
+      caveat: '카메라가 섬을 떠날 때 금액 왼쪽 자리가 잘렸어요. 로봇 포즈가 두 개뿐이라 길게 쓰면 반복이 보여요.',
+      look: '외곽선 없는 파스텔 플랫 삽화로, 둥근 색면과 부드러운 타원 그림자로 대비를 만들어 줘. 친근한 안내 캐릭터를 하나 둬 줘.',
+      rule: '카메라가 장면을 떠날 때도 금액 전체가 화면 안에 남게 해 줘.' },
+    { id: 'pixel-quest', file: 'pixel-quest', loop: [26, 32], loopNote: '결말: 퀘스트 창의 물음표가 풀리며 금색 9.37 WETH와 ≈ $12,000이 뜨는 구간이에요.', name: '픽셀 퀘스트', sub: '16비트 RPG · 퀘스트 창', topics: ['game', 'immersive'],
+      palette: [['#0B0D1C', '배경'], ['#1D2150', '창'], ['#FFF8E7', '글자'], ['#FFD23F', '금'], ['#FF4B5C', '경보'], ['#63E38C', '녹색'], ['#53F2DA', '청록'], ['#F2DCAA', '양피지']],
+      fonts: 'Galmuri11 · Galmuri11 Bold',
+      fit: '단서 수집, 잠금 해제, 검산을 게임 진행처럼 풀 때. 휴대폰에서 결말 숫자의 힘이 가장 셌어요.',
+      review: '휴대폰 결말 숫자 가장 강함',
+      caveat: '40px급 캐릭터는 1920 화면에서 작아 보여요. 창이 많아지면 라벨 없이 숫자만 남는 실수가 한 번 나왔어요.',
+      look: '16비트 RPG 퀘스트 창처럼, 320×180 캔버스에서 정수 픽셀로 그린 뒤 스무딩 없이 6배로 키워 줘. 이중 테두리 창과 금색 숫자를 써 줘.',
+      rule: '창 하나에는 역할 하나만 두고, 라벨 없이 숫자만 남는 창이 없게 해 줘.' },
+    { id: 'vintage-engraving', file: 'vintage-engraving', loop: [3, 9], loopNote: '전개: 회중시계 달린 금고가 “3년 반”을 지나 보물 상자로 열리고 102 이더가 붙는 구간이에요.', name: '빈티지 판화', sub: '동판화 · 세피아 고문서', topics: ['history'],
+      palette: [['#EAD8B4', '종이'], ['#2A190C', '잉크'], ['#5B3A1C', '갈색'], ['#A3241A', '붉은 잉크'], ['#1F4D2C', '장부 녹색']],
+      fonts: 'Nanum Myeongjo Bold·ExtraBold · Nanum Pen Script(손글씨)',
+      fit: '고문서의 단서를 거슬러 올라가는 미스터리·역사 다큐.',
+      caveat: '샘플 용량이 101 MB로 다른 화풍(약 10–30 MB)보다 훨씬 컸어요. 질문 문구가 1.8초 미만이었고 물음표와 겹쳤어요.',
+      look: '19세기 동판화풍 세피아 고문서로, 교차 해칭을 쓰고 붉은 잉크 원·밑줄은 손그림 선으로 따로 그려 줘. 필름 그레인이 글자를 흔들지 않게 해 줘.',
+      rule: '결말 금액은 카메라·필름 흔들림 밖 고정 레이어에 두고, 색 필터가 붉은 잉크 표시를 바꾸지 않게 분리해 줘.' },
+    { id: 'clay-diorama', file: 'clay-diorama', loop: [3, 9], loopNote: '전개: 점토 금고가 “3년 반” 만에 열리고 로봇과 102 이더 동전 더미가 등장하는 구간이에요.', name: '클레이 디오라마', sub: '점토 미니어처 · 틸트시프트', topics: ['immersive'],
+      palette: [['#E9B9A4', '배경'], ['#2E2433', '글자'], ['#3E6FB0', '반전 청색'], ['#FFF6E6', '크림'], ['#6FCBAA', '민트'], ['#F0745C', '산호'], ['#F2B63C', '금']],
+      fonts: 'Pretendard 700·800 · IBM Plex Mono Medium(숫자·출처)',
+      fit: '소품을 직접 만지는 듯한 깊이와 몰입이 필요할 때. 랩 검수에서 몰입감이 가장 컸어요.',
+      review: '몰입감 가장 강함',
+      caveat: '결말 배지가 카메라를 따라 움직였어요. 낮은 해상도 하늘과 반복 바닥 이음새가 드러날 수 있어요.',
+      look: '점토 미니어처 판 위의 2.5D 합성으로, 검은 외곽선 없이 둥근 실루엣과 접촉 그림자, 위아래 틸트시프트 블러를 써 줘.',
+      rule: '결말 배지는 카메라를 따라가지 않게 고정 레이어에서 멈춰 줘.' },
+    { id: 'noir-cinematic', file: 'noir-cinematic', loop: [3, 9], loopNote: '전개: 어둠 속 금고와 “3년 반”, 청록 모니터 앞 인물, 호박빛 동전 더미로 이어지는 구간이에요.', name: '시네마틱 누아르', sub: '청록·호박빛 하이스트 · 레터박스', topics: ['history', 'immersive'],
+      palette: [['#05080A', '밤'], ['#F3B35A', '호박빛'], ['#5FE0C8', '청록'], ['#EFE3CC', '뼛빛 종이'], ['#E0413A', '경보'], ['#1D6F78', '반전 틴트']],
+      fonts: 'Pretendard 700·800 · IBM Plex Mono Medium(거래 번호·수치)',
+      fit: '소문에서 거래 문서로 들어가는 수사극·하이스트. 랩 검수에서 수사 분위기가 가장 강했어요.',
+      review: '수사 분위기 가장 강함',
+      caveat: '정보가 어둠에 묻히기 쉬워요. 레터박스와 자막 구역이 만나서 본문을 y 880 위로 올려야 했어요.',
+      look: '청록·호박빛 명암의 하이스트 누아르로, 위아래 84px 레터박스를 고정하고 증거 문서의 숫자는 밝게 남겨 줘.',
+      rule: '어두운 조명은 배경에만 걸고, 숫자와 라벨은 계속 읽히게 해 줘.' }
+  ];
+
+  const MONO = 'font-family="IBM Plex Mono, ui-monospace, monospace"';
+  const pvNote = diff => `이 미리보기는 저희가 줄여 만든 재현이에요. ${diff} 아래 요청문의 숫자는 원글 레시피 그대로예요.`;
+  const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  const EXT = [
+    { id: 'pm-library', src: 'prompt-motion.com', axes: ['style', 'motion'], topics: [],
+      title: 'Prompt Motion 메인 라이브러리',
+      desc: 'Claude Opus로 만든 모션그래픽과 복사용 프롬프트·스킬을 모아 둔 라이브러리예요. 제품 UI, 키네틱 타이포, 차트, 다이어그램처럼 종류별로 볼 수 있어요.',
+      use: '화풍을 정하기 전에 분위기 후보를 넓게 훑어볼 때',
+      concept: 'UI·키네틱 타이포·차트·다이어그램·3D·복사용 프롬프트를 종류별 타일로 늘어놓은 라이브러리 구조를 단순화했어요.',
+      links: [['https://prompt-motion.com/', '사이트 열기']],
+      svg: () => `<rect width="320" height="180" fill="#f3efe6"/>
+<g fill="#fffdf8" stroke="#ddd3c3"><rect x="20" y="36" width="88" height="54" rx="8"/><rect x="116" y="36" width="88" height="54" rx="8"/><rect x="212" y="36" width="88" height="54" rx="8"/><rect x="20" y="98" width="88" height="54" rx="8"/><rect x="116" y="98" width="88" height="54" rx="8"/><rect x="212" y="98" width="88" height="54" rx="8"/></g>
+<rect x="30" y="45" width="68" height="9" rx="3" fill="#1d1a17"/><rect x="30" y="59" width="44" height="5" rx="2.5" fill="#cfc5b4"/><rect x="30" y="68" width="56" height="5" rx="2.5" fill="#cfc5b4"/><rect x="30" y="77" width="24" height="8" rx="4" fill="#e2553c"/>
+<text x="166" y="74" text-anchor="middle" font-family="IBM Plex Sans KR, sans-serif" font-weight="700" font-size="26" fill="#1d1a17">Aa</text><path d="M128 54h10M124 62h12M128 70h8" stroke="#e2553c" stroke-width="3" stroke-linecap="round"/>
+<g fill="#1f8f80"><rect x="226" y="68" width="10" height="16" rx="2"/><rect x="242" y="60" width="10" height="24" rx="2"/><rect x="258" y="52" width="10" height="32" rx="2"/><rect x="274" y="44" width="10" height="40" rx="2"/></g>
+<path d="M38 126L62 110L88 138M38 126L88 138" stroke="#6e655b" stroke-width="2" fill="none"/><circle cx="38" cy="126" r="6" fill="#e2553c"/><circle cx="62" cy="110" r="6" fill="#1f8f80"/><circle cx="88" cy="138" r="6" fill="#f2b63c"/>
+<path d="M160 106l18 10-18 10-18-10z" fill="#fbe3da"/><path d="M142 116l18 10v20l-18-10z" fill="#e2553c"/><path d="M160 126l18-10v20l-18 10z" fill="#b8432f"/>
+<rect x="224" y="106" width="64" height="26" rx="5" fill="#f0ebe1"/><path d="M232 114h40M232 120h30M232 126h36" stroke="#9c9182" stroke-width="2.5" stroke-linecap="round"/><rect x="250" y="136" width="38" height="11" rx="5.5" fill="#1d1a17"/><text x="269" y="144.5" text-anchor="middle" ${MONO} font-size="7" font-weight="600" fill="#fffdf8">COPY</text>` },
+    { id: 'pm-ui-morph', src: 'prompt-motion.com', axes: ['motion'], topics: [],
+      title: 'Prompt Motion · UI 상태 모핑',
+      desc: '화면 하나가 다른 상태로 모양을 바꾸며 넘어가는 UI 모션 예시예요.',
+      use: '앱·서비스 설명에서 전과 후를 자연스럽게 이어 보여 줄 때',
+      concept: '작은 버튼이 카드로, 카드가 전체 패널로 커지는 세 상태를 점선 잔상과 화살표로 이어 그렸어요.',
+      links: [['https://prompt-motion.com/twoclipping-5cba86', '예시 열기']],
+      svg: () => `<rect width="320" height="180" fill="#edf1f7"/>
+<rect x="22" y="80" width="62" height="24" rx="12" fill="#3b5bdb"/><rect x="36" y="89.5" width="34" height="5" rx="2.5" fill="#fff" opacity=".9"/>
+<path d="M92 92h18m-6-5 6 5-6 5" stroke="#8a94a6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="118" y="56" width="82" height="72" rx="14" fill="#fff" stroke="#c9d2e3"/><rect x="128" y="66" width="40" height="6" rx="3" fill="#3b5bdb"/><rect x="128" y="78" width="60" height="4" rx="2" fill="#d5dbe8"/><rect x="128" y="86" width="48" height="4" rx="2" fill="#d5dbe8"/><rect x="128" y="98" width="62" height="22" rx="11" fill="none" stroke="#3b5bdb" stroke-dasharray="4 3" opacity=".7"/>
+<path d="M208 92h18m-6-5 6 5-6 5" stroke="#8a94a6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="234" y="22" width="68" height="132" rx="12" fill="#fff" stroke="#c9d2e3"/><circle cx="250" cy="40" r="8" fill="#3b5bdb"/><rect x="263" y="36" width="30" height="4" rx="2" fill="#c3cbdc"/><rect x="263" y="43" width="20" height="3" rx="1.5" fill="#d5dbe8"/>
+<rect x="242" y="56" width="52" height="56" rx="8" fill="none" stroke="#3b5bdb" stroke-dasharray="4 3" opacity=".7"/>
+<rect x="246" y="60" width="44" height="14" rx="4" fill="#e6ebf5"/><rect x="246" y="78" width="44" height="14" rx="4" fill="#e6ebf5"/><rect x="246" y="96" width="44" height="12" rx="4" fill="#e6ebf5"/><rect x="242" y="120" width="52" height="12" rx="6" fill="#3b5bdb"/>` },
+    { id: 'pm-templates', src: 'prompt-motion.com', axes: ['structure'], topics: [],
+      title: 'Prompt Motion · 쇼릴/3D 템플릿',
+      desc: '쇼릴과 3D 장면 템플릿을 모아 둔 페이지예요.',
+      use: '채널 인트로나 여러 장면을 잇는 구성 틀을 고를 때',
+      concept: '필름 띠 위에 키네틱 글자·3D 와이어 큐브·궤도 모션 컷이 차례로 이어지는 쇼릴 구성을 그렸어요.',
+      links: [['https://prompt-motion.com/templates', '템플릿 열기']],
+      svg: () => `<rect width="320" height="180" fill="#17161d"/>
+<rect y="16" width="320" height="18" fill="#26242e"/><rect y="146" width="320" height="18" fill="#26242e"/>
+<g fill="#17161d">${rep(16, i => `<rect x="${6 + i * 20}" y="21" width="9" height="8" rx="1.5"/><rect x="${6 + i * 20}" y="151" width="9" height="8" rx="1.5"/>`)}</g>
+<rect x="18" y="44" width="88" height="92" rx="4" fill="#2c2f63"/><rect x="28" y="66" width="50" height="9" rx="2" fill="#fff"/><rect x="28" y="81" width="66" height="9" rx="2" fill="#ff8a70"/><rect x="28" y="96" width="38" height="9" rx="2" fill="#fff" opacity=".6"/>
+<rect x="116" y="44" width="88" height="92" rx="4" fill="#173532"/>
+<g fill="none" stroke="#6fd3c4" stroke-width="2" stroke-linejoin="round"><rect x="144" y="78" width="28" height="28"/><rect x="154" y="68" width="28" height="28" opacity=".55"/><path d="M144 78l10-10M172 78l10-10M172 106l10-10M144 106l10-10" opacity=".55"/></g>
+<rect x="214" y="44" width="88" height="92" rx="4" fill="#3a2a1e"/><ellipse cx="258" cy="90" rx="30" ry="14" fill="none" stroke="#f2b63c" stroke-width="2"/><circle cx="258" cy="90" r="8" fill="#ff8a70"/><circle cx="286" cy="86" r="5" fill="#f2b63c"/>
+<path d="M156 126l8-5v10z" fill="#fff" opacity=".85"/>` },
+    { id: 'pm-230', src: 'prompt-motion.com', axes: ['structure'], topics: [],
+      title: 'Prompt Motion · 230개 실제 프롬프트 분석',
+      desc: '실제로 쓰인 모션그래픽 프롬프트 230개를 분석한 글이에요.',
+      use: '요청문을 어떤 순서와 단위로 쓰면 좋은지 감을 잡고 싶을 때',
+      concept: '프롬프트 문서의 줄마다 색 형광펜을 칠하고, 옆에 항목별 비중 막대를 붙인 분석 노트처럼 그렸어요.',
+      links: [['https://prompt-motion.com/blog/ai-motion-graphics-prompts', '글 읽기']],
+      svg: () => `<rect width="320" height="180" fill="#fbf7ef"/>
+<rect x="20" y="34" width="132" height="128" rx="8" fill="#fff" stroke="#e2d9cb"/>
+<rect x="28" y="56" width="104" height="12" rx="3" fill="#fbe3da"/><rect x="28" y="96" width="88" height="12" rx="3" fill="#dcf1ec"/><rect x="28" y="124" width="110" height="12" rx="3" fill="#fff0b8"/>
+<g stroke="#bfb4a3" stroke-width="4" stroke-linecap="round">${[[48, 96], [62, 100], [76, 84], [88, 104], [102, 80], [116, 98], [130, 102], [144, 70]].map(([y, w]) => `<path d="M34 ${y}h${w}"/>`).join('')}</g>
+<text x="236" y="72" text-anchor="middle" ${MONO} font-size="40" font-weight="600" fill="#1d1a17">230</text>
+<text x="236" y="86" text-anchor="middle" ${MONO} font-size="8" letter-spacing="2" fill="#6e655b">PROMPTS</text>
+<rect x="176" y="100" width="100" height="8" rx="4" fill="#e2553c"/><rect x="176" y="114" width="78" height="8" rx="4" fill="#1f8f80"/><rect x="176" y="128" width="56" height="8" rx="4" fill="#f2b63c"/><rect x="176" y="142" width="34" height="8" rx="4" fill="#9c9182"/>` },
+    { id: 'rm-showcase', src: 'remotion.dev', axes: ['structure', 'motion'], topics: [],
+      title: 'Remotion Prompt Showcase 전체',
+      desc: 'Remotion 공식 프롬프트 쇼케이스예요. Remotion Skills와 Claude Code·Codex로 만든 영상을 요청문과 함께 볼 수 있어요.',
+      use: '코드로 렌더하는 영상이 어디까지 되는지 예시를 한꺼번에 보고 싶을 때',
+      concept: '요청문 말풍선이 화살표를 따라 영상 플레이어로 바뀌고, 아래에 다른 예시 썸네일이 늘어선 쇼케이스 흐름을 그렸어요.',
+      links: [['https://www.remotion.dev/prompts', '쇼케이스 열기']],
+      svg: () => `<rect width="320" height="180" fill="#0d1526"/>
+<rect x="18" y="40" width="120" height="70" rx="12" fill="#1c2a44"/><path d="M36 110l-4 12 16-12z" fill="#1c2a44"/>
+<g stroke="#8fb3ff" stroke-width="4" stroke-linecap="round"><path d="M32 58h84"/><path d="M32 72h64"/><path d="M32 86h76" opacity=".6"/></g><rect x="112" y="82" width="3" height="10" fill="#fff"/>
+<path d="M146 74h20m-6-5 6 5-6 5" stroke="#4d6a9c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="174" y="34" width="128" height="80" rx="8" fill="#0b84f3"/><circle cx="214" cy="74" r="20" fill="#fff" opacity=".18"/><rect x="246" y="54" width="40" height="40" rx="8" fill="#fff" opacity=".28"/><path d="M232 64l16 10-16 10z" fill="#fff"/>
+<rect x="174" y="122" width="128" height="4" rx="2" fill="#2a3a5a"/><rect x="174" y="122" width="72" height="4" rx="2" fill="#0b84f3"/><circle cx="246" cy="124" r="4.5" fill="#fff"/>
+${[18, 77, 136, 195].map((x, i) => `<rect x="${x}" y="138" width="50" height="28" rx="4" fill="#1c2a44"/><rect x="${x + 8}" y="${146 + (i % 2) * 4}" width="${18 + i * 5}" height="6" rx="3" fill="${['#8fb3ff', '#ff8a70', '#6fd3c4', '#f2b63c'][i]}"/>`).join('')}` },
+    { id: 'rm-headline', src: 'remotion.dev', axes: ['structure'], topics: ['info'],
+      title: 'Remotion · 뉴스 헤드라인 하이라이트',
+      desc: '기사 헤드라인에 강조 표시를 얹어 보여 주는 구성이에요.',
+      use: '이슈·뉴스 해설의 첫 장면을 만들 때',
+      concept: '신문 헤드라인 글줄 뒤로 형광펜 막대가 왼쪽에서 오른쪽으로 쓸고 지나가는 순간을 단순화했어요.',
+      links: [['https://www.remotion.dev/prompts/news-article-headline-highlight', '예시 열기']],
+      svg: () => `<rect width="320" height="180" fill="#f6f1e6"/>
+<text x="300" y="26" text-anchor="end" ${MONO} font-size="10" font-weight="600" letter-spacing="3" fill="#1d1a17">THE DAILY</text>
+<rect x="0" y="33" width="320" height="2.5" fill="#1d1a17"/><rect x="0" y="38" width="320" height="1" fill="#1d1a17"/>
+<rect x="16" y="48" width="236" height="24" rx="2" fill="#ffe066"/><rect x="16" y="78" width="128" height="24" rx="2" fill="#ffe066" opacity=".75"/><rect x="144" y="78" width="82" height="24" rx="2" fill="none" stroke="#d9b32e" stroke-dasharray="3 3"/>
+<rect x="22" y="54" width="226" height="12" rx="2" fill="#1d1a17"/><rect x="22" y="84" width="198" height="12" rx="2" fill="#1d1a17"/>
+<path d="M146 90l8-6v12z" fill="#e2553c"/>
+<g stroke="#bdb3a3" stroke-width="3" stroke-linecap="round">${rep(4, i => `<path d="M20 ${116 + i * 10}h${i === 3 ? 92 : 128}"/><path d="M168 ${116 + i * 10}h${i === 3 ? 80 : 132}"/>`)}</g>
+<rect x="159" y="112" width="1" height="38" fill="#cfc5b4"/>` },
+    { id: 'rm-map', src: 'remotion.dev', axes: ['style'], topics: ['history'],
+      title: 'Remotion · 3D 랜드마크 지도 경로',
+      desc: '지도 위 이동 경로와 3D 랜드마크를 함께 보여 주는 예시예요.',
+      use: '여행 동선이나 역사 속 이동 경로를 설명할 때',
+      concept: '기울어진 지도 판 위로 점선 곡선 경로가 출발 핀에서 탑·돔 모양 랜드마크까지 이어지는 장면을 그렸어요.',
+      links: [['https://www.remotion.dev/prompts/travel-route-on-map-with-3d-landmarks', '예시 열기']],
+      svg: () => `<rect width="320" height="180" fill="#dcebe6"/>
+<polygon points="30,162 290,162 252,58 68,58" fill="#f6f0e1" stroke="#cbbfa8"/>
+<g stroke="#e3d9c4" stroke-width="1">${[[82, 105], [134, 142], [186, 178], [238, 215]].map(([b, t]) => `<path d="M${b} 162L${t} 58"/>`).join('')}<path d="M60 80H260M51 104H269M41 130H279"/></g>
+<path d="M50 124C100 112 120 142 180 130S258 102 276 110" stroke="#9cc9e0" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M70 142C108 92 150 150 175 106S226 78 238 84" stroke="#e2553c" stroke-width="3" stroke-dasharray="6 5" fill="none" stroke-linecap="round"/>
+<ellipse cx="175" cy="107" rx="10" ry="3" fill="#000" opacity=".12"/><rect x="171" y="82" width="8" height="24" fill="#6e655b"/><path d="M168 82l7-14 7 14z" fill="#1d1a17"/>
+<ellipse cx="238" cy="89" rx="15" ry="3.5" fill="#000" opacity=".12"/><path d="M226 80a12 12 0 0 1 24 0z" fill="#1f8f80"/><rect x="226" y="80" width="24" height="8" fill="#18786b"/>
+<ellipse cx="70" cy="143" rx="7" ry="2.5" fill="#000" opacity=".15"/><path d="M70 142c-7-9-10-13-10-18a10 10 0 0 1 20 0c0 5-3 9-10 18z" fill="#e2553c"/><circle cx="70" cy="124" r="3.5" fill="#fff"/>` },
+    { id: 'rm-presscut', src: 'remotion.dev', axes: ['structure'], topics: [],
+      title: 'Remotion · 제품 데모 (Presscut)',
+      desc: '제품 기능을 차례로 보여 주는 데모 영상 예시예요.',
+      use: '도구 사용법을 순서대로 설명하는 영상의 뼈대가 필요할 때',
+      concept: '편집기 창의 미리보기·속성 패널·타임라인 위에서 커서가 기능을 하나씩 눌러 보이는 데모 화면을 단순화했어요.',
+      links: [['https://www.remotion.dev/prompts/product-demo-for-presscut', '예시 열기']],
+      svg: () => `<rect width="320" height="180" fill="#e9e6e0"/>
+<rect x="14" y="12" width="292" height="156" rx="10" fill="#fffdf8" stroke="#d3cabb"/><path d="M14 22a10 10 0 0 1 10-10h272a10 10 0 0 1 10 10v6H14z" fill="#f0ebe1"/>
+<circle cx="26" cy="20" r="2.5" fill="#e2553c"/><circle cx="34" cy="20" r="2.5" fill="#f2b63c"/><circle cx="42" cy="20" r="2.5" fill="#1f8f80"/>
+<rect x="20" y="34" width="50" height="78" rx="4" fill="#f0ebe1"/><g stroke="#cfc5b4" stroke-width="4" stroke-linecap="round"><path d="M28 46h30M28 58h24M28 70h34M28 82h20"/></g><rect x="24" y="64" width="42" height="12" rx="3" fill="none" stroke="#e2553c" stroke-width="1.5"/>
+<rect x="78" y="34" width="150" height="78" rx="4" fill="#1d1a17"/><rect x="94" y="44" width="118" height="58" rx="3" fill="#fffdf8"/><rect x="102" y="52" width="70" height="7" rx="2" fill="#1d1a17"/><g stroke="#cfc5b4" stroke-width="3" stroke-linecap="round"><path d="M102 68h96M102 76h80M102 92h88"/></g><rect x="99" y="80" width="80" height="8" rx="2" fill="#fbe3da" stroke="#e2553c" stroke-dasharray="3 2"/>
+<rect x="236" y="34" width="64" height="78" rx="4" fill="#f0ebe1"/><g stroke="#cfc5b4" stroke-width="3" stroke-linecap="round"><path d="M244 48h48M244 66h48M244 84h48"/></g><circle cx="262" cy="48" r="4" fill="#1f8f80"/><circle cx="278" cy="66" r="4" fill="#1f8f80"/><circle cx="254" cy="84" r="4" fill="#1f8f80"/>
+<rect x="20" y="118" width="280" height="44" rx="4" fill="#f0ebe1"/>
+<rect x="28" y="123" width="70" height="9" rx="2" fill="#e2553c"/><rect x="102" y="123" width="50" height="9" rx="2" fill="#e2553c" opacity=".7"/><rect x="156" y="123" width="90" height="9" rx="2" fill="#e2553c" opacity=".5"/>
+<rect x="28" y="136" width="110" height="9" rx="2" fill="#1f8f80"/><rect x="142" y="136" width="80" height="9" rx="2" fill="#1f8f80" opacity=".6"/>
+<g fill="#9c9182">${rep(30, i => `<rect x="${28 + i * 7}" y="${153 - (i * 7 % 5)}" width="4" height="${3 + (i * 7 % 5) * 1.4}" rx="1"/>`)}</g>
+<rect x="131" y="114" width="2" height="50" fill="#e2553c"/><path d="M126 114h12l-6 6z" fill="#e2553c"/>
+<circle cx="194" cy="88" r="10" fill="none" stroke="#e2553c" stroke-width="1.5" opacity=".6"/><path d="M194 84v16l4-4 3 7 3-1-3-7h6z" fill="#1d1a17" stroke="#fff" stroke-width="1"/>` },
+    { id: 'rm-cinematic', src: 'remotion.dev', axes: ['style'], topics: ['immersive'],
+      title: 'Remotion · 시네마틱 테크 인트로',
+      desc: '영화처럼 연출한 테크 인트로 예시예요.',
+      use: '시네마틱 누아르처럼 몰입감 있는 오프닝 분위기를 찾을 때',
+      concept: '레터박스 사이 어둠 속에서 네온 육각 칩 위로 사선 빛줄기가 훑고 지나가는 오프닝 순간을 그렸어요.',
+      links: [['https://www.remotion.dev/prompts/cinematic-tech-intro', '예시 열기']],
+      svg: u => `<defs><linearGradient id="${u}sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6fd3c4" stop-opacity="0"/><stop offset=".5" stop-color="#d7fff8" stop-opacity=".85"/><stop offset="1" stop-color="#6fd3c4" stop-opacity="0"/></linearGradient><radialGradient id="${u}gl" cx=".5" cy=".45" r=".5"><stop offset="0" stop-color="#1f8f80" stop-opacity=".6"/><stop offset="1" stop-color="#05070a" stop-opacity="0"/></radialGradient></defs>
+<rect width="320" height="180" fill="#05070a"/><rect x="40" y="0" width="240" height="180" fill="url(#${u}gl)"/>
+<g stroke="#1f8f80" stroke-opacity=".35" stroke-width="1">${[-40, 40, 120, 200, 280, 360].map(x => `<path d="M160 104L${x} 160"/>`).join('')}<path d="M100 120H220M70 138H250"/></g>
+<polygon points="160,50 184,64 184,92 160,106 136,92 136,64" fill="#071a1a" stroke="#6fd3c4" stroke-width="2"/><polygon points="160,62 174,70 174,86 160,94 146,86 146,70" fill="none" stroke="#6fd3c4" stroke-opacity=".5"/><circle cx="160" cy="78" r="4" fill="#d7fff8"/>
+<rect x="30" y="77.5" width="260" height="1" fill="#d7fff8" opacity=".45"/>
+<polygon points="176,20 204,20 144,160 116,160" fill="url(#${u}sw)" opacity=".75"/>
+<rect x="120" y="116" width="80" height="6" rx="3" fill="#e8fbf7"/><rect x="134" y="128" width="52" height="4" rx="2" fill="#6fd3c4" opacity=".7"/>
+<rect width="320" height="20" fill="#000"/><rect y="160" width="320" height="20" fill="#000"/>` },
+    { id: 'rm-rocket', src: 'remotion.dev', axes: ['structure'], topics: ['history'],
+      title: 'Remotion · 로켓 발사 타임라인',
+      desc: '사건을 시간 순서대로 늘어놓는 타임라인 구성이에요.',
+      use: '연대기나 사건 흐름을 정리하는 영상을 만들 때',
+      concept: '세로 타임라인의 마디를 따라 사건 카드가 쌓이고, 옆에서 로켓이 궤적을 그리며 올라가는 구성을 그렸어요.',
+      links: [['https://www.remotion.dev/prompts/rocket-launches-timeline', '예시 열기']],
+      svg: () => `<rect width="320" height="180" fill="#0f1a31"/>
+<g fill="#fff">${[[150, 30, .6], [290, 24, .5], [196, 52, .4], [300, 120, .5], [170, 150, .35], [280, 60, .3]].map(([x, y, o]) => `<circle cx="${x}" cy="${y}" r="1.3" opacity="${o}"/>`).join('')}</g>
+<rect x="63" y="34" width="2" height="118" fill="#3d5a8a"/>
+${[[44, 54, '#6fd3c4'], [76, 40, '#6fd3c4'], [108, 62, '#6fd3c4'], [140, 48, '#f2b63c']].map(([y, w, c], i) => `<text x="44" y="${y + 3}" text-anchor="end" ${MONO} font-size="8" fill="#7f96c0">0${i + 1}</text><circle cx="64" cy="${y}" r="6" fill="${c}"/><rect x="78" y="${y - 7}" width="${w + 24}" height="14" rx="4" fill="#1a2a4a"/><rect x="84" y="${y - 2}" width="${w}" height="4" rx="2" fill="#c8d6f0"/>`).join('')}
+<path d="M236 166V112" stroke="#f2b63c" stroke-width="2" stroke-dasharray="3 4"/><path d="M170 76h44" stroke="#3d5a8a" stroke-dasharray="3 3"/>
+<rect x="206" y="164" width="60" height="4" rx="2" fill="#3d5a8a"/>
+<path d="M236 38c8 10 10 26 8 44h-16c-2-18 0-34 8-44z" fill="#f1ebe2"/><circle cx="236" cy="60" r="4" fill="#3b5bdb"/><path d="M228 72l-9 12h9zM244 72l9 12h-9z" fill="#e2553c"/><path d="M230 82c2 12 4 16 6 24 2-8 4-12 6-24z" fill="#f2b63c"/>` },
+    { id: 'rm-barline', src: 'remotion.dev', axes: ['motion'], topics: ['info'],
+      title: 'Remotion · 막대+선 결합 차트',
+      desc: '막대그래프와 선그래프를 한 화면에서 함께 움직이는 차트 모션이에요.',
+      use: '성격이 다른 수치 두 개를 같이 비교할 때',
+      concept: '왼쪽 축의 막대와 오른쪽 축의 꺾은선을 한 판에 겹쳐, 두 수치가 함께 올라가는 차트를 그렸어요.',
+      links: [['https://www.remotion.dev/prompts/bar-line-chart-combined', '예시 열기']],
+      svg: () => `<rect width="320" height="180" fill="#fffdf8"/>
+<g stroke="#efe8dc"><path d="M36 54H296M36 86H296M36 118H296"/></g><path d="M36 30V150H296" stroke="#cfc5b4" stroke-width="1.5" fill="none"/><path d="M296 30V150" stroke="#cfc5b4" stroke-dasharray="3 3"/>
+<g fill="#1f8f80" opacity=".85">${[[52, 40], [94, 62], [136, 50], [178, 78], [220, 70], [262, 96]].map(([x, h]) => `<rect x="${x}" y="${150 - h}" width="22" height="${h}" rx="3"/>`).join('')}</g>
+<polyline points="63,122 105,98 147,104 189,72 231,58 273,36" fill="none" stroke="#e2553c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="#fffdf8" stroke="#e2553c" stroke-width="2.5">${[[63, 122], [105, 98], [147, 104], [189, 72], [231, 58], [273, 36]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5"/>`).join('')}</g>
+<rect x="40" y="160" width="10" height="8" rx="2" fill="#1f8f80"/><text x="54" y="167" ${MONO} font-size="8" fill="#6e655b">BAR</text><path d="M86 164h14" stroke="#e2553c" stroke-width="3" stroke-linecap="round"/><text x="104" y="167" ${MONO} font-size="8" fill="#6e655b">LINE</text>` },
+    { id: 'rm-ranking', src: 'remotion.dev', axes: ['style'], topics: ['game'],
+      title: 'Remotion · Three.js Top 20 랭킹',
+      desc: 'Three.js 3D 장면으로 만든 Top 20 순위 영상 예시예요.',
+      use: '순위형 영상을 입체감 있는 화면으로 만들고 싶을 때',
+      concept: '1·2·3위 입체 시상대 뒤로 나머지 순위 블록이 멀어지며 늘어선 3D 랭킹 무대를 단순화했어요.',
+      links: [['https://www.remotion.dev/prompts/threejs-top-20-games-ranking-1', '예시 열기']],
+      svg: () => `<rect width="320" height="180" fill="#f1ecfb"/>
+<text x="300" y="28" text-anchor="end" ${MONO} font-size="12" font-weight="600" letter-spacing="1" fill="#4b3f72">TOP 20</text>
+<g fill="#d6cdee">${rep(15, i => `<rect x="${42 + i * 16}" y="${60 - (i * 5 % 13)}" width="10" height="${26 + (i * 5 % 13)}" rx="2"/>`)}</g>
+<rect x="36" y="150" width="252" height="5" rx="2" fill="#cbbfe6"/>
+<path d="M206 112l12-8h56l-12 8z" fill="#f7cd6e"/><path d="M262 112l12-8v38l-12 8z" fill="#c99428"/><rect x="206" y="112" width="56" height="38" fill="#f2b63c"/>
+<path d="M66 96l12-8h58l-12 8z" fill="#7fd0c4"/><rect x="66" y="96" width="58" height="54" fill="#126359"/>
+<path d="M130 70l12-8h60l-12 8z" fill="#f08a74"/><path d="M190 70l12-8v80l-12 8z" fill="#8f2a19"/><rect x="130" y="70" width="60" height="80" fill="#b53520"/>
+<text x="160" y="120" text-anchor="middle" ${MONO} font-size="28" font-weight="600" fill="#fff">1</text><text x="95" y="134" text-anchor="middle" ${MONO} font-size="20" font-weight="600" fill="#fff">2</text><text x="234" y="140" text-anchor="middle" ${MONO} font-size="18" font-weight="600" fill="#1d1a17">3</text>` },
+    { id: 'mp-004', src: 'motion-prompt', axes: ['motion'], topics: ['info'], lic: 'MIT',
+      title: 'Motion Prompt · #004 Line draw',
+      desc: '선이 그려지며 나타나는 모션의 영어 요청문 원문이에요. 갤러리에서 결과 모양도 볼 수 있어요.',
+      use: '클린 인포처럼 선과 도형을 그려 가며 설명할 때',
+      concept: '모눈종이 위 한 점에서 콜아웃 선이 꺾이며 그려지고, 아직 안 그려진 구간은 점선으로 남은 순간을 그렸어요.',
+      links: [['https://github.com/showheyohtaki/motion-prompt/blob/7819d3879eb7d5a1475c11c001bedffb5cab64af/api/v1/en/e/004.txt', '#004 원문'], ['https://showheyohtaki.github.io/motion-prompt/', '갤러리']],
+      svg: () => `<rect width="320" height="180" fill="#f4f3ee"/>
+<g stroke="#e4e2da">${rep(15, i => `<path d="M${(i + 1) * 20} 0V180"/>`)}${rep(8, i => `<path d="M0 ${(i + 1) * 20}H320"/>`)}</g>
+<rect x="262" y="12" width="44" height="18" rx="3" fill="#141414"/><text x="284" y="24.5" text-anchor="middle" ${MONO} font-size="9" font-weight="600" fill="#fff">#004</text>
+<circle cx="84" cy="118" r="15" fill="none" stroke="#ff4d1a" stroke-width="2" opacity=".45"/><circle cx="84" cy="118" r="6" fill="#ff4d1a"/>
+<path d="M84 118L148 64H202" stroke="#141414" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M202 64H262" stroke="#141414" stroke-width="2" stroke-dasharray="3 4" opacity=".35"/>
+<circle cx="202" cy="64" r="4.5" fill="#ff4d1a"/><path d="M210 56l6-4M212 64h7M210 72l6 4" stroke="#ff4d1a" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="152" y="38" width="108" height="18" rx="3" fill="none" stroke="#141414" stroke-dasharray="3 3" opacity=".35"/><rect x="158" y="44" width="52" height="6" rx="3" fill="#141414" opacity=".8"/>
+<rect x="16" y="154" width="200" height="3" rx="1.5" fill="#e4e2da"/><rect x="16" y="154" width="128" height="3" rx="1.5" fill="#ff4d1a"/>` },
+    { id: 'mp-144', src: 'motion-prompt', axes: ['structure'], topics: ['history'], lic: 'MIT',
+      title: 'Motion Prompt · #144 Split screen',
+      desc: '화면을 나눠 두 장면을 나란히 보여 주는 구성의 영어 요청문 원문이에요.',
+      use: '소문과 기록처럼 두 가지를 맞대어 보여 주는 대조 장면에',
+      concept: '가운데 손잡이 달린 경계선으로 화면을 반으로 나눠, 따뜻한 전과 차가운 후를 맞대어 보여 주는 구성을 그렸어요.',
+      links: [['https://github.com/showheyohtaki/motion-prompt/blob/7819d3879eb7d5a1475c11c001bedffb5cab64af/api/v1/en/e/144.txt', '#144 원문']],
+      svg: () => `<rect width="160" height="180" fill="#f2dcc0"/><rect x="160" width="160" height="180" fill="#1c3340"/>
+<circle cx="80" cy="80" r="32" fill="#e2553c" opacity=".88"/><rect x="46" y="122" width="68" height="6" rx="3" fill="#1d1a17" opacity=".55"/>
+<rect x="206" y="48" width="68" height="64" rx="12" fill="#6fd3c4" opacity=".9"/><rect x="206" y="122" width="68" height="6" rx="3" fill="#e8fbf7" opacity=".7"/>
+<rect x="262" y="12" width="44" height="18" rx="3" fill="#fffdf8"/><text x="284" y="24.5" text-anchor="middle" ${MONO} font-size="9" font-weight="600" fill="#1c3340">#144</text>
+<rect x="57" y="140" width="46" height="16" rx="8" fill="#1d1a17" opacity=".82"/><text x="80" y="151" text-anchor="middle" ${MONO} font-size="7.5" font-weight="600" fill="#fff">BEFORE</text>
+<rect x="217" y="140" width="46" height="16" rx="8" fill="#fffdf8" opacity=".92"/><text x="240" y="151" text-anchor="middle" ${MONO} font-size="7.5" font-weight="600" fill="#1c3340">AFTER</text>
+<rect x="158.5" width="3" height="180" fill="#fffdf8"/><circle cx="160" cy="90" r="13" fill="#fffdf8" stroke="#1d1a17" stroke-opacity=".15"/><path d="M149 90l6-5v10zM171 90l-6-5v10z" fill="#1d1a17"/>` },
+    { id: 'ac-motion', src: 'awesomeclaude.ai', axes: ['style', 'motion'], topics: [],
+      title: 'Awesome Claude · Claude Motion Graphics',
+      desc: 'Claude로 모션그래픽을 만드는 예시와 자료를 모아 둔 페이지예요.',
+      use: 'Claude 기반 모션 작업의 다른 사례를 더 찾아볼 때',
+      concept: '사례 카드 목록과 이징 곡선 편집기를 나란히 놓아, 모아 둔 모션 사례를 골라 움직임을 살펴보는 모습을 그렸어요.',
+      links: [['https://awesomeclaude.ai/claude-motion-graphics', '페이지 열기']],
+      svg: () => `<rect width="320" height="180" fill="#f7efe6"/>
+<path d="M160 16v18M151 25h18M153.6 18.6l12.8 12.8M166.4 18.6l-12.8 12.8" stroke="#d97757" stroke-width="3" stroke-linecap="round"/>
+${['#e2553c', '#1f8f80', '#f2b63c'].map((c, i) => `<rect x="18" y="${42 + i * 36}" width="150" height="28" rx="6" fill="#fffdf8" stroke="#e6d9c6"/><rect x="24" y="${46 + i * 36}" width="34" height="20" rx="3" fill="${c}"/><rect x="66" y="${50 + i * 36}" width="${72 - i * 10}" height="5" rx="2.5" fill="#1d1a17" opacity=".75"/><rect x="66" y="${59 + i * 36}" width="${50 + i * 6}" height="4" rx="2" fill="#cfc5b4"/>`).join('')}
+<rect x="186" y="40" width="116" height="100" rx="8" fill="#fffdf8" stroke="#e6d9c6"/><path d="M198 128V52M198 128H290" stroke="#e6d9c6"/>
+<path d="M198 128L234 128M290 52L254 52" stroke="#9c9182" stroke-width="1.5"/><path d="M198 128C234 128 254 52 290 52" stroke="#e2553c" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="234" cy="128" r="3.5" fill="#1d1a17"/><circle cx="254" cy="52" r="3.5" fill="#1d1a17"/>
+${[0, 1, 2, 3, 4].map(i => `<circle cx="${30 + i * 26}" cy="160" r="4" fill="#d97757" opacity="${.2 + i * .2}"/>`).join('')}` },
+    { id: 'pmio-remix', src: 'promptmotion.io', axes: ['motion'], topics: [],
+      title: 'Prompt Motion (.io) Remix',
+      desc: '모션 요청문을 리믹스해 볼 수 있는 사이트예요. prompt-motion.com과 주소가 다른 별도 사이트이니 헷갈리지 마세요.',
+      use: '마음에 든 모션을 조금씩 바꿔 가며 변형을 찾을 때',
+      concept: '속도·이징·색 파라미터 슬라이더를 옮기면 오른쪽 미리보기의 움직임과 잔상이 달라지는 리믹스 패널을 그렸어요.',
+      links: [['https://promptmotion.io/', '사이트 열기']],
+      svg: () => `<rect width="320" height="180" fill="#14161b"/>
+${[['SPEED', 90, '#6fd3c4'], ['EASE', 50, '#ff8a70'], ['HUE', 112, '#f2b63c']].map(([l, w, c], i) => `<text x="20" y="${54 + i * 34}" ${MONO} font-size="8" letter-spacing="1" fill="#8b93a3">${l}</text><rect x="20" y="${62 + i * 34}" width="130" height="4" rx="2" fill="#2b2f38"/><rect x="20" y="${62 + i * 34}" width="${w}" height="4" rx="2" fill="${c}"/><circle cx="${20 + w}" cy="${64 + i * 34}" r="7" fill="#f1ebe2"/>`).join('')}
+<rect x="176" y="34" width="126" height="104" rx="10" fill="#1d2027" stroke="#2b2f38"/>
+<path d="M196 118C220 110 236 90 262 66" stroke="#6fd3c4" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>
+<circle cx="204" cy="112" r="11" fill="#6fd3c4" opacity=".15"/><circle cx="224" cy="100" r="12" fill="#6fd3c4" opacity=".3"/><circle cx="244" cy="84" r="13" fill="#6fd3c4" opacity=".55"/><circle cx="264" cy="64" r="14" fill="#6fd3c4"/>
+<rect x="176" y="146" width="62" height="18" rx="9" fill="#ff8a70"/><text x="207" y="158" text-anchor="middle" ${MONO} font-size="8" font-weight="600" letter-spacing="1" fill="#14161b">REMIX</text>` },
+    { id: 'x-felt-stopmotion', src: 'X · @Nexoxh', axes: ['style', 'motion'], topics: ['history', 'immersive'],
+      title: 'X · 니들 펠트 스톱모션 여정',
+      desc: '양모를 바늘로 뭉쳐 만든 미니어처처럼 보이는 Three.js 스톱모션이에요. 행렬이 번호 붙은 정거장을 차례로 지나고, 정거장에 닿을 때마다 풍경이 펠트로 뭉쳐지듯 생겨나요. 원글은 정거장 11곳을 30초에 담았어요.',
+      use: '여정·연대기·작업 단계처럼 순서가 있는 이야기를 손으로 만든 듯한 질감으로 보여 줄 때',
+      short: true, render: pvNote('원글 30초 · 1920×1080 · 24fps · 정거장 11곳 → 미리보기 6초 · 1280×720 · 30fps(초당 12포즈는 유지) · 정거장 3곳(01 대본 → 02 스틸 → 03 렌더).'),
+      tip: '원글은 전체 렌더 전에 클로즈업 미리보기 정지컷 1장을 먼저 만들고, 승인을 받은 뒤에만 렌더를 시작하게 해요. 결과물로 1080p MP4와, 720p 영상·정거장별 타임스탬프 일정표가 들어간 공유용 웹페이지를 함께 받아요.',
+      credit: '@Nexoxh 님의 X 게시글 “Felt Silk Road” 프롬프트를 저희 말로 요약했어요. 원문 프롬프트는 옮기지 않았어요.',
+      concept: '번호 붙은 정거장 세 곳을 점선 바느질 길로 잇고, 황토·청록 언덕 위로 작은 행렬이 지나가는 펠트 지도를 그렸어요.',
+      links: [['https://x.com/Nexoxh/status/2130906882244059263', '원글 열기 (@Nexoxh)']],
+      prompt: `Three.js로 니들 펠트(양모) 미니어처 느낌의 스톱모션 영상을 만들어 줘.
+- 주제: [주제]. 번호를 붙인 정거장 [정거장 수]곳을 한 행렬이 차례로 지나가고, 정거장마다 약 2.5초씩 머물러 줘.
+- 24fps, 1920×1080. 캐릭터는 초당 12포즈(2프레임에 한 포즈)로 움직여 스톱모션 느낌을 내 줘.
+- 풍경은 정거장에 닿을 때 펠트가 뭉쳐지듯 생겨나게 하고, 보송한 섬유 결과 실 바느질 자국을 살려 줘.
+- 색은 황토·인디고·청록 중심, 높은 각도에서 내려다보는 틸트시프트 구도로 잡아 줘.
+- 소리를 넣는다면 전체 음량은 -16 LUFS 근처로 맞춰 줘.
+- 결과물: 1080p MP4 한 개, 그리고 720p 영상과 정거장별 타임스탬프를 눌러 이동하는 일정표가 있는 공유용 웹페이지 한 장.
+- 먼저 클로즈업 미리보기 정지컷 1장만 보여 줘. 내가 승인하기 전에는 전체 렌더를 시작하지 마.`,
+      svg: () => `<rect width="320" height="180" fill="#ecdfc6"/>
+<circle cx="262" cy="38" r="16" fill="#f2b63c"/>
+<path d="M0 118C60 94 110 130 170 108S270 90 320 106V180H0z" fill="#c98b3a"/>
+<path d="M0 146C70 128 140 156 210 138S290 128 320 134V180H0z" fill="#3fa7a0"/>
+<path d="M40 130C90 114 130 126 160 106S250 82 280 94" stroke="#3b4a8c" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round" fill="none"/>
+<g fill="#6b3f1c"><ellipse cx="104" cy="118" rx="9" ry="5.5"/><ellipse cx="122" cy="114" rx="9" ry="5.5"/><circle cx="96" cy="110" r="4"/><circle cx="114" cy="106" r="4"/></g>
+${[[40, 130, '01'], [160, 106, '02'], [280, 94, '03']].map(([x, y, t]) => `<circle cx="${x}" cy="${y - 20}" r="13" fill="#3b4a8c"/><text x="${x}" y="${y - 16.5}" text-anchor="middle" ${MONO} font-size="10" font-weight="600" fill="#fff">${t}</text>`).join('')}` },
+    { id: 'x-logo-sting', src: 'X · @woodxbt', axes: ['motion'], topics: [],
+      title: 'X · 3초 로고 스팅 레시피',
+      desc: '로고 선이 그려지고, 안쪽이 채워지고, 스프링으로 자리 잡은 뒤 이름 글자가 올라오는 3초 로고 스팅이에요. 원글은 “명사만 바꾸고 숫자는 그대로 두라”는 레시피로 소개해요.',
+      use: '채널 인트로·아웃트로처럼 브랜드 이름을 짧게 각인할 때',
+      credit: '@woodxbt 님의 X 글 “Fable 5.2 Motion Studio: More Films, Less Usage”의 로고 스팅 레시피를 저희 말로 요약했어요.',
+      concept: '반쯤 그려진 원형 로고 선과 채워지는 면, 아래에서 차례로 올라오는 글자 막대와 0.6초 지점 타임라인을 그렸어요.',
+      links: [['https://x.com/woodxbt/status/2130694007047032835', '원글 열기 (@woodxbt)']],
+      short: true, render: pvNote('원글 3초 · 1920×1080 · 60fps → 미리보기 6초 · 1280×720 · 30fps.'),
+      prompt: `[브랜드 이름] 로고 스팅을 만들어 줘. 이름·색 같은 명사만 바꾸고 아래 숫자는 그대로 지켜 줘.
+- 3초, 1920×1080, 60fps = 180프레임.
+- SVG + GSAP. 타임라인은 멈춘(paused) 상태로 두고 renderAt이 그 시각으로 탐색(seek)하게 해 줘. 로고는 패스(path)로만 그려.
+- 0.0–0.6초: 획이 선으로 그려지고(stroke-dashoffset), 패스마다 40ms씩 늦게 시작해.
+- 0.6–1.0초: 면이 왼쪽에서 오른쪽으로 와이프되며 채워져. 이징은 cubic-bezier(0.16, 1, 0.3, 1).
+- 1.0–1.3초: 크기 0.96 → 1.0 스프링(감쇠 0.7), 작은 오버슈트 한 번.
+- 1.3–2.4초: 멈춘 채 2%만 천천히 밀어 들어가.
+- 2.4–3.0초: 워드마크 글자가 24px 올라와, 글자마다 1프레임 간격.
+- 마지막 프레임: 로고 전체가 다 그려진 채 정지.
+- 글로우 없음, 소리 없음.
+- 완료 확인: 0.3초·0.8초·1.2초·2.9초 정지컷 시트를 만들고, 로고가 화면 가운데 60%를 한 번도 벗어나지 않는지 확인해 줘.`,
+      svg: () => `<rect width="320" height="180" fill="#121417"/>
+<circle cx="160" cy="72" r="30" fill="none" stroke="#2c3038" stroke-width="6"/>
+<path d="M160 42a30 30 0 1 1-26 15" fill="none" stroke="#ff8a70" stroke-width="6" stroke-linecap="round"/>
+<rect x="146" y="58" width="28" height="28" rx="6" fill="#ff8a70" opacity=".85"/>
+<g fill="#e8e3da">${rep(5, i => `<rect x="${117 + i * 18}" y="${118 + i * 3}" width="12" height="16" rx="2" opacity="${1 - i * .16}"/>`)}</g>
+<rect x="40" y="160" width="240" height="3" rx="1.5" fill="#2c3038"/><rect x="40" y="160" width="48" height="3" rx="1.5" fill="#6fd3c4"/>
+<text x="88" y="154" text-anchor="middle" ${MONO} font-size="8" fill="#9aa3b2">0.6s</text><text x="280" y="154" text-anchor="end" ${MONO} font-size="8" fill="#9aa3b2">3.0s</text>` },
+    { id: 'x-kinetic-quote', src: 'X · @woodxbt', axes: ['motion'], topics: ['immersive'],
+      title: 'X · 8초 키네틱 인용문',
+      desc: '단어가 60ms 간격으로 하나씩 올라오고, 핵심 단어는 맨 마지막에 강조색으로 튀어나오는 8초 인용문 모션이에요.',
+      use: '인터뷰 한마디나 영상의 핵심 문장을 움직이는 화면으로 보여 줄 때',
+      credit: '@woodxbt 님의 X 글 “Fable 5.2 Motion Studio: More Films, Less Usage”의 키네틱 인용문 레시피를 저희 말로 요약했어요.',
+      concept: '단어 막대가 위아래로 어긋나며 차례로 올라오고, 마지막 한 단어만 강조색으로 조금 크게 튀어나온 순간을 그렸어요.',
+      links: [['https://x.com/woodxbt/status/2130694007047032835', '원글 열기 (@woodxbt)']],
+      short: true, render: pvNote('원글 8초 · 1080×1350(4:5) · 60fps → 미리보기 6초 · 1280×720(16:9) · 30fps.'),
+      prompt: `[인용문]을 키네틱 타이포 영상으로 만들어 줘. 문장과 이름만 바꾸고 아래 숫자는 그대로 지켜 줘.
+- 8초, 1080×1350(4:5), 60fps. HTML + GSAP(타임라인은 멈춘 paused 상태).
+- 인용문은 최대 14단어. 그 아래 말한 사람 이름 [이름]은 고정폭(mono) 글꼴 32px.
+- 단어는 60ms 간격으로 등장: y +32px → 0, 불투명도 0 → 1, 320ms, ease-out-expo.
+- 핵심 단어 [강조 단어]는 강조색으로 맨 마지막에 등장하고, 크기 1.0 → 1.06 → 1.0 스프링(감쇠 0.6).
+- 읽을 시간: 단어당 0.3초 + 0.5초, 그 뒤로는 그대로 멈춰.
+- 퇴장: 모든 요소가 함께 16px 내려가며 240ms 동안 사라져.
+- 글자: 굵기 800, 92px, 줄 간격 1.05, 최대 3줄, x 96에 왼쪽 정렬.
+- 글꼴(저희 조정): 원글은 Archivo 800이에요. 한글 문장이면 굵기 800의 한글 글꼴로 바꿔 줘.
+- 완료 확인: 읽히는 동안 움직이는 단어가 없는지 확인하고, 0.5초·2초·4초·6초·7.8초 정지컷 시트를 만들어 줘.`,
+      svg: () => `<rect width="320" height="180" fill="#f4efe6"/>
+<text x="28" y="56" font-family="Georgia, serif" font-size="44" fill="#b53520">“</text>
+<g fill="#1d1a17">${[[52, 72, 54], [112, 70, 40], [158, 74, 62], [52, 104, 36], [94, 100, 58]].map(([x, y, w], i) => `<rect x="${x}" y="${y}" width="${w}" height="16" rx="3" opacity="${1 - i * .12}"/>`).join('')}</g>
+<rect x="160" y="96" width="98" height="26" rx="4" fill="#b53520"/>
+<path d="M170 140v-10m0 0-4 4m4-4 4 4M190 140v-6m0 0-3 3m3-3 3 3" stroke="#6e655b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<text x="204" y="140" ${MONO} font-size="8" fill="#6e655b">+32px · 60ms</text>` },
+    { id: 'x-data-story', src: 'X · @woodxbt', axes: ['motion'], topics: ['info'],
+      title: 'X · 12초 데이터 스토리',
+      desc: '축이 먼저 깔리고, 선이 일정한 속도로 그려지며 끝의 점이 숫자를 세어 올라가고, 최고점에 표시가 붙은 뒤 살짝 확대되는 12초 차트 모션이에요.',
+      use: '추세 하나를 숫자와 함께 극적으로 보여 줄 때',
+      credit: '@woodxbt 님의 X 글 “Fable 5.2 Motion Studio: More Films, Less Usage”의 데이터 스토리 레시피를 저희 말로 요약했어요.',
+      concept: '꺾은선 끝에서 점이 숫자를 세고, 최고점에 깃발 표시와 화면 아래 출처 줄을 둔 차트를 그렸어요.',
+      links: [['https://x.com/woodxbt/status/2130694007047032835', '원글 열기 (@woodxbt)']],
+      short: true, render: pvNote('원글 12초 · 1920×1080 · 60fps → 미리보기 6초 · 1280×720 · 30fps.'),
+      prompt: `[데이터 이름] 추이를 데이터 스토리 영상으로 만들어 줘. 데이터와 이름만 바꾸고 아래 숫자는 그대로 지켜 줘.
+- 12초, 1920×1080, 60fps. SVG + d3는 스케일만 써(d3 전환 기능은 쓰지 말고, 모든 것을 renderAt에서 계산).
+- 데이터: data.csv(열: year,value). 제목: 주장 하나를 6단어로.
+- 0–1초: 축이 그려지고, 눈금선은 1px에 잉크색 12% 농도.
+- 1–7초: 선이 왼쪽에서 오른쪽으로 일정한 속도로 그려지고, 선 끝을 따라가는 점이 값을 숫자로 세어 올라가.
+- 7–9초: 최고점에 강조색 표시와 두 줄 라벨이 붙고, 화면이 그쪽으로 1.15배 부드럽게(ease) 다가가.
+- 9–12초: 그대로 멈추고, 왼쪽 아래에 출처 한 줄 [출처]가 잉크색 50% 농도로 서서히 나타나.
+- 숫자는 고정폭 숫자(tabular figures)에 천 단위 구분 기호를 넣어 줘.
+- 완료 확인: 5개 지점에서 데이터 값과 실제로 그려진 값을 나란히 출력하고, 1초·4초·7초·9초·11.5초 정지컷 시트를 만들어 줘.`,
+      svg: () => `<rect width="320" height="180" fill="#fffdf8"/>
+<g stroke="#efe8dc"><path d="M40 50H290M40 85H290M40 120H290"/></g><path d="M40 30V150H290" stroke="#9c9182" stroke-width="1.5" fill="none"/>
+<polyline points="40,138 80,124 120,128 160,96 200,58 240,80 268,72" fill="none" stroke="#1f8f80" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M200 58V36" stroke="#b53520" stroke-width="1.5"/><path d="M200 36h22l-5 5 5 5h-22z" fill="#b53520"/><circle cx="200" cy="58" r="4.5" fill="#b53520"/>
+<circle cx="268" cy="72" r="6" fill="#1f8f80"/><rect x="236" y="44" width="52" height="18" rx="4" fill="#1d1a17"/><text x="262" y="56.5" text-anchor="middle" ${MONO} font-size="9" font-weight="600" fill="#fff">1.15×</text>
+<rect x="40" y="162" width="120" height="4" rx="2" fill="#cfc5b4"/>` },
+    { id: 'x-transition-pack', src: 'X · @woodxbt', axes: ['motion', 'structure'], topics: [],
+      title: 'X · 0.5초 전환 6종 팩',
+      desc: '0.5초짜리 장면 전환 여섯 가지를 한 가지 이징으로 묶은 팩이에요. 12도 기울어진 와이프, 아이리스, 밀어내기, 5줄 분할, 줌 스루, 원 매치 컷이에요.',
+      use: '영상 전체의 장면 전환을 하나의 리듬으로 맞추고 싶을 때',
+      credit: '@woodxbt 님의 X 글 “Fable 5.2 Motion Studio: More Films, Less Usage”의 전환 팩 레시피를 저희 말로 요약했어요.',
+      concept: '여섯 칸에 사선 와이프·원형 아이리스·밀어내기·5줄 분할·줌 스루·원 매치 컷 모양을 하나씩 그렸어요.',
+      links: [['https://x.com/woodxbt/status/2130694007047032835', '원글 열기 (@woodxbt)']],
+      short: true, render: pvNote('원글 1920×1080 · 60fps · 전환마다 30프레임 → 미리보기 1280×720 · 30fps · 전환마다 15프레임(6초 영상).'),
+      prompt: `장면 [장면 A](A.png)에서 장면 [장면 B](B.png)로 넘어가는 전환 6종을 만들어 줘. 장면만 바꾸고 아래 숫자는 그대로 지켜 줘.
+- 전환마다 0.5초(30프레임), 1920×1080, 60fps, Canvas 2D. HTML 하나로 만들고 ?n=1..6으로 전환을 골라.
+1) 12도 기울어진 와이프, 앞 가장자리에 24px 강조색 띠
+2) 주인공(히어로)의 중심에서 열리는 아이리스 아웃
+3) 밀어내기: A는 왼쪽으로 나가고 B는 오른쪽에서 들어와. 블러는 서브프레임 8장으로
+4) 분할: 막대 5개, 2프레임 간격
+5) 줌 스루: A는 1.6배로 커지고 B는 0.8 → 1.0
+6) 두 장면에 모두 있는 원을 맞춘 매치 컷
+- 모든 전환의 이징은 cubic-bezier(0.7, 0, 0.3, 1). 0프레임은 온전히 A, 29프레임은 온전히 B.
+- 완료 확인: 전환마다 1초 클립으로 내보내고(A 0.25초 + 전환 + B 0.25초), 6종의 15번 프레임(0–29 중 0부터 센 15번)을 한 장에 모은 시트를 만들어 줘.`,
+      svg: () => `<rect width="320" height="180" fill="#1b1d24"/>
+${[[16, 22], [116, 22], [216, 22], [16, 100], [116, 100], [216, 100]].map(([x, y]) => `<rect x="${x}" y="${y}" width="88" height="62" rx="6" fill="#2c3f63"/>`).join('')}
+<path d="M16 28a6 6 0 0 1 6-6h52l-13 62H22a6 6 0 0 1-6-6z" fill="#ff8a70"/>
+<circle cx="160" cy="53" r="20" fill="#6fd3c4"/>
+<rect x="216" y="22" width="50" height="62" rx="6" fill="#f2b63c"/><path d="M276 53h16m-5-5 5 5-5 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+<g fill="#ff8a70">${rep(5, i => `<rect x="${18 + i * 17.6}" y="${i % 2 ? 100 : 112}" width="14" height="50"/>`)}</g>
+<g fill="none" stroke="#6fd3c4" stroke-width="2"><rect x="146" y="120" width="28" height="22"/><rect x="136" y="112" width="48" height="38" opacity=".6"/><rect x="126" y="106" width="68" height="50" opacity=".3"/></g>
+<circle cx="245" cy="131" r="16" fill="#f2b63c"/><circle cx="275" cy="131" r="16" fill="none" stroke="#f2b63c" stroke-width="2" stroke-dasharray="4 3"/>` },
+    { id: 'x-caption-reel', src: 'X · @woodxbt', axes: ['structure'], topics: ['immersive'],
+      title: 'X · 30초 세로 캡션 릴',
+      desc: '9:16 세로 화면에 1–3단어씩 자막이 튀어나오고, 지금 말하는 단어만 강조색으로 바뀌는 30초 캡션 릴이에요.',
+      use: '쇼츠·릴스처럼 소리 없이도 따라 읽히는 세로 영상이 필요할 때',
+      credit: '@woodxbt 님의 X 글 “Fable 5.2 Motion Studio: More Films, Less Usage”의 캡션 릴 레시피를 저희 말로 요약했어요.',
+      concept: '세로 휴대폰 화면의 위 10%·아래 18%를 비워 두고, 가운데 자막 줄에서 지금 말하는 단어만 강조색으로 그렸어요.',
+      links: [['https://x.com/woodxbt/status/2130694007047032835', '원글 열기 (@woodxbt)']],
+      short: true, render: pvNote('원글 30초 · 1080×1920(9:16) → 미리보기 6초 · 1280×720(16:9) 화면 안의 세로 휴대폰 틀. 30fps는 같아요.'),
+      prompt: `[음성 파일]과 대본으로 세로 캡션 릴을 만들어 줘. 음성과 대본만 바꾸고 아래 숫자는 그대로 지켜 줘.
+- 30초, 1080×1920, 30fps, HTML. 입력: voice.wav + words.json(단어별 시작 시각) + 배경 영상 video.mp4.
+- 자막은 한 번에 1–3단어. 굵기 800, 84px, 흰색에 6px 잉크색 외곽선, 화면 높이 62% 지점에 가운데 정렬.
+- 자막 묶음이 아니라 단어 하나하나가 자기 시작 시각에 튀어나와: 크기 0.85 → 1.0, 90ms. 지금 말하는 단어는 강조색으로 바뀌어.
+- 줄은 0.25초보다 긴 쉼에서만 바꿔.
+- 위 10%와 아래 18%에는 아무것도 두지 마.
+- 배경 영상은 프레임마다 탐색해 줘: currentTime = t로 두고 "seeked" 이벤트를 기다린 뒤 그려.
+- 완료 확인: 모든 단어가 자기 시작 시각에서 1프레임 안에 나타나는지 검사하고, 차이가 가장 큰 10개를 출력해 줘.`,
+      svg: () => `<rect width="320" height="180" fill="#e8e4dc"/>
+<rect x="124" y="8" width="72" height="164" rx="10" fill="#1d1a17"/><rect x="128" y="12" width="64" height="156" rx="7" fill="#3a332d"/>
+<rect x="128" y="12" width="64" height="16" fill="#e2553c" opacity=".35"/><rect x="128" y="140" width="64" height="28" fill="#e2553c" opacity=".35"/>
+<rect x="136" y="78" width="22" height="12" rx="3" fill="#fffdf8"/><rect x="162" y="76" width="24" height="16" rx="3" fill="#f2b63c"/>
+<text x="112" y="24" text-anchor="end" ${MONO} font-size="9" font-weight="600" fill="#554e45">10%</text><text x="112" y="158" text-anchor="end" ${MONO} font-size="9" font-weight="600" fill="#554e45">18%</text>
+<text x="208" y="88" ${MONO} font-size="9" font-weight="600" fill="#554e45">0.85→1.0</text>` }
+  ];
+
+  const byId = {};
+  STYLES.forEach(s => { s.kind = 'direct'; s.keys = ['style', ...s.topics]; byId[s.id] = s; });
+  EXT.forEach(x => { x.kind = 'ext'; x.keys = [...x.axes, ...x.topics]; byId[x.id] = x; });
+
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const hex = s => s.palette.map(p => p[0]).join(' · ');
+  const img = (s, scene) => `assets/${s.file}-${scene}.jpg`;
+  const fmt = t => `0:${String(t).padStart(2, '0')}`;
+  const span = s => `${fmt(s.loop[0])}–${fmt(s.loop[1])}`;
+  const srcOf = it => it.kind === 'direct'
+    ? { mp4: `assets/loop/${it.file}.mp4`, jpg: `assets/loop/${it.file}.jpg` }
+    : { mp4: `assets/ext/${it.id}.mp4`, jpg: `assets/ext/${it.id}.jpg` };
+  // the SVG's own base colour as its CSS background, so contrast tools that walk ancestors don't fall through to the dark .media box
+  const svgOf = (x, u) => {
+    const body = x.svg(u);
+    const bg = (body.match(/ fill="(#[0-9a-fA-F]{3,8})"/) || [])[1] || '#14110f';
+    return `<svg viewBox="0 0 320 180" role="img" aria-label="컨셉 도식: ${esc(x.title)}" focusable="false" style="background:${bg}">${body}</svg>`;
+  };
+  const ext = (href, label, cls) => `<a class="${cls}" href="${href}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
+  const restyle = s => `video-style-renderer 스킬로 지금 영상의 화풍을 ${s.id}(${s.name})로 바꿔 줘.
+- 음성·음악·번인 자막과 타이밍은 그대로 두고 그림만 바꿔 줘.
+- 먼저 --stills로 시작·중간·끝 정지컷과 휴대폰 크기 시트만 보여 줘. 내가 확인하기 전에는 전체 렌더하지 마.
+- 중요한 글자·숫자는 x 64–1856, y 880 위쪽 안에 두고, 상태 표시는 y 110–194에 고정해 줘.
+- 화풍: ${s.look}
+- 팔레트: ${hex(s)}
+- 글꼴: ${s.fonts} (SIL OFL 1.1)
+- ${s.rule}`;
+  const fresh = s => `video-style-renderer 스킬로 [주제]를 설명하는 [길이]짜리 짧은 영상을 ${s.id}(${s.name}) 화풍으로 만들어 줘.
+- 1920×1080, 30fps. 대본과 내레이션 타이밍을 먼저 정하고, 그 단어에 맞춰 화면을 움직여 줘.
+- 화풍: ${s.look}
+- 팔레트: ${hex(s)} / 글꼴: ${s.fonts} (SIL OFL 1.1)
+- 먼저 도입·대조·결말 정지컷 3장만 보여 줘.
+- 숫자는 해당 단어가 들린 뒤 약 0.5초 안에 완성하고, 결말 문구는 1.5초 이상 멈춰 둬.
+- 중요한 글자는 x 64–1856, y 880 위쪽에 두고 휴대폰 크기에서도 읽히는지 확인해 줘.`;
+  const phHtml = t => esc(t).replace(/\[([^\]\n]{1,20})\]/g, '<span class="ph">[$1]</span>');
+  const promptOf = (it, kind) => it.kind === 'ext' ? it.prompt : kind === 'fresh' ? fresh(it) : restyle(it);
+
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  const state = { src: 'all', key: 'all', play: !rm.matches };
+  const grid = document.getElementById('grid');
+  const dlg = document.getElementById('detail');
+  const noFiles = new Set(), noVideo = new Set();
+
+  const previewHtml = (it, alt) => {
+    const m = srcOf(it);
+    return `<img class="poster" src="${m.jpg}" width="960" height="540" alt="${esc(alt)}" loading="lazy" decoding="async"><video muted loop playsinline preload="none" disablepictureinpicture data-src="${m.mp4}" aria-hidden="true" tabindex="-1"></video>`;
+  };
+  const directCard = s => `
+    <article class="card" data-id="${s.id}" data-kind="direct" data-keys="${s.keys.join(' ')}">
+      <button type="button" class="media" aria-label="${esc(s.name)} 상세 열기">
+        ${previewHtml(s, `${s.name} 화풍 · ${span(s)} 6초 루프 미리보기`)}
+        <span class="badge ok">직접 렌더 · 확인함</span>
+        <span class="corner tc">${span(s)}</span>
+      </button>
+      <div class="foot">
+        <div class="title-row"><h3>${esc(s.name)}</h3><span class="sid">${s.id}</span></div>
+        <p class="line1">${esc(s.sub)}</p>
+        <div class="foot-row">
+          <span class="dots" aria-hidden="true">${s.palette.slice(0, 4).map(p => `<i style="background:${p[0]}"></i>`).join('')}</span>
+          <span class="acts"><button type="button" class="mini" data-act="detail">상세</button><button type="button" class="mini" data-act="copy" aria-label="${esc(s.name)} 화풍 바꾸기 요청문 복사">복사</button></span>
+        </div>
+      </div>
+    </article>`;
+  const extCard = x => `
+    <article class="card" data-id="${x.id}" data-kind="ext" data-keys="${x.keys.join(' ')}">
+      <button type="button" class="media" aria-label="${esc(x.title)} 상세 열기">
+        ${previewHtml(x, `${x.title} · 우리 재현 6초 루프 미리보기`)}
+        <span class="badge unk">외부 참고 · 우리 재현</span>
+        <span class="corner tc">${x.short ? '6초 축약 재현' : '6초 루프'}</span>
+      </button>
+      <div class="foot">
+        <div class="title-row"><h3>${esc(x.title)}</h3></div>
+        <div class="meta"><span class="src">${esc(x.src)}</span>${x.axes.map(a => `<span class="axis">${KEYS[a]}</span>`).join('')}</div>
+        <div class="foot-row">
+          <span class="acts"><button type="button" class="mini" data-act="detail">상세</button>${x.prompt ? `<button type="button" class="mini" data-act="copy" aria-label="${esc(x.title)} 요청문 복사">복사</button>` : ''}${ext(x.links[0][0], '원본', 'mini')}</span>
+        </div>
+      </div>
+    </article>`;
+  grid.innerHTML = STYLES.map(directCard).join('')
+    + `<div class="divider" id="divider"><span class="dot unk"></span><span><b>외부 참고 ${EXT.length}</b> · 원본 영상이 아니라 저희가 개념을 다시 만들어 렌더한 6초 재현이에요 · 원본은 확인 못 함</span></div>`
+    + EXT.map(extCard).join('');
+  grid.querySelectorAll('.card[data-kind="ext"] a').forEach(a => a.setAttribute('aria-label', `${byId[a.closest('.card').dataset.id].title} 원본 새 탭에서 열기`));
+
+  const cards = [...grid.querySelectorAll('.card')];
+  const mediaEls = cards.map(c => c.querySelector('.media'));
+  const divider = document.getElementById('divider');
+  const emptyBox = document.getElementById('empty');
+  const countEl = document.getElementById('count');
+  const srcBtns = [...document.querySelectorAll('[data-src]')];
+  const keyBtns = [...document.querySelectorAll('[data-key]')];
+  const pvBtn = document.getElementById('pvToggle');
+
+  const sync = m => {
+    const v = m.querySelector('video');
+    if (!v) return;
+    const im = m.querySelector('img.poster');
+    if (m._vis && state.play && !dlg.open && im && im.complete && im.naturalWidth) {
+      if (!v.getAttribute('src')) { v.muted = true; v.src = v.dataset.src; }
+      v.play()?.catch(() => {});
+    } else if (!v.paused) v.pause();
+  };
+  const syncAll = () => mediaEls.forEach(sync);
+  const toFallback = card => {
+    const x = byId[card.dataset.id], m = card.querySelector('.media');
+    noFiles.add(x.id);
+    m.classList.remove('live');
+    m.querySelector('video')?.remove();
+    m.querySelector('img.poster')?.remove();
+    m.insertAdjacentHTML('afterbegin', svgOf(x, `c-${x.id}-`));
+    const c = m.querySelector('.corner');
+    c.className = 'corner concept';
+    c.textContent = '컨셉 도식 · 영상 준비 중';
+  };
+  grid.addEventListener('error', e => {
+    const el = e.target, card = el.closest?.('.card[data-kind="ext"]');
+    if (!card) return;
+    if (el.matches('img.poster')) toFallback(card);
+    else if (el.tagName === 'VIDEO') {
+      noVideo.add(card.dataset.id);
+      el.remove();
+      card.querySelector('.corner').textContent = '정지컷 · 영상 준비 중';
+    }
+  }, true);
+  grid.addEventListener('load', e => { if (e.target.matches?.('img.poster')) sync(e.target.parentElement); }, true);
+  grid.addEventListener('playing', e => e.target.parentElement.classList.add('live'), true);
+  const toolbar = document.querySelector('.toolbar');
+  let io;
+  const watch = () => {
+    io?.disconnect();
+    io = new IntersectionObserver(es => es.forEach(en => { en.target._vis = en.isIntersecting && en.intersectionRatio > 0; sync(en.target); }),
+      { threshold: [0, 0.25], rootMargin: `-${Math.ceil(toolbar.getBoundingClientRect().height)}px 0px 0px 0px` });
+    mediaEls.forEach(m => io.observe(m));
+  };
+  new ResizeObserver(watch).observe(toolbar);
+
+  const setPlay = on => {
+    state.play = on;
+    pvBtn.dataset.on = on ? '1' : '0';
+    pvBtn.querySelector('span').textContent = on ? '미리보기 멈춤' : '미리보기 재생';
+    syncAll();
+  };
+  pvBtn.addEventListener('click', () => setPlay(!state.play));
+  rm.addEventListener('change', e => { if (e.matches) { setPlay(false); dBody.querySelector('.frame video')?.pause(); } });
+  setPlay(state.play);
+
+  const applyFilter = () => {
+    let n = 0, nd = 0, ne = 0;
+    cards.forEach(c => {
+      const show = (state.src === 'all' || c.dataset.kind === state.src) && (state.key === 'all' || c.dataset.keys.split(' ').includes(state.key));
+      c.hidden = !show;
+      if (show) { n++; if (c.dataset.kind === 'direct') nd++; else ne++; }
+    });
+    divider.hidden = !(nd && ne);
+    emptyBox.hidden = n > 0;
+    countEl.textContent = n;
+    srcBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.src === state.src)));
+    keyBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === state.key)));
+  };
+  srcBtns.forEach(b => b.addEventListener('click', () => { state.src = b.dataset.src; applyFilter(); }));
+  keyBtns.forEach(b => b.addEventListener('click', () => { state.key = b.dataset.key; applyFilter(); }));
+  document.getElementById('reset').addEventListener('click', () => { state.src = 'all'; state.key = 'all'; applyFilter(); });
+
+  const flash = (btn, msg, ok) => {
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.textContent = msg;
+    btn.classList.toggle('done', ok);
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.textContent = btn.dataset.label; btn.classList.remove('done'); }, 1800);
+  };
+  const selectNode = node => {
+    const r = document.createRange(); r.selectNodeContents(node);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  };
+  const legacyCopy = text => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+    (dlg.open ? dlg : document.body).appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+  };
+  let copyToken = 0;
+  const copyText = (text, btn, manual) => {
+    const token = ++copyToken;
+    const fallback = () => {
+      if (token !== copyToken) return;
+      if (legacyCopy(text)) flash(btn, '복사됨 ✓', true);
+      else { manual(); flash(btn, '선택됨 · Ctrl+C', false); }
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => { if (token === copyToken) flash(btn, '복사됨 ✓', true); }, fallback);
+    else fallback();
+  };
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.pcopy');
+    if (!btn) return;
+    const p = btn.parentElement.querySelector('.ptext');
+    copyText(p.textContent, btn, () => selectNode(p));
+  });
+
+  const dTitle = document.getElementById('dTitle');
+  const dKicker = document.getElementById('dKicker');
+  const dBody = document.getElementById('dBody');
+  let cur = null, dScene = 'loop', lastTrigger = null;
+
+  const bigVideo = (it, label) => {
+    const m = srcOf(it);
+    return `<video src="${m.mp4}" poster="${m.jpg}" muted loop playsinline controls disablepictureinpicture preload="${state.play ? 'auto' : 'metadata'}" aria-label="${esc(label)}"></video>`;
+  };
+  const startBig = () => {
+    const v = dBody.querySelector('.frame video');
+    if (!v) return;
+    v.muted = true;
+    if (state.play) v.play()?.catch(() => {});
+  };
+
+  const renderDirect = s => {
+    dKicker.innerHTML = `<span class="tag ok">직접 렌더 · 확인함</span><span>${s.keys.map(k => KEYS[k]).join(' · ')}</span>`;
+    dTitle.innerHTML = `${esc(s.name)}<span class="sid">${s.id}</span>`;
+    dBody.innerHTML = `
+      <div class="d-media">
+        <div class="frame" id="dFrame"></div>
+        <div class="d-scenes" role="group" aria-label="영상·장면 고르기"><button type="button" data-dscene="loop" aria-pressed="false">6초 루프<small>${span(s)}</small></button>${Object.entries(SCENES).map(([k, v]) => `<button type="button" data-dscene="${k}" aria-pressed="false">${v.label}<small>${v.ftc}</small></button>`).join('')}</div>
+        <p class="d-cap" id="dCap"></p>
+      </div>
+      <div class="d-info">
+        <p class="lead">${esc(s.sub)}</p>
+        <ul class="chips" aria-label="팔레트">${s.palette.map(([c, n]) => `<li title="${esc(n)}"><i style="background:${c}"></i>${c} · ${esc(n)}</li>`).join('')}</ul>
+        <dl class="kv">
+          <div><dt>글꼴</dt><dd>${esc(s.fonts)}<small>SIL OFL 1.1</small></dd></div>
+          <div><dt>잘 맞는 주제 <small class="ed">편집자 해석</small></dt><dd>${esc(s.fit)}</dd></div>
+          ${s.review ? `<div><dt>랩 검수 한 줄 <small>확인함</small></dt><dd>${esc(s.review)}</dd></div>` : ''}
+          <div class="warnrow"><dt>랩에서 걸린 점</dt><dd>${esc(s.caveat)}</dd></div>
+        </dl>
+      </div>
+      <div class="d-prompts" id="dPrompts">
+        <div class="prompt"><span class="plabel">기존 영상 화풍 바꾸기</span><p class="ptext">${esc(restyle(s))}</p><button class="mini" type="button" data-copy="restyle">복사</button></div>
+        <div class="prompt"><span class="plabel">새 짧은 주제로 만들기 · <span class="ph">[주제]</span>, <span class="ph">[길이]</span>만 바꿔 쓰세요</span><p class="ptext">${phHtml(fresh(s))}</p><button class="mini" type="button" data-copy="fresh">복사</button></div>
+      </div>`;
+    setDScene(dScene);
+  };
+  const setDScene = k => {
+    dScene = k;
+    const s = byId[cur];
+    const badge = '<span class="badge ok">직접 렌더 · 확인함</span>';
+    const frame = document.getElementById('dFrame');
+    if (k === 'loop') {
+      frame.innerHTML = `${bigVideo(s, `${s.name} 화풍 6초 루프 영상`)}${badge}<span class="corner tc">${span(s)} · ${s.id}</span>`;
+      document.getElementById('dCap').textContent = `6초 루프 · 32초 영상의 ${span(s)} 구간. ${s.loopNote}`;
+      startBig();
+    } else {
+      const sc = SCENES[k];
+      frame.innerHTML = `<img src="${img(s, k)}" width="960" height="540" alt="${esc(s.name)} 화풍 · ${sc.label} 정지컷">${badge}<span class="corner tc">${sc.ftc} · ${s.id}</span>`;
+      document.getElementById('dCap').textContent = sc.cap;
+    }
+    dBody.querySelectorAll('[data-dscene]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dscene === k)));
+  };
+  const setExtMedia = x => {
+    const frame = document.getElementById('dFrame'), cap = document.getElementById('dCap');
+    if (noFiles.has(x.id)) {
+      frame.innerHTML = `${svgOf(x, `m-${x.id}-`)}<span class="badge unk">컨셉 도식 · 영상 준비 중</span>`;
+      cap.textContent = `그림 설명: ${x.concept} 재현 영상이 아직 준비되지 않아, 저희가 그린 컨셉 도식으로 대신 보여 드려요.`;
+    } else if (noVideo.has(x.id)) {
+      frame.innerHTML = `<img src="${srcOf(x).jpg}" width="960" height="540" alt="${esc(x.title)} · 우리 재현 정지컷"><span class="badge unk">외부 참고 · 우리 재현</span>`;
+      cap.textContent = `우리 재현 정지컷: 원본 화면이 아니라 저희가 다시 만든 장면이에요. 6초 루프 영상은 아직 준비 중이에요. ${x.render || ''}`;
+    } else {
+      frame.innerHTML = `${bigVideo(x, `${x.title} · 우리 재현 6초 루프 영상`)}<span class="badge unk">외부 참고 · 우리 재현</span>`;
+      cap.textContent = `우리 재현 · 6초 루프: 원본 화면을 옮긴 게 아니라, 원본 설명을 바탕으로 저희가 다시 만들어 렌더한 영상이에요. ${x.render || ''}`;
+      startBig();
+    }
+  };
+  dBody.addEventListener('error', e => {
+    const x = byId[cur];
+    if (!x || x.kind !== 'ext' || !e.target.closest('#dFrame')) return;
+    if (e.target.tagName === 'VIDEO') noVideo.add(x.id);
+    else if (e.target.tagName === 'IMG') noFiles.add(x.id);
+    else return;
+    setExtMedia(x);
+  }, true);
+  const renderExt = x => {
+    dKicker.innerHTML = `<span class="tag unk">외부 참고 · 우리 재현</span><span class="tag unk">원본 · 확인 못 함</span><span class="src">${esc(x.src)}</span>${x.lic ? `<span class="tag lic">${x.lic}</span>` : ''}<span>${x.keys.map(k => KEYS[k]).join(' · ')}</span>`;
+    dTitle.textContent = x.title;
+    dBody.innerHTML = `
+      <div class="d-media">
+        <div class="frame" id="dFrame"></div>
+        <p class="d-cap" id="dCap"></p>
+      </div>
+      <div class="d-info">
+        <p class="lead">${esc(x.desc)}</p>
+        <dl class="kv">
+          <div><dt>이럴 때 <small class="ed">편집자 해석</small></dt><dd>${esc(x.use)}</dd></div>
+          ${x.tip ? `<div><dt>원글 작업 순서</dt><dd>${esc(x.tip)}</dd></div>` : ''}
+          <div><dt>출처</dt><dd>${esc(x.src)}${x.lic ? `<small>${x.lic}</small>` : ''}${x.credit ? `<br>${esc(x.credit)}` : ''}</dd></div>
+        </dl>
+        <div class="notice" role="note">
+          <p><b>확인 못 함</b> — 원본은 영감을 얻으려고 모은 외부 자료예요. 이 랩에서 원본을 처음부터 끝까지 직접 실행해 보지는 않았어요. 위 영상은 원본이 아니라 저희가 개념을 다시 만든 재현이에요.</p>
+          <p>쓰기 전에 원본의 라이선스와 출처 표시 조건을 꼭 직접 확인하세요. 위 설명은 저희가 정리한 요약이라 원문과 다를 수 있어요.</p>
+        </div>
+        <div class="links">${x.links.map(([h, l], i) => ext(h, l, i ? 'btn' : 'btn primary')).join('')}</div>
+      </div>
+      ${x.prompt ? `<div class="d-prompts" id="dPrompts">
+        <div class="prompt"><span class="plabel">저희가 다시 쓴 요청문 · 숫자는 그대로, 대괄호만 바꿔 쓰세요</span><p class="ptext">${phHtml(x.prompt)}</p><button class="mini" type="button" data-copy="ext">복사</button></div>
+      </div>` : ''}`;
+    setExtMedia(x);
+  };
+
+  const showManual = text => {
+    const host = document.getElementById('dPrompts');
+    if (!host) return;
+    let box = host.querySelector('.manual');
+    if (!box) {
+      host.insertAdjacentHTML('afterbegin', `
+        <div class="manual">
+          <label for="manualCopy">자동 복사가 막혔어요 · 선택된 글을 Ctrl+C(⌘C)로 복사하세요</label>
+          <textarea id="manualCopy" readonly rows="6"></textarea>
+          <button type="button" class="mini" data-act="hide-manual">숨기기</button>
+        </div>`);
+      box = host.querySelector('.manual');
+    }
+    const ta = box.querySelector('textarea');
+    ta.value = text;
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+  };
+
+  const openDetail = (id, trigger, manualText) => {
+    const already = dlg.open;
+    if (!already) lastTrigger = trigger || document.activeElement;
+    if (!already || cur !== id) {
+      copyToken++;
+      cur = id;
+      dScene = 'loop';
+      const it = byId[id];
+      if (it.kind === 'direct') renderDirect(it); else renderExt(it);
+      dlg.scrollTop = 0;
+    }
+    if (!already) {
+      document.documentElement.classList.add('lock');
+      dlg.showModal();
+      syncAll();
+      dlg.querySelector('[data-close]').focus();
+    }
+    if (manualText) showManual(manualText);
+  };
+
+  // dialog.close() queues the close event, so a clipboard rejection can land in between
+  const closeModal = () => { copyToken++; dlg.close(); };
+  dlg.addEventListener('cancel', () => { copyToken++; });
+  dlg.addEventListener('close', () => {
+    copyToken++;
+    cur = null;
+    dBody.querySelectorAll('video').forEach(v => v.pause());
+    document.documentElement.classList.remove('lock');
+    syncAll();
+    const t = lastTrigger;
+    lastTrigger = null;
+    if (t && t.isConnected) t.focus();
+  });
+  dlg.addEventListener('click', e => {
+    if (e.target === dlg || e.target.closest('[data-close]')) { closeModal(); return; }
+    const sb = e.target.closest('[data-dscene]');
+    if (sb) { setDScene(sb.dataset.dscene); return; }
+    const cb = e.target.closest('[data-copy]');
+    if (cb) {
+      const text = promptOf(byId[cur], cb.dataset.copy);
+      const id = cur;
+      copyText(text, cb, () => { if (dlg.open && cur === id) showManual(text); });
+      return;
+    }
+    const hb = e.target.closest('[data-act="hide-manual"]');
+    if (hb) {
+      copyToken++;
+      hb.closest('.manual').remove();
+      dlg.querySelector('[data-copy]').focus();
+    }
+  });
+
+  grid.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    const card = e.target.closest('.card');
+    if (!card) return;
+    const act = e.target.closest('[data-act]');
+    const s = byId[card.dataset.id];
+    if (act && act.dataset.act === 'copy') {
+      const text = promptOf(s);
+      copyText(text, act, () => openDetail(s.id, act, text));
+      return;
+    }
+    openDetail(s.id, act || card.querySelector('.media'));
+  });
+
+  const openSections = ids => ids.forEach(id => { const d = document.getElementById(id); if (d && d.tagName === 'DETAILS') d.open = true; });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#sec-"]');
+    if (!a) return;
+    openSections((a.dataset.open || a.getAttribute('href').slice(1)).split(' '));
+  });
+  if (location.hash.startsWith('#sec-')) {
+    openSections([location.hash.slice(1)]);
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+
+  applyFilter();
+})();
+</script>
+</body>
+</html>
