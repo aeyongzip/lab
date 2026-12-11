@@ -2,6 +2,15 @@
 
 const archive = window.renderingArchive;
 const studies = window.renderingStudies;
+const testBatch = window.renderingTestBatch;
+const renderTests = testBatch.items.map(item => ({
+  ...item,
+  model: testBatch.model,
+  specs: testBatch.specs,
+  seconds: testBatch.seconds,
+  video: "media/" + (item.mediaStem ?? item.id) + ".mp4",
+  poster: "media/" + (item.mediaStem ?? item.id) + ".webp"
+}));
 const grid = document.querySelector("#card-grid");
 const dialog = document.querySelector("#card-detail");
 const detailMedia = document.querySelector("#detail-media");
@@ -33,14 +42,20 @@ const libraries = {
   },
   experiments: {
     title: "직접 렌더 실험",
-    description: "새 A/B 영상은 같은 소재를 두 화면에 놓고 비교합니다. 상세 화면에 설계 모델, 렌더 도구와 관찰을 기록했습니다.",
-    topics: studies.experimentTopics,
-    items: studies.experiments,
-    groups: [["ultra", "GPT-6.2 Sol · Ultra"], ["previous", "이전 샘플"]]
+    description: "기존 화풍 7종은 같은 장면으로 비교했습니다. 외부 연구 10건은 기법마다 가상 소재로 6초씩 렌더했습니다.",
+    topics: { ...studies.experimentTopics, ...testBatch.topics },
+    items: [...renderTests, ...studies.experiments],
+    groups: [
+      ["catalog-test", "화풍 테스트"],
+      ["research-test", "연구 기법 테스트"],
+      ["ultra", "이전 A/B"],
+      ["previous", "초기 샘플"]
+    ]
   }
 };
 
 const recordById = new Map();
+const testBySource = new Map(renderTests.map(item => [item.sourceId, item.id]));
 for (const [name, library] of Object.entries(libraries)) {
   document.querySelector('[data-total="' + name + '"]').textContent = library.items.length;
   for (const item of library.items) recordById.set(item.id, { item, name });
@@ -49,6 +64,7 @@ for (const [name, library] of Object.entries(libraries)) {
 let activeLibrary;
 let activeGroup = "all";
 let returnFocus;
+let openItemId;
 
 function element(tag, className, value) {
   const node = document.createElement(tag);
@@ -147,7 +163,10 @@ function makeCard(item, name, index) {
   const metadata = element("div", "card-meta");
   metadata.append(element("span", "", labelFor(item, name)));
   if (item.source) metadata.append(element("span", "", item.source));
-  if (name === "experiments") metadata.append(element("span", "", item.specs.includes("6초") ? "6초 · A/B" : "5초"));
+  if (name === "experiments") {
+    const length = item.seconds ? item.seconds + "초" : item.kind === "ultra" ? "6초 · A/B" : "5초";
+    metadata.append(element("span", "", length));
+  }
   const heading = element("h3");
   const button = element("button", "card-title", item.title);
   button.type = "button";
@@ -378,15 +397,28 @@ function renderDetailNotes(item, name) {
     script.download = "";
     links.append(script);
   }
-  if (item.model) {
+  const extraScripts = item.extraScripts ?? (item.kind === "ultra" ? ["scripts/render_support.py"] : []);
+  for (const path of extraScripts) {
     const support = element("a", "", "공통 렌더 모듈");
-    support.href = "scripts/render_support.py";
+    support.href = path;
     support.download = "";
     links.append(support);
   }
+  const newTest = testBySource.get(item.id);
+  if (newTest) {
+    const test = element("a", "", "6초 실험 결과 →");
+    test.href = "#item-" + newTest;
+    links.prepend(test);
+  }
+  if (item.sourceId) {
+    const source = recordById.get(item.sourceId);
+    const related = element("a", "", source.name === "original" ? "기존 화풍 카드 →" : "외부 연구 카드 →");
+    related.href = "#item-" + item.sourceId;
+    links.prepend(related);
+  }
   const relatedId = item.studyId ?? item.compareId;
   if (relatedId && recordById.has(relatedId)) {
-    const related = element("a", "", item.studyId ? "관련 연구 카드 →" : "직접 렌더 결과 →");
+    const related = element("a", "", item.studyId ? "관련 연구 카드 →" : "이전 렌더 실험 →");
     related.href = "#item-" + relatedId;
     links.append(related);
   }
@@ -395,6 +427,7 @@ function renderDetailNotes(item, name) {
 
 function openDetail(item, name, trigger, playRequested = false) {
   returnFocus = trigger;
+  openItemId = item.id;
   document.querySelector("#detail-kind").textContent = labelFor(item, name);
   document.querySelector("#detail-title").textContent = item.title;
   detailMedia.querySelector("video")?.pause();
@@ -423,7 +456,7 @@ dialog.addEventListener("close", () => {
   if (dialog.open) return;
   detailMedia.querySelector("video")?.pause();
   detailMedia.replaceChildren();
-  if (location.hash.startsWith("#item-")) {
+  if (location.hash === "#item-" + openItemId) {
     history.replaceState(null, "", "#" + activeLibrary);
   }
   returnFocus?.focus({ preventScroll: true });
