@@ -1,250 +1,444 @@
 "use strict";
 
-for (const button of document.querySelectorAll(".video-play")) {
-  const video = button.previousElementSibling;
-  video.controls = false;
-  button.hidden = false;
-  button.addEventListener("click", () => {
-    video.controls = true;
-    button.hidden = true;
-    video.focus({ preventScroll: true });
-    video.play().catch(() => {
-      // The native controls remain available for a manual retry.
+const archive = window.renderingArchive;
+const studies = window.renderingStudies;
+const grid = document.querySelector("#card-grid");
+const dialog = document.querySelector("#card-detail");
+const detailMedia = document.querySelector("#detail-media");
+const detailBody = document.querySelector("#detail-body");
+const catalogNav = document.querySelector(".library-nav");
+const filters = document.querySelector(".filter-buttons");
+const topicSelect = document.querySelector("#topic");
+const search = document.querySelector("#search");
+const loopPreview = document.querySelector("#loop-preview");
+const originalFolder = new URL(archive.originalPage);
+const catalogFolder = /\/rendering\/v2\/(?:index\.html)?$/.test(location.pathname)
+  ? new URL("../", location.href)
+  : originalFolder;
+
+const libraries = {
+  original: {
+    title: "기존 카탈로그",
+    description: "한 영상에 적용한 화풍 7종과 외부 아이디어를 6초로 재현한 클립 22종입니다.",
+    topics: archive.topics,
+    items: archive.items,
+    groups: [["direct", "기존 직접 렌더"], ["reference", "외부 참고 재현"]]
+  },
+  research: {
+    title: "외부 연구",
+    description: "X 게시물과 제작 사례에서 실제 장면을 골랐습니다. 카드를 열면 볼 구간과 편집에 적용할 방법이 나옵니다.",
+    topics: studies.researchTopics,
+    items: studies.research,
+    groups: [["x", "X 게시물"], ["web", "웹·공식 자료"]]
+  },
+  experiments: {
+    title: "직접 렌더 실험",
+    description: "새 A/B 영상은 같은 소재를 두 화면에 놓고 비교합니다. 상세 화면에 설계 모델, 렌더 도구와 관찰을 기록했습니다.",
+    topics: studies.experimentTopics,
+    items: studies.experiments,
+    groups: [["ultra", "GPT-6.2 Sol · Ultra"], ["previous", "이전 샘플"]]
+  }
+};
+
+const recordById = new Map();
+for (const [name, library] of Object.entries(libraries)) {
+  document.querySelector('[data-total="' + name + '"]').textContent = library.items.length;
+  for (const item of library.items) recordById.set(item.id, { item, name });
+}
+
+let activeLibrary;
+let activeGroup = "all";
+let returnFocus;
+
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value) node.textContent = value;
+  return node;
+}
+
+function labelFor(item, name) {
+  return libraries[name].groups.find(([kind]) => kind === item.kind)[1];
+}
+
+function mediaUrl(path, name) {
+  return new URL(path, name === "original" ? catalogFolder : location.href).href;
+}
+
+function applyMediaSource(node, path, name) {
+  if (name === "original" && catalogFolder.href !== originalFolder.href) {
+    node.addEventListener("error", () => {
+      node.src = new URL(path, originalFolder).href;
+    }, { once: true });
+  }
+  node.src = mediaUrl(path, name);
+}
+
+function makeImage(path, name, alt, lazy = true) {
+  const image = element("img");
+  image.alt = alt;
+  image.decoding = "async";
+  image.loading = lazy ? "lazy" : "eager";
+  applyMediaSource(image, path, name);
+  return image;
+}
+
+function makeVideo(item, name) {
+  const video = element("video");
+  video.preload = "none";
+  video.playsInline = true;
+  video.poster = mediaUrl(item.poster, name);
+  video.setAttribute("aria-label", item.title + " 영상");
+  applyMediaSource(video, item.video, name);
+  return video;
+}
+
+const visibleCards = new Set();
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+function refreshPreviews() {
+  const enabled = loopPreview.checked && activeLibrary === "original" && !dialog.open && !document.hidden;
+  for (const card of visibleCards) {
+    let preview = card.querySelector("video");
+    if (enabled && !preview) {
+      const { item } = recordById.get(card.dataset.id);
+      preview = makeVideo(item, "original");
+      preview.muted = true;
+      preview.loop = true;
+      preview.setAttribute("aria-hidden", "true");
+      card.querySelector(".card-media").prepend(preview);
+    }
+    if (!preview) continue;
+    preview.hidden = !enabled;
+    if (enabled) preview.play().catch(() => { preview.hidden = true; });
+    else preview.pause();
+  }
+}
+
+const previewObserver = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (entry.isIntersecting) {
+      visibleCards.add(entry.target);
+      continue;
+    }
+    visibleCards.delete(entry.target);
+    const preview = entry.target.querySelector("video");
+    if (preview) {
+      preview.pause();
+      preview.hidden = true;
+    }
+  }
+  refreshPreviews();
+}, { threshold: 0.58 });
+
+function makeCard(item, name, index) {
+  const card = element("article", "card");
+  card.dataset.id = item.id;
+  const media = element("div", "card-media");
+  if (item.fit) media.dataset.fit = item.fit;
+  media.append(makeImage(item.poster, name, "", index >= 6));
+  if (item.visual) media.append(element("span", "card-media-caption", item.visual));
+  const canPlay = item.video || item.embed;
+  const icon = element("span", canPlay ? "card-action play" : "card-action", canPlay ? "" : "↗");
+  icon.setAttribute("aria-hidden", "true");
+  media.append(icon);
+
+  const body = element("div", "card-content");
+  const metadata = element("div", "card-meta");
+  metadata.append(element("span", "", labelFor(item, name)));
+  if (item.source) metadata.append(element("span", "", item.source));
+  if (name === "experiments") metadata.append(element("span", "", item.specs.includes("6초") ? "6초 · A/B" : "5초"));
+  const heading = element("h3");
+  const button = element("button", "card-title", item.title);
+  button.type = "button";
+  button.setAttribute("aria-haspopup", "dialog");
+  button.addEventListener("click", () => openDetail(item, name, button, true));
+  heading.append(button);
+  body.append(metadata, heading, element("p", "card-description", item.summary));
+  card.append(media, body);
+  return card;
+}
+
+function refineGrid() {
+  previewObserver.disconnect();
+  visibleCards.clear();
+  grid.querySelectorAll("video").forEach((video) => video.pause());
+
+  const library = libraries[activeLibrary];
+  const query = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = library.items.filter((item) => {
+    const matchGroup = activeGroup === "all" || item.kind === activeGroup;
+    const matchTopic = topicSelect.value === "all" || item.topics.includes(topicSelect.value);
+    const terms = [item.title, item.summary, item.source, item.model, item.engine, ...item.topics.map(key => library.topics[key])];
+    const searchable = terms.join(" ").toLowerCase();
+    return matchGroup && matchTopic && query.every((word) => searchable.includes(word));
+  });
+  const cards = matches.map((item, index) => makeCard(item, activeLibrary, index));
+  grid.replaceChildren(...cards);
+  if (activeLibrary === "original") cards.forEach((card) => previewObserver.observe(card));
+  if (!cards.length) grid.append(element("p", "empty-state", "맞는 카드가 없어요. 검색어나 분류를 바꿔보세요."));
+  document.querySelector("#result-count").textContent = matches.length + "개 카드";
+}
+
+function switchLibrary(name) {
+  if (activeLibrary === name) return;
+  activeLibrary = name;
+  activeGroup = "all";
+  const library = libraries[name];
+  catalogNav.querySelectorAll("[data-library]").forEach(link => {
+    if (link.dataset.library === name) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  document.querySelector("#library-title").textContent = library.title;
+  document.querySelector("#library-description").textContent = library.description;
+  document.querySelector(".preview-option").hidden = name !== "original";
+
+  search.value = "";
+  topicSelect.replaceChildren(new Option("모든 주제", "all"));
+  for (const [key, text] of Object.entries(library.topics)) {
+    topicSelect.add(new Option(text, key));
+  }
+  const groups = [["all", "전체"], ...library.groups].map(([key, text]) => {
+    const count = key === "all" ? library.items.length : library.items.filter((item) => item.kind === key).length;
+    const button = element("button", "", text + " " + count);
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(key === "all"));
+    button.addEventListener("click", () => {
+      activeGroup = key;
+      filters.querySelectorAll("button").forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+      refineGrid();
     });
+    return button;
   });
+  filters.replaceChildren(...groups);
+  refineGrid();
 }
 
-document.addEventListener("play", (event) => {
-  if (!(event.target instanceof HTMLVideoElement)) return;
-  document.querySelectorAll("video").forEach((video) => {
-    if (video !== event.target && !video.paused) video.pause();
-  });
-}, true);
-
-function element(tag, className, text) {
-  const result = document.createElement(tag);
-  if (className) result.className = className;
-  if (text) result.textContent = text;
-  return result;
+function note(label, value) {
+  const paragraph = element("p", "detail-body-note");
+  if (label) paragraph.append(element("strong", "", label + " "));
+  paragraph.append(value);
+  return paragraph;
 }
 
-function initializeArchive(archive) {
-  const pageSize = 6;
-  const grid = document.querySelector("#archive-grid");
-  const count = document.querySelector("#archive-count");
-  const more = document.querySelector("#archive-more");
-  const topic = document.querySelector("#archive-topic");
-  const filters = [...document.querySelectorAll("[data-filter]")];
-  const detail = document.querySelector("#archive-detail");
-  const detailMedia = document.querySelector("#detail-media");
-  const detailBody = document.querySelector("#detail-body");
-  const originalFolder = new URL(archive.originalPage);
-  const catalogFolder = /\/rendering\/v2\/(?:index\.html)?$/.test(location.pathname)
-    ? new URL("../", location.href)
-    : originalFolder;
-
-  let kind = "all";
-  let visible = pageSize;
-  let trigger;
-
-  for (const [key, label] of Object.entries(archive.topics)) {
-    topic.add(new Option(label, key));
+function factList(facts) {
+  const list = element("dl", "detail-facts");
+  for (const [name, value] of facts) {
+    if (value) list.append(element("dt", "", name), element("dd", "", value));
   }
+  return list;
+}
 
-  function kindLabel(item) {
-    return item.kind === "direct" ? "직접 렌더" : "외부 참고 재현";
+function stillsDetails(item) {
+  const disclosure = element("details", "detail-extra");
+  const frames = element("div", "still-grid");
+  for (const scene of archive.scenes) {
+    const image = makeImage(item.stills[scene.key], "original", item.title + " " + scene.label);
+    const figure = element("figure");
+    figure.append(image, element("figcaption", "", scene.label));
+    frames.append(figure);
   }
+  disclosure.append(element("summary", "", "도입·대조·결말 정지 화면"), frames);
+  return disclosure;
+}
 
-  function archiveImage(path, alt = "") {
-    const image = document.createElement("img");
-    image.alt = alt;
-    image.loading = "lazy";
-    image.decoding = "async";
-    image.src = new URL(path, catalogFolder);
-    if (catalogFolder.href !== originalFolder.href) {
-      image.addEventListener("error", () => {
-        image.src = new URL(path, originalFolder);
-      }, { once: true });
-    }
-    return image;
-  }
+function promptDetails(prompts) {
+  const disclosure = element("details", "detail-extra");
+  disclosure.append(element("summary", "", "복사용 요청문"));
 
-  function stillsDetails(item) {
-    const disclosure = element("details", "detail-extra");
-    const frames = element("div", "still-grid");
-    for (const scene of archive.scenes) {
-      const image = archiveImage(item.stills[scene.key], item.title + " " + scene.label);
-      const figure = element("figure");
-      figure.append(image, element("figcaption", "", scene.label));
-      frames.append(figure);
-    }
-    disclosure.append(element("summary", "", "도입·대조·결말 정지 화면"), frames);
-    return disclosure;
-  }
-
-  function promptDetails(prompts) {
-    const disclosure = element("details", "detail-extra");
-    disclosure.append(element("summary", "", "복사용 요청문"));
-
-    for (const [label, value] of Object.entries(prompts)) {
-      const section = element("div", "prompt");
-      const field = element("label", "prompt-label", label);
-      const textarea = document.createElement("textarea");
-      textarea.readOnly = true;
-      textarea.rows = 4;
-      textarea.value = value;
-      field.append(textarea);
-      const copy = element("button", "button button-outline", "복사");
-      copy.type = "button";
-      copy.setAttribute("aria-label", label + " 요청문 복사");
-      const status = element("span", "copy-status");
-      status.setAttribute("role", "status");
-      copy.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          status.textContent = "복사했어요.";
-        } catch {
-          textarea.focus();
-          textarea.select();
-          status.textContent = "선택한 요청문을 복사해 주세요.";
-        }
-      });
-      section.append(field, copy, status);
-      disclosure.append(section);
-    }
-    return disclosure;
-  }
-
-  function openDetail(item, button) {
-    trigger = button;
-    document.querySelector("#detail-title").textContent = item.title;
-    document.querySelector("#detail-kind").textContent = kindLabel(item);
-
-    const video = document.createElement("video");
-    video.src = new URL(item.video, catalogFolder);
-    video.poster = new URL(item.poster, catalogFolder);
-    video.preload = "none";
-    video.controls = true;
-    video.playsInline = true;
-    video.setAttribute("aria-label", item.title + " 영상");
-    if (catalogFolder.href !== originalFolder.href) {
-      video.addEventListener("error", () => {
-        video.poster = new URL(item.poster, originalFolder);
-        video.src = new URL(item.video, originalFolder);
-      }, { once: true });
-    }
-    detailMedia.replaceChildren(video);
-
-    const summary = element("p", "detail-body-note", item.summary);
-    const placement = element("p", "detail-body-note");
-    placement.append(element("strong", "", "써볼 장면 "), item.placement);
-    detailBody.replaceChildren(summary, placement);
-
-    if (item.palette) {
-      const palette = element("ul", "palette");
-      palette.setAttribute("aria-label", "색상 팔레트");
-      for (const [color, name] of item.palette) {
-        const swatch = element("span");
-        swatch.style.backgroundColor = color;
-        swatch.setAttribute("aria-hidden", "true");
-        const swatchItem = element("li");
-        swatchItem.append(swatch, name + " " + color);
-        palette.append(swatchItem);
+  for (const [label, value] of Object.entries(prompts)) {
+    const section = element("div", "prompt");
+    const field = element("label", "prompt-label", label);
+    const textarea = element("textarea");
+    textarea.readOnly = true;
+    textarea.rows = 4;
+    textarea.value = value;
+    field.append(textarea);
+    const copy = element("button", "small-button", "복사");
+    copy.type = "button";
+    copy.setAttribute("aria-label", label + " 요청문 복사");
+    const status = element("span", "copy-status");
+    status.setAttribute("role", "status");
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(value);
+        status.textContent = "복사했어요.";
+      } catch {
+        textarea.focus();
+        textarea.select();
+        status.textContent = "선택한 요청문을 복사해 주세요.";
       }
-      detailBody.append(palette, element("p", "detail-body-note", item.fonts));
-    }
+    });
+    section.append(field, copy, status);
+    disclosure.append(section);
+  }
+  return disclosure;
+}
 
-    if (item.source) {
-      const source = element("p", "detail-body-note");
-      source.append(element("strong", "", "기존 참고 출처 "), item.source);
-      detailBody.append(source);
-    }
+function paletteList(colors) {
+  const palette = element("ul", "palette");
+  palette.setAttribute("aria-label", "색상 팔레트");
+  for (const [color, name] of colors) {
+    const swatch = element("span");
+    swatch.style.backgroundColor = color;
+    swatch.setAttribute("aria-hidden", "true");
+    const swatchItem = element("li");
+    swatchItem.append(swatch, name + " " + color);
+    palette.append(swatchItem);
+  }
+  return palette;
+}
 
+function externalPlayer(item) {
+  const frame = element("iframe", "external-embed");
+  frame.title = item.source + " 원본 게시물 영상";
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+  frame.allow = "fullscreen; autoplay; encrypted-media; picture-in-picture";
+  if (item.embed.type === "x") {
+    frame.classList.add("x-embed");
+    frame.src = "https://platform.twitter.com/embed/Tweet.html?dnt=true&id=" + encodeURIComponent(item.embed.id);
+  } else {
+    frame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(item.embed.id);
+  }
+  return frame;
+}
+
+function renderMedia(item, name, playRequested) {
+  if (item.video) {
+    const video = makeVideo(item, name);
+    video.controls = true;
+    video.muted = name === "original" || name === "experiments";
+    detailMedia.replaceChildren(video);
+    if (item.visual) detailMedia.append(element("p", "detail-caption", item.visual + " · " + item.source));
+    if (playRequested && name !== "research" && !reducedMotion.matches) {
+      video.play().catch(() => { /* Manual playback stays available. */ });
+    }
+    return;
+  }
+
+  const figure = element("figure");
+  const poster = makeImage(item.poster, name, item.title + " " + item.visual, false);
+  poster.className = "detail-image";
+  figure.append(poster, element("figcaption", "detail-caption", item.visual + " · " + (item.visual.startsWith("자체") ? "에용.zip" : item.source)));
+  detailMedia.replaceChildren(figure);
+  if (!item.embed) return;
+  const controls = element("div", "embed-control");
+  const platform = item.embed.type === "x" ? "X" : "YouTube";
+  const button = element("button", "small-button", platform + " 플레이어 열기");
+  button.type = "button";
+  button.addEventListener("click", () => {
+    const frame = externalPlayer(item);
+    figure.replaceChildren(frame);
+    controls.remove();
+    frame.focus();
+  }, { once: true });
+  controls.append(button);
+  detailMedia.append(controls);
+}
+
+function renderDetailNotes(item, name) {
+  detailBody.replaceChildren(note("", item.summary));
+  if (item.placement) detailBody.append(note("써볼 장면", item.placement));
+  if (item.detail) detailBody.append(note("", item.detail));
+
+  if (name === "original") {
+    if (item.palette) detailBody.append(paletteList(item.palette), note("글꼴", item.fonts));
+    if (item.source) detailBody.append(note("기존 참고 출처", item.source), note("", "기존 카탈로그에서 만든 6초 재현 영상이에요."));
     if (item.stills) detailBody.append(stillsDetails(item));
     if (item.prompts) detailBody.append(promptDetails(item.prompts));
-
-    const links = element("div", "source-links");
-    for (const [url, label] of item.links) {
-      const link = element("a", "", label + " ↗");
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      links.append(link);
-    }
-    detailBody.append(links);
-    document.querySelectorAll("video").forEach((clip) => clip.pause());
-    detail.showModal();
   }
 
-  function makeCard(item) {
-    const card = element("article", "archive-card");
-    const poster = element("div", "archive-poster");
-    const icon = element("span", "archive-icon", "↗");
-    icon.setAttribute("aria-hidden", "true");
-    poster.append(archiveImage(item.poster), icon);
-
-    const info = element("div", "archive-card-content");
-    const title = element("h3");
-    const button = element("button", "", item.title);
-    button.type = "button";
-    button.setAttribute("aria-haspopup", "dialog");
-    button.addEventListener("click", () => openDetail(item, button));
-    title.append(button);
-    info.append(
-      element("div", "card-meta", kindLabel(item)),
-      title,
-      element("p", "", item.summary)
-    );
-    card.append(poster, info);
-    return card;
+  if (name === "research") {
+    detailBody.append(factList([["출처", item.source], ["게시일 (UTC)", item.date]]));
+    if (item.watch) detailBody.append(note("볼 구간", item.watch));
   }
 
-  function renderArchive() {
-    const matches = archive.items.filter((item) =>
-      (kind === "all" || item.kind === kind) &&
-      (topic.value === "all" || item.topics.includes(topic.value))
-    );
-    const shown = matches.slice(0, visible);
-    grid.replaceChildren(...shown.map(makeCard));
-    count.textContent = matches.length === shown.length
-      ? `카드 ${matches.length}개`
-      : `카드 ${matches.length}개 중 ${shown.length}개 표시`;
-    more.hidden = shown.length >= matches.length;
-    if (!matches.length) {
-      grid.append(element("p", "empty-state", "해당하는 카드가 없어요. 다른 주제를 골라보세요."));
-    }
+  if (name === "experiments") {
+    detailBody.append(factList([
+      ["비교 조건", item.condition],
+      ["설계 모델", item.model],
+      ["렌더 도구", item.engine],
+      ["파일", item.specs]
+    ]));
+    detailBody.append(note("관찰", item.result), note("실험 범위", item.limit));
   }
 
-  function resetLimit() {
-    visible = pageSize;
-    renderArchive();
+  const links = element("div", "detail-links");
+  for (const [href, text] of item.links ?? []) {
+    const link = element("a", "", text + " ↗");
+    link.href = href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    links.append(link);
   }
-
-  for (const button of filters) {
-    button.addEventListener("click", () => {
-      kind = button.dataset.filter;
-      filters.forEach((filter) => filter.setAttribute("aria-pressed", String(filter === button)));
-      resetLimit();
-    });
+  if (item.script) {
+    const script = element("a", "", "렌더 스크립트");
+    script.href = item.script;
+    script.download = "";
+    links.append(script);
   }
-
-  topic.addEventListener("change", resetLimit);
-  more.addEventListener("click", () => {
-    const firstNewCard = visible;
-    visible += pageSize;
-    renderArchive();
-    grid.children[firstNewCard]?.querySelector("button").focus();
-  });
-  detail.addEventListener("close", () => {
-    detailMedia.replaceChildren();
-    trigger?.focus({ preventScroll: true });
-  });
-  detail.addEventListener("click", (event) => {
-    if (event.target === detail) detail.close();
-  });
-
-  document.querySelector(".archive-controls").hidden = false;
-  renderArchive();
+  if (item.model) {
+    const support = element("a", "", "공통 렌더 모듈");
+    support.href = "scripts/render_support.py";
+    support.download = "";
+    links.append(support);
+  }
+  const relatedId = item.studyId ?? item.compareId;
+  if (relatedId && recordById.has(relatedId)) {
+    const related = element("a", "", item.studyId ? "관련 연구 카드 →" : "직접 렌더 결과 →");
+    related.href = "#item-" + relatedId;
+    links.append(related);
+  }
+  detailBody.append(links);
 }
 
-if (window.renderingArchive) initializeArchive(window.renderingArchive);
+function openDetail(item, name, trigger, playRequested = false) {
+  returnFocus = trigger;
+  document.querySelector("#detail-kind").textContent = labelFor(item, name);
+  document.querySelector("#detail-title").textContent = item.title;
+  detailMedia.querySelector("video")?.pause();
+  renderMedia(item, name, playRequested);
+  renderDetailNotes(item, name);
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  dialog.querySelector(".detail-close").focus({ preventScroll: true });
+  refreshPreviews();
+}
+
+function handleLocation() {
+  const hash = location.hash.slice(1);
+  const record = hash.startsWith("item-") ? recordById.get(hash.slice(5)) : undefined;
+  if (record) {
+    switchLibrary(record.name);
+    const trigger = grid.querySelector('[data-id="' + record.item.id + '"] button');
+    openDetail(record.item, record.name, trigger);
+  } else if (!hash || Object.hasOwn(libraries, hash) || !activeLibrary) {
+    if (dialog.open) dialog.close();
+    switchLibrary(Object.hasOwn(libraries, hash) ? hash : "original");
+  }
+}
+
+dialog.addEventListener("close", () => {
+  if (dialog.open) return;
+  detailMedia.querySelector("video")?.pause();
+  detailMedia.replaceChildren();
+  if (location.hash.startsWith("#item-")) {
+    history.replaceState(null, "", "#" + activeLibrary);
+  }
+  returnFocus?.focus({ preventScroll: true });
+  refreshPreviews();
+});
+dialog.addEventListener("click", (event) => {
+  if (event.target === dialog) dialog.close();
+});
+search.addEventListener("input", refineGrid);
+topicSelect.addEventListener("change", refineGrid);
+loopPreview.addEventListener("change", refreshPreviews);
+document.addEventListener("visibilitychange", refreshPreviews);
+window.addEventListener("hashchange", handleLocation);
+
+handleLocation();
+for (const selector of [".library-nav", ".library-heading", ".controls", ".library-summary"]) {
+  document.querySelector(selector).hidden = false;
+}

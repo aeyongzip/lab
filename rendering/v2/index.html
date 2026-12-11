@@ -3,241 +3,90 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="롱폼에서 자료를 보여주고, 수치를 설명하고, 장면에 깊이를 더하는 법. 에용.zip의 짧은 렌더 테스트와 편집 참고 자료를 모았습니다.">
-  <meta name="theme-color" content="#f6f6ef">
-  <title>렌더링 실험실 · 에용.zip</title>
+  <meta name="description" content="에용.zip의 영상 렌더링 카탈로그. 기존 화풍과 모션, 롱폼 외부 연구 사례, 직접 렌더 실험을 한곳에서 살펴보세요.">
+  <meta name="theme-color" content="#f7f5f0">
+  <title>렌더링 카탈로그 · 에용.zip</title>
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="lab.css">
   <script defer src="archive.js"></script>
+  <script defer src="studies.js"></script>
   <script defer src="lab.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
-  <header class="site-header">
+  <header class="site-header" id="top">
     <div class="shell header-inner">
-      <a class="brand" href="#top" aria-label="에용.zip 렌더링 실험실 맨 위로">
+      <a class="brand" href="#original" aria-label="에용.zip 렌더링 카탈로그 첫 목록">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span>에용<span class="brand-dot">.zip</span><small>렌더링 실험실</small></span>
+        <strong>에용<span>.zip</span></strong>
       </a>
-      <nav class="site-nav" aria-label="페이지 목차">
-        <a href="#tests">렌더 테스트</a>
-        <a href="#references">외부 참고</a>
-        <a href="#archive">기존 카탈로그</a>
-      </nav>
-      <a class="original-link" href="https://aeyongzip.github.io/lab/rendering/">원본 <span aria-hidden="true">↗</span></a>
+      <a class="original-link" href="https://aeyongzip.github.io/lab/rendering/">기존 사이트 <span aria-hidden="true">↗</span></a>
     </div>
   </header>
 
-  <main id="main">
-    <section class="hero shell" id="top" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> 에용.zip 제작 노트</p>
-        <h1 id="hero-title">롱폼을 위한<br>렌더링 실험실<span>.</span></h1>
-        <p class="hero-description">문서의 한 줄을 짚고, 숫자의 변화를 보여주고, 정지 이미지에 깊이를 더하는 법. 긴 영상에 써볼 만한 연출을 짧은 클립으로 만들어 봤어요.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#tests">렌더 테스트 보기 <span aria-hidden="true">↓</span></a>
-          <a class="text-link" href="#references">참고 자료 <span aria-hidden="true">↗</span></a>
-        </div>
-        <p class="hero-note"><span class="mono">16:9</span> 가로 영상 · <span class="mono">5초</span>씩 · 무음</p>
+  <main class="shell" id="main">
+    <div class="masthead">
+      <h1>렌더링 카탈로그</h1>
+      <p>같은 원본으로 만든 화풍별 영상부터 롱폼에서 써볼 연출, 짧게 렌더해 확인한 결과까지 모았습니다.</p>
+    </div>
+
+    <nav class="library-nav" aria-label="카탈로그 목록" hidden>
+      <a href="#original" data-library="original" aria-current="page">기존 카탈로그 <span data-total="original"></span></a>
+      <a href="#research" data-library="research">외부 연구 <span data-total="research"></span></a>
+      <a href="#experiments" data-library="experiments">직접 렌더 실험 <span data-total="experiments"></span></a>
+    </nav>
+
+    <section class="library" aria-labelledby="library-title">
+      <div class="library-heading" hidden>
+        <h2 id="library-title" class="visually-hidden">기존 카탈로그</h2>
+        <p id="library-description"></p>
       </div>
 
-      <figure class="monitor">
-        <div class="monitor-bar">
-          <span><span class="monitor-dot" aria-hidden="true"></span> 장면 미리보기</span>
-          <span class="mono monitor-ratio">16:9</span>
+      <div class="controls" hidden>
+        <div class="filter-buttons" role="group" aria-label="자료 분류"></div>
+        <div class="query-controls">
+          <label class="search-label">
+            <span class="visually-hidden">카탈로그 검색</span>
+            <span class="search-mark" aria-hidden="true"></span>
+            <input id="search" type="search" placeholder="제목·기법 검색" autocomplete="off">
+          </label>
+          <label class="topic-label">
+            <span class="visually-hidden">주제</span>
+            <select id="topic"><option value="all">모든 주제</option></select>
+          </label>
         </div>
-        <div class="monitor-screen">
-          <video id="featured-video" preload="none" controls playsinline muted poster="media/parallax.webp" aria-label="2.5D 패럴랙스 5초 무음 영상">
-            <source src="media/parallax.mp4" type="video/mp4">
-            <a href="media/parallax.mp4">2.5D 패럴랙스 영상 열기</a>
-          </video>
-          <button type="button" class="video-play" id="play-featured" aria-label="장면 미리보기 재생" hidden><span aria-hidden="true"></span></button>
-        </div>
-        <div class="monitor-caption">
-          <figcaption><span class="clip-label">테스트 03</span> 2.5D 패럴랙스</figcaption>
-          <span class="mono monitor-time">00:05</span>
-        </div>
-      </figure>
-    </section>
+      </div>
 
-    <section class="tests section shell" id="tests" aria-labelledby="tests-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow"><span class="heading-rule" aria-hidden="true"></span> 직접 렌더</p>
-          <h2 id="tests-title">5초 렌더 테스트</h2>
-        </div>
-        <p>롱폼의 세 장면을 가정했어요. 문서를 읽는 순간, 숫자가 달라지는 순간, 화면 속 공간으로 들어가는 순간입니다.</p>
-      </div>
-      <div class="test-grid">
-        <article class="test-card" id="evidence">
-          <div class="video-frame">
-            <video controls playsinline preload="none" poster="media/evidence-crop.webp" aria-label="문서의 근거 줄 강조 5초 무음 영상">
-              <source src="media/evidence-crop.mp4" type="video/mp4">
-              <a href="media/evidence-crop.mp4">문서의 근거 줄 강조 영상 열기</a>
-            </video>
-            <button type="button" class="video-play" aria-label="문서 확대 테스트 재생" hidden><span aria-hidden="true"></span></button>
-          </div>
-          <div class="test-body">
-            <div class="card-meta"><span class="mono test-number">01</span><span>문서·화면 캡처</span></div>
-            <h3>근거가 있는 줄로 확대</h3>
-            <p>문서 전체를 잠깐 보여준 뒤, 읽어줄 문장으로 확대했어요.</p>
-            <details>
-              <summary>편집 메모</summary>
-              <p>기사, 논문, 사용 설명서의 특정 줄을 읽어줄 때 어울려요. 원문에서 그 줄이 어디에 있는지 먼저 보여주고, 확대가 멈춘 뒤엔 문장을 읽을 시간을 주세요.</p>
-              <p class="tool-note">가상 문서 · FFmpeg <code>zoompan</code></p>
-            </details>
-          </div>
-        </article>
-        <article class="test-card" id="chart">
-          <div class="video-frame">
-            <video controls playsinline preload="none" poster="media/chart-reveal.webp" aria-label="회차별 지표를 순서대로 보여주는 5초 무음 영상">
-              <source src="media/chart-reveal.mp4" type="video/mp4">
-              <a href="media/chart-reveal.mp4">회차별 지표 영상 열기</a>
-            </video>
-            <button type="button" class="video-play" aria-label="차트 공개 테스트 재생" hidden><span aria-hidden="true"></span></button>
-          </div>
-          <div class="test-body">
-            <div class="card-meta"><span class="mono test-number">02</span><span>데이터·추세</span></div>
-            <h3>숫자가 바뀐 순서대로</h3>
-            <p>축을 고정하고 여섯 회차의 수치를 차례로 이었어요. 마지막 값은 화면에 잠시 남겼습니다.</p>
-            <details>
-              <summary>편집 메모</summary>
-              <p>가격이나 성과가 시간에 따라 어떻게 달라졌는지 보여줄 때 써보세요. 한 장면 안에서는 축과 단위를 고정하고, 내레이션이 새 값을 말하는 대목에 움직임을 맞추면 됩니다.</p>
-              <p class="tool-note">가상 데이터 · Pillow 프레임 렌더</p>
-            </details>
-          </div>
-        </article>
-        <article class="test-card" id="parallax">
-          <div class="video-frame">
-            <video controls playsinline preload="none" poster="media/parallax.webp" aria-label="2.5D 패럴랙스 5초 무음 영상">
-              <source src="media/parallax.mp4" type="video/mp4">
-              <a href="media/parallax.mp4">2.5D 패럴랙스 영상 열기</a>
-            </video>
-            <button type="button" class="video-play" aria-label="2.5D 패럴랙스 테스트 재생" hidden><span aria-hidden="true"></span></button>
-          </div>
-          <div class="test-body">
-            <div class="card-meta"><span class="mono test-number">03</span><span>사진·삽화</span></div>
-            <h3>정지 화면에 깊이 더하기</h3>
-            <p>풍경을 여러 겹으로 나눴어요. 가까운 레이어가 더 많이 움직이면서 거리감이 생깁니다.</p>
-            <details>
-              <summary>편집 메모</summary>
-              <p>자료 사진이나 삽화 속 장소를 소개할 때 잘 맞아요. 피사체 가장자리와 뒤쪽 빈 공간을 채운 뒤, 카메라가 가장 멀리 갔을 때 화면을 한 번 확인하세요.</p>
-              <p class="tool-note">가상 풍경 · Pillow 레이어 합성</p>
-              <p class="source-links"><a href="https://docs.blender.org/manual/en/latest/modeling/meshes/import_images_as_planes.html" target="_blank" rel="noopener noreferrer">Blender에서 이미지를 레이어로 배치하기 ↗</a></p>
-            </details>
-          </div>
-        </article>
-      </div>
-      <p class="section-note">테스트 영상에는 가상 자료를 사용했어요. 세 클립 모두 1280 × 720, 24fps로 렌더했습니다.</p>
-    </section>
-
-    <section class="references section" id="references" aria-labelledby="references-title">
-      <div class="shell">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span class="heading-rule" aria-hidden="true"></span> 외부 참고</p>
-            <h2 id="references-title">다음 편에서 써볼 연출</h2>
-          </div>
-          <p>장소를 소개하거나, 복잡한 수치를 풀어주거나, 여러 장면의 톤을 맞출 때 참고할 자료를 골랐어요.</p>
-        </div>
-        <div class="reference-grid">
-          <article class="reference-card">
-            <span class="source-kind">제작 사례 · Buried Signals</span>
-            <h3>지도 위에 이동 순서 보여주기</h3>
-            <p>탐사 영상의 무대가 바뀔 때, 지도에서 출발점과 경유지, 도착점을 차례로 보여줍니다. 장소를 처음 소개하는 장면이라면 내레이션에서 부르는 지명부터 띄워보세요.</p>
-            <div class="source-links">
-              <a href="https://materials.buriedsignals.com/skill-docs/map-explainer/" target="_blank" rel="noopener noreferrer">6초 지도 예제 ↗</a>
-              <a href="https://buriedsignals.com/articles/lab-pilot" target="_blank" rel="noopener noreferrer">영상 제작기 · Remotion 후원 ↗</a>
-            </div>
-          </article>
-          <article class="reference-card">
-            <span class="source-kind">제작 사례 · Buried Signals</span>
-            <h3>지형의 규모를 카메라로 보여주기</h3>
-            <p>협곡의 깊이나 두 지점의 높이 차이가 이야기에 중요할 때 쓰는 3D 비행 장면입니다. 카메라가 어디서 출발하고 어디를 바라보는지 먼저 잡아두면 움직임을 따라가기 쉬워요.</p>
-            <div class="source-links">
-              <a href="https://materials.buriedsignals.com/skill-docs/3d-flyover/" target="_blank" rel="noopener noreferrer">24초 3D 비행 예제 ↗</a>
-            </div>
-          </article>
-          <article class="reference-card">
-            <span class="source-kind">연구 · EuroVis 2022</span>
-            <h3>차트에 내레이션 타이밍 맞추기</h3>
-            <p>데이터 영상에서 말과 그래프 움직임이 어떻게 맞물리는지 살핀 연구입니다. 여러 지표가 한 화면에 있을 땐 지금 말하는 구간만 움직여 보세요.</p>
-            <div class="source-links">
-              <a href="https://www.microsoft.com/en-us/research/publication/investigating-the-role-and-interplay-of-narrations-and-animations-in-data-videos/" target="_blank" rel="noopener noreferrer">Microsoft Research 논문 ↗</a>
-            </div>
-          </article>
-          <article class="reference-card">
-            <span class="source-kind">공식 예제 · Motion Canvas</span>
-            <h3>코드를 설명할 때 바뀐 줄만 강조하기</h3>
-            <p>예제 전체로 먼저 문맥을 보여준 뒤, 수정하는 줄만 바꿉니다. 실행 결과까지 설명하는 장면에는 터미널이나 제품 화면을 이어 붙여보세요.</p>
-            <div class="source-links">
-              <a href="https://motioncanvas.io/docs/code/" target="_blank" rel="noopener noreferrer">코드 애니메이션 재생 예제 ↗</a>
-            </div>
-          </article>
-          <article class="reference-card">
-            <span class="source-kind">공식 문서 · FFmpeg</span>
-            <h3>캡처 한 장으로 천천히 시선 옮기기</h3>
-            <p>스크린샷에서 읽을 부분까지 프레임을 옮기는 방법입니다. 원본 캡처를 넉넉한 해상도로 준비하고, 확대가 멈췄을 때 문장이 잘리지 않는지 확인하세요.</p>
-            <div class="source-links">
-              <a href="https://ffmpeg.org/ffmpeg-filters.html#zoompan" target="_blank" rel="noopener noreferrer">확대·이동 필터 문서 ↗</a>
-            </div>
-          </article>
-          <article class="reference-card">
-            <span class="source-kind">공식 문서 · Remotion / FFmpeg</span>
-            <h3>챕터별로 렌더하고 이어 붙이기</h3>
-            <p>수정이 잦은 롱폼은 챕터 단위로 뽑아두면 해당 구간만 다시 렌더할 수 있어요. 코덱, 해상도, 프레임레이트, 오디오 트랙 구성을 맞추고, 합친 뒤에는 컷 경계와 음성 싱크를 확인하세요.</p>
-            <div class="source-links">
-              <a href="https://www.remotion.dev/docs/renderer/render-media" target="_blank" rel="noopener noreferrer">Remotion 구간 렌더 ↗</a>
-              <a href="https://ffmpeg.org/ffmpeg-formats.html#concat-1" target="_blank" rel="noopener noreferrer">FFmpeg 파일 연결 ↗</a>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="archive section shell" id="archive" aria-labelledby="archive-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow"><span class="heading-rule" aria-hidden="true"></span> 기존 카탈로그</p>
-          <h2 id="archive-title">화풍과 모션 모아보기</h2>
-        </div>
-        <p>같은 32초 원본에 적용한 화풍 7종과 외부 아이디어를 6초로 재현한 클립 22종이에요. 카드를 열면 미리보기와 제작 메모를 볼 수 있어요.</p>
-      </div>
-      <div class="archive-controls" hidden>
-        <div class="archive-filters" role="group" aria-label="카탈로그 분류">
-          <button type="button" data-filter="all" aria-pressed="true">전체</button>
-          <button type="button" data-filter="direct" aria-pressed="false">직접 렌더</button>
-          <button type="button" data-filter="reference" aria-pressed="false">외부 참고 재현</button>
-        </div>
-        <label class="topic-filter">주제
-          <select id="archive-topic"><option value="all">모든 주제</option></select>
+      <div class="library-summary" hidden>
+        <p id="result-count" aria-live="polite" aria-atomic="true"></p>
+        <label class="preview-option">
+          <input id="loop-preview" type="checkbox"> 루프 미리보기
         </label>
       </div>
-      <p id="archive-count" class="archive-count" aria-live="polite"></p>
-      <div class="archive-grid" id="archive-grid"></div>
-      <div class="archive-more">
-        <button type="button" class="button button-outline" id="archive-more" hidden>더 보기 <span aria-hidden="true">↓</span></button>
-        <a class="text-link" href="https://aeyongzip.github.io/lab/rendering/">기존 페이지 열기 <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="https://aeyongzip.github.io/lab/rendering/#sec-skill">렌더링 스킬과 요청문 <span aria-hidden="true">↗</span></a>
-      </div>
-      <noscript><p>기존 페이지에서도 29개 카드를 모두 확인할 수 있어요.</p></noscript>
+      <div id="card-grid" class="card-grid"></div>
+      <noscript>
+        <p class="empty-state">이 카탈로그는 JavaScript로 열립니다. <a href="https://aeyongzip.github.io/lab/rendering/">기존 카탈로그 열기 ↗</a></p>
+      </noscript>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="shell footer-inner">
-      <span><strong>에용.zip</strong> 렌더링 실험실</span>
-      <a href="#top">맨 위로 <span aria-hidden="true">↑</span></a>
+      <span><strong>에용.zip</strong> 렌더링 카탈로그</span>
+      <div>
+        <a href="https://aeyongzip.github.io/lab/rendering/#sec-skill">렌더링 스킬과 요청문 ↗</a>
+        <a href="#top">맨 위로 ↑</a>
+      </div>
     </div>
   </footer>
 
-  <dialog id="archive-detail" aria-labelledby="detail-title">
+  <dialog id="card-detail" aria-labelledby="detail-title">
     <div class="detail-wrap">
       <div class="detail-top">
-        <span id="detail-kind" class="eyebrow"></span>
+        <p id="detail-kind" class="detail-kind"></p>
         <form method="dialog"><button type="submit" class="detail-close" aria-label="닫기" autofocus>×</button></form>
       </div>
       <h2 id="detail-title"></h2>
