@@ -63,11 +63,10 @@ const libraries = {
   },
   experiments: {
     title: "직접 렌더 실험",
-    description: "기존 22개 실험과 같은 주제를 닷에서 5초씩 다시 렌더한 Astra 결과를 볼 수 있습니다. 구현과 편집 조건도 달라 두 결과의 차이에는 제작 방식이 함께 반영됩니다.",
+    description: "카드마다 같은 주제의 기존 영상과 Astra 영상, 롱폼 활용 비교를 함께 담았습니다. 두 결과에는 구현과 편집 방식의 차이도 반영되어 있습니다.",
     topics: { ...studies.experimentTopics, ...testBatch.topics },
-    items: [...earlierExperiments, ...astraTests],
+    items: earlierExperiments,
     groups: [
-      ["astra", "닷 · Astra"],
       ["catalog-test", "화풍 테스트"],
       ["research-test", "연구 기법 테스트"],
       ["ultra", "이전 A/B"],
@@ -83,7 +82,9 @@ for (const [name, library] of Object.entries(libraries)) {
   for (const item of library.items) recordById.set(item.id, { item, name });
 }
 
-recordById.set(astraBatch.overview.id, { item: astraBatch.overview, name: "experiments" });
+for (const item of [...astraTests, astraBatch.overview]) {
+  recordById.set(item.id, { item, name: "experiments" });
+}
 
 let activeLibrary;
 let activeGroup = "all";
@@ -98,6 +99,7 @@ function element(tag, className, value) {
 }
 
 function labelFor(item, name) {
+  if (item.kind === "astra") return "닷 · Astra";
   return libraries[name].groups.find(([kind]) => kind === item.kind)[1];
 }
 
@@ -187,7 +189,9 @@ function makeCard(item, name, index) {
   const metadata = element("div", "card-meta");
   metadata.append(element("span", "", labelFor(item, name)));
   if (item.source) metadata.append(element("span", "", item.source));
-  if (name === "experiments") {
+  if (astraByOriginal.has(item.id)) {
+    metadata.append(element("span", "", "기존 · Astra 2편"));
+  } else if (name === "experiments") {
     const length = item.seconds ? item.seconds + "초" : item.kind === "ultra" ? "6초 · A/B" : "5초";
     metadata.append(element("span", "", length));
   }
@@ -218,7 +222,12 @@ function refineGrid() {
   const matches = library.items.filter((item) => {
     const matchGroup = activeGroup === "all" || item.kind === activeGroup;
     const matchTopic = topicSelect.value === "all" || item.topics.includes(topicSelect.value);
-    const terms = [item.title, item.summary, item.source, item.model, item.engine, ...item.topics.map(key => library.topics[key])];
+    const counterpart = astraByOriginal.get(item.id);
+    const terms = [
+      item.title, item.summary, item.source, item.model, item.engine,
+      counterpart?.summary, counterpart?.model, counterpart?.engine,
+      ...item.topics.map(key => library.topics[key])
+    ];
     const searchable = terms.join(" ").toLowerCase();
     return matchGroup && matchTopic && query.every((word) => searchable.includes(word));
   });
@@ -525,9 +534,10 @@ function handleLocation() {
   const record = hash.startsWith("item-") ? recordById.get(hash.slice(5)) : undefined;
   if (record) {
     switchLibrary(record.name);
+    const cardId = record.item.originalId ?? record.item.id;
     const trigger = record.item === astraBatch.overview
       ? document.querySelector("#astra-series a")
-      : grid.querySelector('[data-id="' + record.item.id + '"] button');
+      : grid.querySelector('[data-id="' + cardId + '"] button');
     openDetail(record.item, record.name, trigger);
   } else if (!hash || Object.hasOwn(libraries, hash) || !activeLibrary) {
     if (dialog.open) dialog.close();
