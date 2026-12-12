@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="대본의 내용을 분석해 장면마다 새 그림과 모션을 만들고, 내레이션과 자막을 넣어 한 편의 영상으로 저장하세요.">
+  <title>AI 롱폼 편집실 · 에용.zip</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="lab.css?v=story1">
+  <link rel="stylesheet" href="story.css?v=1">
+  <link rel="stylesheet" href="ai.css?v=1">
+  <script defer src="story-plan.js?v=1"></script>
+  <script defer src="story-motion.js?v=1"></script>
+  <script defer src="story-paint.js?v=ai1"></script>
+  <script defer src="story-export.js?v=1"></script>
+  <script defer src="ai-assets.js?v=1"></script>
+  <script defer src="ai-project.js?v=1"></script>
+  <script defer src="ai-studio.js?v=1"></script>
+</head>
+<body>
+  <header class="story-header"><div class="story-shell">
+    <a class="back" href="./">← 카탈로그</a><span class="divider"></span><strong>AI 롱폼 편집실</strong>
+    <span id="saved-hint"></span>
+    <button id="open-file" class="quiet">열기</button><input id="file" type="file" accept=".aeyong" hidden>
+    <button id="save-file" class="quiet">프로젝트 저장</button>
+    <button id="connect" class="soft">AI 연결</button>
+  </div></header>
+  <main class="story-shell">
+    <section id="setup">
+      <div class="headline"><h1>대본에서 한 편의 영상으로</h1><a class="back" href="story.html">기존 편집실 →</a></div>
+      <p class="intro">AI가 대본을 읽고 장면마다 새 그림을 그립니다. 한 장면을 먼저 만들어 본 뒤 나머지 장면을 이어서 제작하세요.</p>
+      <div class="setup-columns">
+        <div class="panel script-panel">
+          <div class="section-heading"><h2><b>1</b> 대본 입력</h2><button class="quiet" id="open-text">텍스트 불러오기</button><input type="file" id="text-file" accept=".txt,.md,text/plain" hidden></div>
+          <div class="examples"><span>예시</span><button id="example">해저 도서관</button><button id="example2">사라진 얼음</button><button id="from-story" hidden>기존 대본 가져오기</button></div>
+          <textarea id="script" aria-label="영상 대본" maxlength="60000" placeholder="대본을 붙여 넣거나 위의 예시를 선택하세요.&#10;&#10;해가 지면 바다 아래 도서관에 불이 켜진다.&#10;문어 사서는 다섯 번째 팔로 조개껍데기 책을 펼친다."></textarea>
+          <div class="counter"><span id="estimate"></span><button id="clear-text">비우기</button></div>
+          <label class="settings">그림 한 장에 담을 분량
+            <select id="grouping"><option value="1">한 문장씩</option><option value="2">두 문장씩</option><option value="3">세 문장씩</option><option value="paragraph">문단별 · 최대 5문장</option></select>
+          </label>
+          <label class="settings">모든 장면에 공통으로 적용할 연출 <small>선택</small>
+            <textarea id="notes" maxlength="2000" rows="3" placeholder="시대, 장소, 등장인물의 특징 등을 적어 보세요."></textarea>
+          </label>
+          <div class="audio-panel">
+            <div><strong id="sound-title">내레이션 <small>선택</small></strong><p id="sound-info">녹음 길이에 맞춰 장면 시간을 나눕니다.</p></div>
+            <button type="button" class="soft" id="audio-select">파일 선택</button>
+            <input id="audio" type="file" accept=".mp3,.wav,audio/wav,audio/mpeg" hidden>
+          </div>
+        </div>
+        <div class="panel styles-panel">
+          <div class="section-heading"><h2><b>2</b> 화풍 선택</h2><span id="style-name"></span></div>
+          <div id="theme-wall" role="group" aria-label="화풍"></div>
+          <p class="hint">위 그림은 화풍을 고르기 위한 카탈로그 예시입니다. AI가 대본에 맞춰 새롭게 그립니다.</p>
+          <div class="create-row">
+            <button id="manual" class="soft">장면만 나누기</button>
+            <button id="analyze" class="primary">AI로 대본 분석 →</button>
+          </div>
+          <p class="fineprint">AI 분석과 그림 생성은 각각 OpenAI API 비용이 발생합니다. 요청을 보내기 전에 횟수와 내용을 확인할 수 있습니다.</p>
+        </div>
+      </div>
+      <details class="panel notes"><summary>처음 사용한다면</summary>
+        <p>PC에서 <button class="text-action" id="help-connect">AI 연결</button>을 열어 연결 프로그램을 실행하세요. 대본을 입력하고 화풍을 선택하면 AI가 화면 구성과 움직임을 제안합니다. 장면의 그림 설명을 고친 뒤 한 장면부터 생성해 보세요.</p>
+        <p>이미지에 카메라 이동과 입자 효과를 더하거나, 피사체도 움직이도록 짧은 반복 애니메이션을 생성할 수 있어요. 긴 문장은 읽기 좋게 나눕니다. 같은 인물이 나오는 장면에 첫 그림을 참고해도 외모가 조금씩 달라질 수 있습니다.</p>
+        <p>연결 없이도 장면을 나눈 뒤 직접 만든 그림이나 GIF를 넣어 편집할 수 있습니다. 대본과 생성 결과는 이 브라우저에 저장됩니다. 중요한 작업은 프로젝트 파일로도 보관하세요. 녹음은 다시 열 때 연결해 주세요.</p>
+      </details>
+    </section>
+
+    <section id="work" hidden>
+      <div class="work-bar">
+        <button id="back-script" class="soft">← 대본 수정</button><h1 id="overview"></h1>
+        <button id="save-srt" class="quiet">자막 저장</button><button id="render" class="primary">MP4 만들기</button>
+      </div>
+      <div class="desk">
+        <aside class="panel cuts-panel"><div class="strip-head"><h2>장면 목록</h2><span id="current-number"></span></div><div id="cuts" aria-label="장면 선택"></div></aside>
+        <section class="panel player-panel">
+          <div class="player-top"><b id="shot-name"></b><label class="check"><input id="cc" type="checkbox" checked> 자막</label></div>
+          <div id="stage">
+            <canvas id="monitor" width="1280" height="720" aria-label="장면 미리보기"></canvas>
+            <div id="empty"><strong>이 장면에 그림을 넣어 주세요</strong><span>AI로 그리거나 내 이미지를 불러올 수 있어요.</span></div>
+          </div>
+          <div class="playbar">
+            <button id="prev" aria-label="이전 장면">❮</button><button id="play" aria-label="재생">▶</button><button id="next" aria-label="다음 장면">❯</button>
+            <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="재생 위치"><output id="clock"></output>
+          </div>
+          <div class="player-foot"><span id="completed"></span><span id="sound-state"></span></div>
+          <div class="batch">
+            <div class="section-heading"><h2>그림 생성</h2><button class="text-action" id="plan">미분석 장면 분석</button></div>
+            <div class="two">
+              <label>생성 방식<select id="format"><option value="still">이미지 + 카메라 모션</option><option value="gif">AI 반복 애니메이션</option></select></label>
+              <label>그림 품질<select id="quality"><option value="low">초안</option><option value="medium">표준</option><option value="high">고화질</option></select></label>
+            </div>
+            <p id="format-note" class="fineprint"></p>
+            <label class="reference"><input id="use-first" type="checkbox">첫 장면의 그림을 이후 장면 생성에 참고</label>
+            <details><summary>공통 연출과 인물 설정</summary><textarea rows="4" id="guide" maxlength="2000" aria-label="공통 연출"></textarea></details>
+            <button id="generate-rest" class="soft">남은 장면 그리기</button>
+          </div>
+        </section>
+        <aside class="panel inspector">
+          <div class="section-heading"><h2 id="shot-label">장면 편집</h2><button class="text-action" id="plan-one">다시 분석</button></div>
+          <label>대본<textarea id="line" rows="3" maxlength="350"></textarea></label>
+          <label>그림 설명<textarea id="prompt" rows="5" maxlength="2000" placeholder="AI로 대본을 분석하거나 원하는 그림을 직접 설명해 주세요."></textarea></label>
+          <p id="revision" class="hint" hidden></p>
+          <button id="generate-one" class="primary">이 장면 그리기</button>
+          <div class="image-row"><button id="upload" class="soft">내 이미지 넣기</button><button id="download-art" class="quiet">원본 저장</button>
+            <input type="file" hidden id="art" accept="image/png,image/webp,image/jpeg,image/gif"></div>
+          <div class="two">
+            <label>카메라<select id="motion"></select></label>
+            <label>화면 효과<select id="effect"></select></label>
+          </div>
+          <p class="fineprint">미리보기에서 카메라가 향할 곳을 클릭하세요.</p>
+          <div class="two"><label>중심 가로 (%)<input type="number" id="x" min="0" max="100"></label><label>중심 세로 (%)<input type="number" id="y" min="0" max="100"></label></div>
+          <label>장면 길이 (초)<input id="length" type="number" min="0.5" step="0.1" max="120"></label>
+          <p id="timing" class="fineprint" hidden>녹음 길이를 유지하며 다음 장면과의 경계를 옮깁니다.</p>
+          <div class="edit-row">
+            <button id="move-up" aria-label="앞으로 이동" class="quiet">←</button><button id="move-down" aria-label="뒤로 이동" class="quiet">→</button>
+            <button id="insert" class="quiet">장면 추가</button><button id="remove" class="quiet">삭제</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <p id="report" role="status" hidden></p>
+    <audio id="sound" preload="metadata"></audio>
+    <dialog id="pairing">
+      <div class="section-heading"><h2>내 PC에서 AI 연결</h2><button class="quiet" id="close-pair">닫기</button></div>
+      <p class="hint">API 키는 PC에서만 입력합니다. 연결 코드는 프로그램을 종료할 때까지 유효합니다.</p>
+      <ol>
+        <li><a href="https://nodejs.org/" target="_blank" rel="noopener noreferrer">Node.js 24</a>가 설치된 PC에서 <button class="text-action" id="bridge">연결 프로그램 받기</button>를 눌러 주세요.</li>
+        <li>다운로드 폴더에서 터미널을 열고 아래 명령을 실행하세요. <code>node aeyong-ai.mjs</code></li>
+        <li>터미널에 <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">OpenAI API 키</a>를 붙여 넣고 Enter를 누르세요. 키 입력은 화면에 보이지 않습니다.</li>
+        <li>터미널에 나온 32자리 연결 코드를 아래에 넣어 주세요. 브라우저가 로컬 네트워크 접근을 요청하면 허용하세요.</li>
+      </ol>
+      <label>연결 코드<input type="password" id="code" autocomplete="off" placeholder="터미널에 표시된 코드"></label>
+      <p class="hint" id="pair-status" role="status"></p>
+      <div class="actions"><button class="soft" id="unlink" hidden>연결 해제</button><button class="primary" id="pair">연결 확인</button></div>
+    </dialog>
+    <dialog id="approval">
+      <h2 id="confirm-title"></h2><p id="confirm-body"></p><p class="hint" id="confirm-terms"></p>
+      <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">OpenAI 요금표 보기 ↗</a>
+      <div class="actions"><button id="decline" class="soft">취소</button><button id="accept" class="primary">유료 요청 시작</button></div>
+    </dialog>
+    <dialog id="out">
+      <div class="section-heading"><h2 id="out-heading"></h2><button class="quiet" id="dismiss" hidden>닫기</button></div>
+      <canvas id="proof" width="1280" height="720" aria-label="영상 저장 진행 상황" hidden></canvas>
+      <video id="finished" controls playsinline hidden></video>
+      <progress id="progress" max="100" value="0"></progress><p id="out-message" role="status"></p>
+      <button class="soft" id="cancel">중단</button>
+      <a class="primary" id="download" hidden download="aeyong-film.mp4">MP4 다운로드</a>
+    </dialog>
+  </main>
+</body></html>

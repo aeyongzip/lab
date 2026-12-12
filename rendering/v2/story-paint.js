@@ -230,6 +230,10 @@
       return;
     }
     if(scene.mode==="image" && scene.image) {
+      if(scene.ai){
+        window.storyMotion.draw(c,scene,p,theme);
+        return;
+      }
       const im=scene.image;
       c.fillStyle=theme.paper; c.fillRect(0,0,1280,720);
       const ratio=Math.max(1280/im.width,720/im.height);
