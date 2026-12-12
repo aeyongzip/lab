@@ -3,6 +3,7 @@
 const archive = window.renderingArchive;
 const studies = window.renderingStudies;
 const testBatch = window.renderingTestBatch;
+const astraBatch = window.renderingAstraBatch;
 const renderTests = testBatch.items.map(item => ({
   ...item,
   model: testBatch.model,
@@ -11,9 +12,28 @@ const renderTests = testBatch.items.map(item => ({
   video: "media/" + (item.mediaStem ?? item.id) + ".mp4",
   poster: "media/" + (item.mediaStem ?? item.id) + ".webp"
 }));
+const earlierExperiments = [...renderTests, ...studies.experiments];
+const earlierById = new Map(earlierExperiments.map(item => [item.id, item]));
+const astraTests = astraBatch.items.map(item => {
+  const original = earlierById.get(item.originalId);
+  return {
+    ...item,
+    id: "astra-" + original.id,
+    title: original.title,
+    topics: original.topics,
+    kind: "astra",
+    model: astraBatch.model,
+    seconds: 5,
+    specs: astraBatch.specs,
+    video: "media/astra/" + original.id + ".mp4",
+    poster: "media/astra/" + original.id + ".webp"
+  };
+});
+const astraByOriginal = new Map(astraTests.map(item => [item.originalId, item]));
 const grid = document.querySelector("#card-grid");
 const dialog = document.querySelector("#card-detail");
 const detailMedia = document.querySelector("#detail-media");
+const astraActions = document.querySelector("#astra-actions");
 const detailBody = document.querySelector("#detail-body");
 const catalogNav = document.querySelector(".library-nav");
 const filters = document.querySelector(".filter-buttons");
@@ -42,10 +62,11 @@ const libraries = {
   },
   experiments: {
     title: "직접 렌더 실험",
-    description: "기존 화풍 7종은 같은 장면으로 비교했습니다. 외부 연구 10건은 기법마다 가상 소재로 6초씩 렌더했습니다.",
+    description: "기존 22개 실험과 같은 주제를 닷에서 5초씩 다시 렌더한 Astra 결과를 볼 수 있습니다. 구현과 편집 조건도 달라 두 결과의 차이에는 제작 방식이 함께 반영됩니다.",
     topics: { ...studies.experimentTopics, ...testBatch.topics },
-    items: [...renderTests, ...studies.experiments],
+    items: [...earlierExperiments, ...astraTests],
     groups: [
+      ["astra", "닷 · Astra"],
       ["catalog-test", "화풍 테스트"],
       ["research-test", "연구 기법 테스트"],
       ["ultra", "이전 A/B"],
@@ -60,6 +81,8 @@ for (const [name, library] of Object.entries(libraries)) {
   document.querySelector('[data-total="' + name + '"]').textContent = library.items.length;
   for (const item of library.items) recordById.set(item.id, { item, name });
 }
+
+recordById.set(astraBatch.overview.id, { item: astraBatch.overview, name: "experiments" });
 
 let activeLibrary;
 let activeGroup = "all";
@@ -211,6 +234,7 @@ function switchLibrary(name) {
   document.querySelector("#library-title").textContent = library.title;
   document.querySelector("#library-description").textContent = library.description;
   document.querySelector(".preview-option").hidden = name !== "original";
+  document.querySelector("#astra-series").hidden = name !== "experiments";
 
   search.value = "";
   topicSelect.replaceChildren(new Option("모든 주제", "all"));
@@ -380,7 +404,8 @@ function renderDetailNotes(item, name) {
       ["렌더 도구", item.engine],
       ["파일", item.specs]
     ]));
-    detailBody.append(note("관찰", item.result), note("실험 범위", item.limit));
+    if (item.result) detailBody.append(note("관찰", item.result));
+    if (item.limit) detailBody.append(note("실험 범위", item.limit));
   }
 
   const links = element("div", "detail-links");
@@ -422,15 +447,51 @@ function renderDetailNotes(item, name) {
     related.href = "#item-" + relatedId;
     links.append(related);
   }
-  detailBody.append(links);
+  if (links.childElementCount) detailBody.append(links);
+}
+
+function pauseDetailVideos() {
+  detailMedia.querySelectorAll("video").forEach(video => video.pause());
+}
+
+function renderAstraActions(item, name) {
+  const revised = item.originalId ? item : astraByOriginal.get(item.id);
+  astraActions.replaceChildren();
+  astraActions.hidden = !revised;
+  if (!revised) return;
+
+  const original = earlierById.get(revised.originalId);
+  const otherVersion = item === revised ? original : revised;
+  const switchLink = element("a", "small-button", item === revised ? "기존 결과 보기" : "Astra 결과 보기");
+  switchLink.href = "#item-" + otherVersion.id;
+
+  const compare = element("button", "small-button", "나란히 비교");
+  compare.type = "button";
+  compare.setAttribute("aria-pressed", "false");
+  compare.addEventListener("click", () => {
+    const comparing = compare.getAttribute("aria-pressed") === "true";
+    pauseDetailVideos();
+    compare.setAttribute("aria-pressed", String(!comparing));
+    if (comparing) {
+      renderMedia(item, name, false);
+      return;
+    }
+    detailMedia.replaceChildren(window.createAstraComparison({
+      original,
+      revised,
+      makeVideo: videoItem => makeVideo(videoItem, "experiments")
+    }));
+  });
+  astraActions.append(switchLink, compare);
 }
 
 function openDetail(item, name, trigger, playRequested = false) {
-  returnFocus = trigger;
+  if (!dialog.open || !returnFocus?.isConnected) returnFocus = trigger;
   openItemId = item.id;
   document.querySelector("#detail-kind").textContent = labelFor(item, name);
   document.querySelector("#detail-title").textContent = item.title;
-  detailMedia.querySelector("video")?.pause();
+  pauseDetailVideos();
+  renderAstraActions(item, name);
   renderMedia(item, name, playRequested);
   renderDetailNotes(item, name);
   if (!dialog.open) dialog.showModal();
@@ -444,7 +505,9 @@ function handleLocation() {
   const record = hash.startsWith("item-") ? recordById.get(hash.slice(5)) : undefined;
   if (record) {
     switchLibrary(record.name);
-    const trigger = grid.querySelector('[data-id="' + record.item.id + '"] button');
+    const trigger = record.item === astraBatch.overview
+      ? document.querySelector("#astra-series a")
+      : grid.querySelector('[data-id="' + record.item.id + '"] button');
     openDetail(record.item, record.name, trigger);
   } else if (!hash || Object.hasOwn(libraries, hash) || !activeLibrary) {
     if (dialog.open) dialog.close();
@@ -454,8 +517,9 @@ function handleLocation() {
 
 dialog.addEventListener("close", () => {
   if (dialog.open) return;
-  detailMedia.querySelector("video")?.pause();
+  pauseDetailVideos();
   detailMedia.replaceChildren();
+  astraActions.replaceChildren();
   if (location.hash === "#item-" + openItemId) {
     history.replaceState(null, "", "#" + activeLibrary);
   }

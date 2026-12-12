@@ -176,3 +176,22 @@ dialog .x-embed { height: min(70vh, 610px); min-height: 380px; aspect-ratio: aut
   .card h3 { font-size: 23px; }
   .detail-wrap { padding-inline: 14px; }
 }
+
+.astra-series, .astra-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.astra-series {
+  justify-content: space-between;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.astra-series p { color: var(--muted); font-size: 13px; }
+.astra-series a, .astra-actions a { display: inline-flex; align-items: center; }
+.astra-actions { margin-bottom: 10px; }
+.astra-actions button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+dialog:has(.astra-comparison) { width: min(980px, calc(100% - 24px)); }

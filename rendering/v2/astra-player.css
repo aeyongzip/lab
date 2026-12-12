@@ -1,0 +1,42 @@
+.astra-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.astra-comparison-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.astra-comparison-pane figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin-bottom: 5px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.astra-comparison-pane figcaption span,
+.astra-comparison-status {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.astra-comparison-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  margin-bottom: 9px;
+}
+
+@media (max-width: 520px) {
+  .astra-comparison-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
