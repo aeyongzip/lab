@@ -445,6 +445,7 @@ async function exportDraft() {
     download.hidden = false;
     exportButton.hidden = true;
     studio.classList.add("download-ready");
+    recordUsage(pair ? settings.ids : [id], "export");
     refreshLesson();
     download.focus({ preventScroll: true });
     const choice = pair ? "A와 B 비교 · " : settings.ids.length > 1 ? ["시안 A · ", "시안 B · "][index] : "";

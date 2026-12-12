@@ -254,6 +254,7 @@ function refineGrid() {
 function switchLibrary(name) {
   if (activeLibrary === name) return;
   activeLibrary = name;
+  window.labInsights?.refresh();
   grid.dataset.libraryGrid = name;
   activeGroup = "all";
   const library = libraries[name];
@@ -643,9 +644,24 @@ function renderAstraActions(item) {
   }
 }
 
+// Keep a comparison or a rerender under its source card, never the user's text.
+function recordUsage(ids, event) {
+  const keys = new Set(ids.map(id => {
+    const record = recordById.get(id);
+    return record?.clipOnly ? id.slice("archive-".length) : record?.item.originalId ?? id;
+  }));
+  const send = () => {
+    for (const key of keys) window.labInsights?.record(key, event);
+  };
+  if (document.readyState === "loading" || !window.labInsights) {
+    document.addEventListener("DOMContentLoaded", send, { once: true });
+  } else queueMicrotask(send);
+}
+
 function openDetail(item, name, trigger, playRequested = false) {
   const previous = recordById.get(openItemId)?.item;
   const sameCard = (previous?.originalId ?? previous?.id) === (item.originalId ?? item.id);
+  if (!dialog.open || !sameCard) recordUsage([item.id], "view");
   if (!dialog.open || !sameCard || !returnFocus?.isConnected) returnFocus = trigger;
   openItemId = item.id;
   const label = labelFor(item, name);

@@ -1,0 +1,65 @@
+#insights { padding: 23px 0 19px; border-bottom: 1px solid var(--line); font-size: 13px; }
+#insights:not([hidden]) + .library { padding-top: 25px; }
+.rank-bar, #rank-heading, .rank-options, .rank-metrics, #rank-list a, #rank-sharing label {
+  display: flex; align-items: center; gap: 8px;
+}
+.rank-bar { flex-wrap: wrap; gap: 8px 16px; }
+#rank-heading { font-size: 20px; line-height: 1.35; letter-spacing: -.05em; font-weight: 750; }
+#rank-heading svg { color: var(--accent); stroke-width: 4; stroke-linecap: round; }
+.rank-options { gap: 4px; }
+.rank-options select {
+  min-height: 34px; border-radius: 7px; padding: 0 6px; color: var(--muted);
+  font-weight: 550; border: 1px solid transparent; background-color: white;
+}
+.rank-options select:disabled { appearance: none; opacity: 1; cursor: default; }
+.rank-options select:not(:disabled):hover { border-color: var(--line); }
+.rank-metrics { margin-left: auto; gap: 2px; border-radius: 9px; background: var(--tint); padding: 3px; }
+.rank-metrics button {
+  min-height: 32px; padding: 0 12px; color: var(--muted); font-weight: 600; border-radius: 7px;
+}
+.rank-metrics button[aria-pressed="true"] { background: white; color: var(--ink); box-shadow: 0 1px 4px #12275322; }
+.rank-metrics button[aria-pressed="true"] b, .rank-metrics button:hover, #rank-about:hover, #rank-list a:hover { color: var(--accent); }
+.rank-metrics b { margin-left: 4px; font-variant-numeric: tabular-nums; }
+#rank-about { color: var(--muted); font-weight: 550; min-height: 35px; }
+#rank-about::after {
+  content: ""; display: inline-block; margin: 0 3px 3px 8px; width: 6px; height: 6px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+#rank-about[aria-expanded="true"]::after { transform: rotate(225deg); margin-bottom: 0; }
+#rank-info, #rank-status { color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
+#rank-info { margin-top: 12px; padding: 14px 18px; border-radius: 10px; background: var(--tint); line-height: 1.8; }
+#rank-info p + p { margin-top: 3px; }
+#rank-sharing { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line); }
+#rank-sharing label { cursor: pointer; width: fit-content; margin-top: 5px; min-height: 30px; color: var(--ink); font-weight: 600; }
+#rank-sharing input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+#rank-status:not(:empty) { margin-top: 10px; }
+#rank-status button, #rank-clear { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-weight: 550; }
+#rank-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px 3%; grid-template-columns: repeat(3, minmax(0,1fr)); }
+#rank-list:not(:empty) { margin-top: 15px; }
+#rank-list a { gap: 11px; font-size: 14px; font-weight: 600; }
+#rank-list em { font: italic 700 20px var(--mono); color: var(--accent); min-width: 16px; }
+#rank-list img { width: clamp(56px, 5.8vw, 87px); aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; background: var(--poster-base); }
+#rank-list b { font-size: 13px; color: var(--muted); font-weight: 600; }
+.rank-title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rank-track { display: block; height: 3px; margin-top: 5px; border-radius: 2px; background: var(--tint); overflow: hidden; }
+.rank-track::before { content: ""; display: block; width: var(--share); height: 100%; background: #766bf1; }
+@media (max-width: 890px) {
+  #insights { padding: 18px 0 16px; }
+  .rank-bar { gap: 6px 10px; }
+  #rank-heading { font-size: 18px; }
+  .rank-metrics button { padding: 0 9px; }
+  #rank-list { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 760px) {
+  .rank-metrics { margin-left: 0; margin-right: auto; }
+  .rank-options { margin-left: auto; }
+  .rank-bar::after { content: ""; flex-basis: 100%; order: 1; height: 0; margin-bottom: -6px; }
+  .rank-metrics, #rank-about { order: 2; }
+  .rank-options select { padding: 0 2px; }
+  #rank-info { padding: 10px 12px; }
+}
+@media (max-width: 440px) {
+  .rank-bar { font-size: 12px; gap: 6px; }
+  .rank-metrics button { padding: 0 6px; }
+  .rank-metrics b { margin-left: 1px; }
+}
