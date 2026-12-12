@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap">
-  <link rel="stylesheet" href="lab.css?v=studio1">
+  <link rel="stylesheet" href="lab.css?v=longform1">
   <link rel="stylesheet" href="astra-player.css?v=studio1">
   <link rel="stylesheet" href="studio.css?v=studio1">
   <script defer src="archive.js"></script>
@@ -19,12 +19,16 @@
   <script defer src="astra-tests.js?v=astra-popup"></script>
   <script defer src="codex-tests.js?v=codex63"></script>
   <script defer src="astra-player.js?v=studio1"></script>
-  <script defer src="studio-templates.js?v=studio1"></script>
+  <script defer src="longform.js?v=1"></script>
+  <script defer src="history-art.js?v=1"></script>
+  <script defer src="coast-art.js?v=1"></script>
+  <script defer src="science-art.js?v=1"></script>
+  <script defer src="studio-templates.js?v=longform1"></script>
   <script defer src="studio-export.js?v=studio1"></script>
   <script defer src="studio-clip.js?v=studio1"></script>
-  <script defer src="lab.js?v=studio1"></script>
-  <script defer src="catalog.js?v=studio1"></script>
-  <script defer src="studio.js?v=studio1"></script>
+  <script defer src="lab.js?v=longform1"></script>
+  <script defer src="catalog.js?v=longform1"></script>
+  <script defer src="studio.js?v=longform1"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -36,6 +40,7 @@
       </a>
       <nav class="library-nav" aria-label="카탈로그 목록">
         <a href="#original" data-library="original" aria-current="page">카탈로그</a>
+        <a href="#longform" data-library="longform">롱폼 화풍</a>
         <a href="#experiments" data-library="experiments">직접 렌더 실험</a>
         <a href="#research" data-library="research">외부 연구</a>
       </nav>
@@ -77,7 +82,10 @@
           </label>
         </div>
       </div>
-      <p id="library-description" hidden></p>
+      <div class="library-intro">
+        <p id="library-description" hidden></p>
+        <a class="small-button series-main" id="longform-play" hidden href="#item-longform-reel" aria-haspopup="dialog"><span data-icon="play"></span>6편 이어보기 · 36초</a>
+      </div>
       <div class="astra-series" id="astra-series" hidden>
         <a class="small-button series-main" href="#item-codex-comparison" aria-haspopup="dialog"><span data-icon="play"></span>닷과 코덱스 25편 비교 · 2분 5초</a>
         <div class="astra-series-links">

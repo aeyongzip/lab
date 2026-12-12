@@ -1,4 +1,4 @@
-/* Seven motion studies of one balloon flight. All artwork is drawn locally. */
+/* Local balloon and longform motion studies share a responsive lettering layer. */
 "use strict";
 
 (() => {
@@ -14,6 +14,7 @@
   const { sin, cos, PI } = Math;
   const tau = PI * 2;
   const scenes = new WeakMap();
+  const longform = new Map(window.longformStyles?.map(style => [style.id, style]));
   const sans = '"IBM Plex Sans KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 
   function ease(t) {
@@ -624,7 +625,34 @@
     c.globalAlpha = 1;
   }
 
+  function drawLongform(ctx, item, title, subtitle, p, accent, centered) {
+    const { width, height } = ctx.canvas;
+    const key = [item.id, width, height].join("|");
+    let s = scenes.get(ctx);
+    if (s?.key !== key) {
+      s = { key, w: width, h: height, wide: width > height, tall: width < height,
+        atlas: item.serif, ink: item.ink };
+      scenes.set(ctx, s);
+    }
+    s.color = accent || item.accent;
+    ctx.save();
+    try {
+      window.longformArt[item.id](ctx, { width, height, p, accent: s.color, centered });
+    } finally {
+      ctx.restore();
+    }
+    if (!centered) {
+      ctx.save();
+      lettering(ctx, s, title, subtitle, p);
+      ctx.restore();
+    }
+  }
+
   window.drawStudioTemplate = (ctx, { style, title = "", subtitle = "", progress = 0, accent = null, cover = false }) => {
+    const p = Math.max(0, Math.min(1, progress));
+    if (longform.has(style)) {
+      return drawLongform(ctx, longform.get(style), title, subtitle, p, accent, cover || !(title.trim() || subtitle.trim()));
+    }
     if (!Object.hasOwn(palettes, style)) style = "ink";
     const { width, height } = ctx.canvas;
     if (!width || !height) return;
@@ -640,7 +668,6 @@
     }
     const color = accent || s.primary;
     if (s.color !== color) paintBalloon(s, color);
-    const p = Math.max(0, Math.min(1, progress));
     ctx.save();
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.globalAlpha = 1;

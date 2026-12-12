@@ -21,6 +21,7 @@ const download = document.querySelector("#studio-download");
 const cancelExport = document.querySelector("#studio-cancel");
 const studioStatus = document.querySelector("#studio-status");
 const accents = {
+  ...Object.fromEntries(window.longformStyles.map(item => [item.id, item.accent])),
   ink: "#df3842", "clean-info": "#ff4d1a", "soft-flat": "#ff6f61", "pixel-quest": "#ffd23f",
   "vintage-engraving": "#a3241a", "clay-diorama": "#f0745c", "noir-cinematic": "#f3b35a"
 };
@@ -30,6 +31,7 @@ const pairSizes = { "16:9": [1920, 604], "9:16": [1440, 1344], "1:1": [1440, 784
 const styles = archive.items.filter(item => item.kind === "direct");
 const sourceGroups = [
   ["새로 그리는 화풍", styles],
+  ["롱폼 화풍", window.longformStyles],
   ["카탈로그 화풍 · 기존 영상", archiveClips],
   ["카탈로그 모션", archive.items.filter(item => item.kind === "reference")],
   ["실험 · 원본", earlierExperiments],
@@ -51,6 +53,15 @@ let position = 0.62;
 let playback;
 let exportRun;
 let previewFailed = false;
+let sampleText = true;
+
+function loadSampleText() {
+  const item = recordById.get(sourceA.value).item;
+  const [title, subtitle] = item.sample ?? (item.kind === "direct"
+    ? ["바람을 읽는 여행", "낯선 풍경을 만나는 아침"] : ["", ""]);
+  titleField.value = title;
+  subtitleField.value = subtitle;
+}
 
 function activeIds() {
   return comparing ? [sourceA.value, sourceB.value] : [sourceA.value];
@@ -60,7 +71,7 @@ function draft() {
   return {
     ids: activeIds(), title: titleField.value, subtitle: subtitleField.value,
     accent: customAccent, ratio: formatField.value, duration: Number(durationField.value),
-    position: positionField.value
+    position: positionField.value, sampleText
   };
 }
 
@@ -78,7 +89,7 @@ function sourceRenderer(id) {
   const canvas = element("canvas");
   [canvas.width, canvas.height] = frameSizes[formatField.value];
   const ctx = canvas.getContext("2d", { alpha: false });
-  const clip = item.kind === "direct" ? null : window.createStudioClip(mediaUrl(item.video, name));
+  const clip = Object.hasOwn(accents, id) ? null : window.createStudioClip(mediaUrl(item.video, name));
   function draw(settings, progress) {
     const options = { ...settings, style: id, progress };
     if (clip) return clip.draw(ctx, options);
@@ -187,8 +198,10 @@ function refreshSetup() {
   const ids = activeIds();
   const hasClip = ids.some(id => !Object.hasOwn(accents, id));
   document.querySelector("#position-field").hidden = !hasClip;
+  const hasLongform = ids.some(id => recordById.get(id).name === "longform");
   document.querySelector("#studio-mode").textContent = hasClip
-    ? "영상은 선택한 길이에 맞춰 재생됩니다. 문구를 비우면 원래 화면만 담깁니다."
+    ? "영상은 선택한 길이로 재생됩니다. 문구를 비우면 원래 화면만 담깁니다."
+    : hasLongform ? "문구와 강조색을 바꿔 보세요. 제목과 부제를 지우면 그림이 화면 가운데로 옵니다."
     : "같은 열기구 장면을 선택한 화풍으로 그립니다.";
   accentField.value = customAccent ?? accents[sourceA.value] ?? "#ffba84";
   previews = ids.map((id, index) => {
@@ -229,10 +242,15 @@ function openStudio(requested) {
   outputField.value = "0";
   selectValue(sourceB, ids[1] ?? (sourceA.value === "pixel-quest" ? "ink" : "pixel-quest"));
   selectValue(formatField, cached.ratio);
-  selectValue(durationField, cached.duration);
+  selectValue(durationField, cached.duration ?? (recordById.get(sourceA.value).name === "longform" ? 6 : 5));
   selectValue(positionField, cached.position);
-  titleField.value = String(cached.title ?? (accents[sourceA.value] ? "바람을 읽는 여행" : "")).slice(0, 36);
-  subtitleField.value = String(cached.subtitle ?? (accents[sourceA.value] ? "낯선 풍경을 만나는 아침" : "")).slice(0, 64);
+  sampleText = cached.sampleText ?? (cached.title === undefined ||
+    (cached.title === "바람을 읽는 여행" && cached.subtitle === "낯선 풍경을 만나는 아침"));
+  if (sampleText) loadSampleText();
+  else {
+    titleField.value = String(cached.title ?? "").slice(0, 36);
+    subtitleField.value = String(cached.subtitle ?? "").slice(0, 64);
+  }
   customAccent = /^#[a-f0-9]{6}$/i.test(cached.accent) ? cached.accent : null;
   position = 0.62;
   studio.showModal();
@@ -300,6 +318,8 @@ compareDrafts.addEventListener("click", () => {
 });
 fields.addEventListener("input", event => {
   const field = event.target;
+  if (field === titleField || field === subtitleField) sampleText = false;
+  if (field === sourceA && sampleText) loadSampleText();
   if (field === accentField) customAccent = field.value;
   if (field === durationField) stopPreview();
   updateDraft([sourceA, sourceB, formatField].includes(field));

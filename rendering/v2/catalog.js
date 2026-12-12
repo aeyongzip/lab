@@ -65,13 +65,13 @@ function notifyUser(text) {
 }
 
 const saved = readLocal("saved", []);
-const allCards = [...archive.items, ...studies.research, ...earlierExperiments];
+const allCards = [...archive.items, ...window.longformStyles, ...studies.research, ...earlierExperiments];
 const savedIds = new Set(Array.isArray(saved) ? saved.filter(id => allCards.some(item => item.id === id)) : []);
 libraries.saved = {
   title: "보관함",
-  topics: { ...archive.topics, ...studies.researchTopics, ...libraries.experiments.topics },
+  topics: { ...archive.topics, ...libraries.longform.topics, ...studies.researchTopics, ...libraries.experiments.topics },
   description: "",
-  groups: [["original", "카탈로그"], ["experiments", "렌더 실험"], ["research", "외부 연구"]],
+  groups: [["original", "카탈로그"], ["longform", "롱폼 화풍"], ["experiments", "렌더 실험"], ["research", "외부 연구"]],
   items: []
 };
 

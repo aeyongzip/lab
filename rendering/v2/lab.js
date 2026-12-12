@@ -68,6 +68,13 @@ const libraries = {
     items: archive.items,
     groups: [["direct", "화풍"], ["reference", "모션"]]
   },
+  longform: {
+    title: "롱폼 화풍",
+    description: "여섯 가지 화풍을 6초씩 직접 그렸습니다. 카드를 열면 추천 장면과 편집 요령, 참고한 작품을 볼 수 있습니다.",
+    topics: { opening: "도입", narrative: "사건 전개", explanation: "원리 설명", transition: "장면 전환", ending: "마무리" },
+    groups: [["documentary", "역사·다큐"], ["story", "여행·이야기"], ["explainer", "과학·기술"]],
+    items: window.longformStyles
+  },
   research: {
     title: "외부 연구",
     description: "X 게시물과 제작 사례에서 실제 장면을 골랐습니다. 카드를 열면 볼 구간과 편집에 적용할 방법이 나옵니다.",
@@ -99,6 +106,7 @@ for (const [name, library] of Object.entries(libraries)) {
   }
 }
 
+recordById.set(window.longformReel.id, { item: window.longformReel, name: "longform" });
 for (const { dot, codex, comparison } of versionsByOriginal.values()) {
   for (const item of [dot, codex, comparison]) {
     recordById.set(item.id, { item, name: "experiments" });
@@ -125,6 +133,7 @@ function element(tag, className, value) {
 }
 
 function labelFor(item, name) {
+  if (item === window.longformReel) return "롱폼 화풍 · 36초";
   if (item === codexBatch.overview) return "통합 비교 · 닷과 코덱스";
   if (item.kind === "compare") return "나란히 비교";
   if (item.kind === "codex") return "코덱스 · GPT-6.3 Astra Max";
@@ -215,7 +224,7 @@ function refineGrid() {
     const matchTopic = topicSelect.value === "all" || item.topics.includes(topicSelect.value);
     const versions = versionsByOriginal.get(item.id);
     const terms = [
-      item.title, item.summary, styleNotes[item.id], item.source, item.model, item.engine,
+      item.title, item.summary, styleNotes[item.id], item.source, item.model, item.engine, item.keywords, item.placement,
       versions?.dot.summary, versions?.dot.model, versions?.dot.engine,
       versions?.codex.summary, versions?.codex.model, versions?.codex.engine,
       versions?.codex.reason, versions ? "닷 코덱스 dot codex" : "",
@@ -235,6 +244,7 @@ function refineGrid() {
 function switchLibrary(name) {
   if (activeLibrary === name) return;
   activeLibrary = name;
+  grid.dataset.libraryGrid = name;
   activeGroup = "all";
   const library = libraries[name];
   catalogNav.querySelectorAll("[data-library]").forEach(link => {
@@ -249,9 +259,11 @@ function switchLibrary(name) {
   document.querySelector(".feature").hidden = name !== "original";
   syncFeature();
   document.querySelector("#astra-series").hidden = name !== "experiments";
+  document.querySelector("#longform-play").hidden = name !== "longform";
 
   search.value = "";
-  topicSelect.replaceChildren(new Option("모든 주제", "all"));
+  topicSelect.replaceChildren(new Option(name === "longform" ? "모든 구간" : "모든 주제", "all"));
+  topicSelect.setAttribute("aria-label", name === "longform" ? "영상 구간" : "주제");
   for (const [key, text] of Object.entries(library.topics)) {
     topicSelect.add(new Option(text, key));
   }
@@ -398,8 +410,29 @@ function renderMedia(item, name, playRequested) {
   if (item.video) {
     const video = makeVideo(item, name);
     video.controls = true;
-    video.muted = name === "original" || name === "experiments";
+    video.muted = name !== "research";
     detailMedia.replaceChildren(video);
+    if (item === window.longformReel) {
+      const controls = element("div", "longform-chapter");
+      const chapters = element("select", "reel-chapters");
+      chapters.setAttribute("aria-label", "화풍 선택");
+      const go = element("a", "small-button", "이 화풍 열기");
+      const items = window.longformStyles;
+      items.forEach((style, i) => chapters.add(new Option("0:" + String(i * 6).padStart(2, "0") + "  " + style.title, style.id)));
+      function syncChapter() {
+        chapters.selectedIndex = Math.min(items.length - 1, Math.floor(video.currentTime / 6));
+        go.href = "#item-" + chapters.value;
+      }
+      chapters.addEventListener("change", () => {
+        video.currentTime = chapters.selectedIndex * 6;
+        syncChapter();
+        video.play().catch(() => {});
+      });
+      video.addEventListener("timeupdate", syncChapter);
+      syncChapter();
+      controls.append(chapters, go);
+      detailMedia.append(controls);
+    }
     if (item === codexBatch.overview) {
       const chapters = element("select", "reel-chapters");
       chapters.setAttribute("aria-label", "통합 영상에서 실험 선택");
@@ -420,7 +453,7 @@ function renderMedia(item, name, playRequested) {
       detailMedia.append(chapters);
     }
     if (item.visual) detailMedia.append(element("p", "detail-caption", item.visual + " · " + item.source));
-    if (playRequested && name !== "research" && !reducedMotion.matches) {
+    if (playRequested && name !== "research" && (name === "longform" || !reducedMotion.matches)) {
       video.play().catch(() => { /* Manual playback stays available. */ });
     }
     return;
@@ -452,6 +485,12 @@ function renderDetailNotes(item, name) {
   if (item.summary) detailBody.append(note(item.kind === "direct" ? "기존 영상" : "", item.summary));
   if (item.placement) detailBody.append(note("써볼 장면", item.placement));
   if (item.detail) detailBody.append(note("", item.detail));
+
+  if (name === "longform" && item !== window.longformReel) {
+    detailBody.append(factList([["편집할 때", item.cut], ["유의할 점", item.caution], ["직접 렌더", item.specs]]),
+      promptDetails({ "이 화풍으로 제작하기": item.direction }),
+      note("참고한 연출", item.sourceNote));
+  }
 
   if (name === "original") {
     if (item.palette) detailBody.append(paletteList(item.palette), note("글꼴", item.fonts));
@@ -510,6 +549,12 @@ function renderDetailNotes(item, name) {
   }
 
   const links = element("div", "detail-links");
+  if (name === "longform") {
+    const local = element("a", "", item === window.longformReel ? "36초 모음 내려받기" : "6초 샘플 내려받기");
+    local.href = item.video;
+    local.download = item.id + ".mp4";
+    links.append(local);
+  }
   for (const [href, text] of item.links ?? []) {
     const link = element("a", "", text + " ↗");
     link.href = href;
@@ -604,10 +649,10 @@ function handleLocation() {
   if (record && !record.clipOnly) {
     if (activeLibrary !== "saved" || !savedIds.has(record.item.originalId ?? record.item.id)) switchLibrary(record.name);
     const cardId = record.item.originalId ?? record.item.id;
-    const trigger = document.querySelector('#astra-series a[href="#' + hash + '"]')
+    const trigger = document.querySelector('#astra-series a[href="#' + hash + '"], #longform-play[href="#' + hash + '"]')
       ?? grid.querySelector('.card-compare[href="#' + hash + '"]')
       ?? grid.querySelector('[data-id="' + cardId + '"] button');
-    openDetail(record.item, record.name, trigger);
+    openDetail(record.item, record.name, trigger, record.name === "longform" && !reducedMotion.matches);
   } else if (!hash || Object.hasOwn(libraries, hash) || !activeLibrary) {
     if (dialog.open) dialog.close();
     switchLibrary(Object.hasOwn(libraries, hash) ? hash : "original");
