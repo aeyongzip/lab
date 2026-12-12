@@ -8,7 +8,7 @@
     const title = document.createElement("strong");
     title.textContent = label;
     const specs = document.createElement("span");
-    specs.textContent = item.specs;
+    specs.textContent = item.specs ?? "";
     caption.append(title, specs);
 
     const video = makeVideo(item);
@@ -20,7 +20,7 @@
     return { pane, video };
   }
 
-  window.createAstraComparison = ({ versions, makeVideo }) => {
+  window.createAstraComparison = ({ versions, selected, makeVideo }) => {
     const comparison = document.createElement("section");
     comparison.className = "astra-comparison";
     comparison.setAttribute("aria-label", "두 영상 비교");
@@ -84,14 +84,14 @@
     function showPair() {
       pause();
       status.textContent = "";
-      const pair = choices[selector.selectedIndex];
-      const panes = pair.map(([key, label]) => playerPane(versions[key], label, makeVideo));
+      const pair = selected ?? choices[selector.selectedIndex].map(([key, label]) => [versions[key], label]);
+      const panes = pair.map(([item, label]) => playerPane(item, label, makeVideo));
       grid.replaceChildren(...panes.map(({ pane }) => pane));
       videos = panes.map(({ video }) => video);
-      scrub.max = selector.selectedIndex === 0 ? 5 :
-        versions.original.seconds ?? (versions.original.kind === "ultra" ? 6 : 5);
-      timing.textContent = Number(scrub.max) > 5
-        ? "원본 " + scrub.max + "초와 " + pair[1][1] + " 영상 5초를 각각 원래 속도로 재생합니다."
+      const lengths = pair.map(([item]) => item.seconds ?? (item.kind === "ultra" ? 6 : 5));
+      scrub.max = Math.max(...lengths);
+      timing.textContent = lengths[0] !== lengths[1]
+        ? "두 영상을 원래 속도로 재생합니다. 짧은 영상은 마지막 장면에서 멈춥니다."
         : "";
       for (const video of videos) {
         for (const event of ["play", "pause", "ended", "seeked", "timeupdate"]) {
@@ -141,7 +141,8 @@
       update();
     });
     selector.addEventListener("change", showPair);
-    controls.append(selector, play, scrub, clock);
+    if (!selected) controls.append(selector);
+    controls.append(play, scrub, clock);
     comparison.append(controls, timing, status, grid);
     showPair();
     return comparison;

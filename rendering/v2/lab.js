@@ -49,11 +49,12 @@ const dialog = document.querySelector("#card-detail");
 const detailMedia = document.querySelector("#detail-media");
 const astraActions = document.querySelector("#astra-actions");
 const detailBody = document.querySelector("#detail-body");
-const catalogNav = document.querySelector(".library-nav");
+const catalogNav = document.querySelector(".site-header");
 const filters = document.querySelector(".filter-buttons");
 const topicSelect = document.querySelector("#topic");
 const search = document.querySelector("#search");
 const loopPreview = document.querySelector("#loop-preview");
+const previewVersion = document.querySelector("#preview-version");
 const originalFolder = new URL(archive.originalPage);
 const catalogFolder = /\/rendering\/v2\/(?:index\.html)?$/.test(location.pathname)
   ? new URL("../", location.href)
@@ -61,11 +62,11 @@ const catalogFolder = /\/rendering\/v2\/(?:index\.html)?$/.test(location.pathnam
 
 const libraries = {
   original: {
-    title: "기존 카탈로그",
+    title: "렌더링 카탈로그",
     description: "한 영상에 적용한 화풍 7종과 외부 아이디어를 6초로 재현한 클립 22종입니다.",
     topics: archive.topics,
     items: archive.items,
-    groups: [["direct", "기존 직접 렌더"], ["reference", "외부 참고 재현"]]
+    groups: [["direct", "화풍"], ["reference", "모션"]]
   },
   research: {
     title: "외부 연구",
@@ -92,8 +93,10 @@ const libraries = {
 const recordById = new Map();
 const testBySource = new Map(renderTests.map(item => [item.sourceId, item.id]));
 for (const [name, library] of Object.entries(libraries)) {
-  document.querySelector('[data-total="' + name + '"]').textContent = library.items.length;
-  for (const item of library.items) recordById.set(item.id, { item, name });
+  for (const item of library.items) {
+    if (name === "original") item.seconds = 6;
+    recordById.set(item.id, { item, name });
+  }
 }
 
 for (const { dot, codex, comparison } of versionsByOriginal.values()) {
@@ -104,6 +107,10 @@ for (const { dot, codex, comparison } of versionsByOriginal.values()) {
 for (const item of [astraBatch.overview, astraBatch.popupOverview, codexBatch.overview]) {
   recordById.set(item.id, { item, name: "experiments" });
 }
+const archiveClips = archive.items.filter(item => item.kind === "direct").map(item => ({
+  ...item, id: "archive-" + item.id, title: item.title + " · 기존 영상", kind: "archive-clip"
+}));
+for (const item of archiveClips) recordById.set(item.id, { item, name: "original", clipOnly: true });
 
 let activeLibrary;
 let activeGroup = "all";
@@ -161,12 +168,13 @@ const visibleCards = new Set();
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 function refreshPreviews() {
-  const enabled = loopPreview.checked && activeLibrary === "original" && !dialog.open && !document.hidden;
+  const enabled = loopPreview.checked && !document.querySelector("dialog[open]") && !document.hidden;
   for (const card of visibleCards) {
     let preview = card.querySelector("video");
     if (enabled && !preview) {
-      const { item } = recordById.get(card.dataset.id);
-      preview = makeVideo(item, "original");
+      const { item, name } = recordById.get(card.dataset.previewId);
+      if (!item.video || name === "research") continue;
+      preview = previewVideo(item);
       preview.muted = true;
       preview.loop = true;
       preview.setAttribute("aria-hidden", "true");
@@ -195,50 +203,6 @@ const previewObserver = new IntersectionObserver((entries) => {
   refreshPreviews();
 }, { threshold: 0.58 });
 
-function makeCard(item, name, index) {
-  const card = element("article", "card");
-  card.dataset.id = item.id;
-  const media = element("div", "card-media");
-  if (item.fit) media.dataset.fit = item.fit;
-  media.append(makeImage(item.poster, name, "", index >= 6));
-  if (item.visual) media.append(element("span", "card-media-caption", item.visual));
-  const canPlay = item.video || item.embed;
-  const icon = element("span", canPlay ? "card-action play" : "card-action", canPlay ? "" : "↗");
-  icon.setAttribute("aria-hidden", "true");
-  media.append(icon);
-
-  const body = element("div", "card-content");
-  const metadata = element("div", "card-meta");
-  metadata.append(element("span", "", labelFor(item, name)));
-  if (item.source) metadata.append(element("span", "", item.source));
-  const versions = versionsByOriginal.get(item.id);
-  if (versions) {
-    metadata.append(element("span", "", "원본 · 닷 6.2 · 코덱스 6.3"));
-  } else if (name === "experiments") {
-    const length = item.seconds ? item.seconds + "초" : item.kind === "ultra" ? "6초 · A/B" : "5초";
-    metadata.append(element("span", "", length));
-  }
-  const heading = element("h3");
-  const button = element("button", "card-title", item.title);
-  button.type = "button";
-  button.setAttribute("aria-haspopup", "dialog");
-  button.addEventListener("click", () => openDetail(item, name, button, true));
-  heading.append(button);
-  body.append(metadata, heading, element("p", "card-description", item.summary));
-  if (versions) {
-    const { codex, comparison } = versions;
-    const recommendation = element("p", "card-review");
-    recommendation.append(element("strong", "", "롱폼 추천 · " + codex.preferred), " " + codex.reason);
-    const compare = element("a", "card-compare", "닷과 코덱스 비교 →");
-    compare.setAttribute("aria-label", item.title + " 닷과 코덱스 비교");
-    compare.setAttribute("aria-haspopup", "dialog");
-    compare.href = "#item-" + comparison.id;
-    body.append(recommendation, compare);
-  }
-  card.append(media, body);
-  return card;
-}
-
 function refineGrid() {
   previewObserver.disconnect();
   visibleCards.clear();
@@ -247,11 +211,11 @@ function refineGrid() {
   const library = libraries[activeLibrary];
   const query = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = library.items.filter((item) => {
-    const matchGroup = activeGroup === "all" || item.kind === activeGroup;
+    const matchGroup = activeGroup === "all" || (activeLibrary === "saved" ? recordById.get(item.id).name : item.kind) === activeGroup;
     const matchTopic = topicSelect.value === "all" || item.topics.includes(topicSelect.value);
     const versions = versionsByOriginal.get(item.id);
     const terms = [
-      item.title, item.summary, item.source, item.model, item.engine,
+      item.title, item.summary, styleNotes[item.id], item.source, item.model, item.engine,
       versions?.dot.summary, versions?.dot.model, versions?.dot.engine,
       versions?.codex.summary, versions?.codex.model, versions?.codex.engine,
       versions?.codex.reason, versions ? "닷 코덱스 dot codex" : "",
@@ -260,11 +224,12 @@ function refineGrid() {
     const searchable = terms.join(" ").toLowerCase();
     return matchGroup && matchTopic && query.every((word) => searchable.includes(word));
   });
-  const cards = matches.map((item, index) => makeCard(item, activeLibrary, index));
+  const cards = matches.map((item, index) => makeCard(item, recordById.get(item.id).name, index));
+  document.querySelector("#version-control").hidden = !matches.some(item => versionsByOriginal.has(item.id));
   grid.replaceChildren(...cards);
-  if (activeLibrary === "original") cards.forEach((card) => previewObserver.observe(card));
-  if (!cards.length) grid.append(element("p", "empty-state", "맞는 카드가 없어요. 검색어나 분류를 바꿔보세요."));
-  document.querySelector("#result-count").textContent = matches.length + "개 카드";
+  cards.forEach((card) => previewObserver.observe(card));
+  if (!cards.length) showEmptyGrid();
+  document.querySelector("#result-count").textContent = matches.length + "개";
 }
 
 function switchLibrary(name) {
@@ -277,8 +242,12 @@ function switchLibrary(name) {
     else link.removeAttribute("aria-current");
   });
   document.querySelector("#library-title").textContent = library.title;
-  document.querySelector("#library-description").textContent = library.description;
-  document.querySelector(".preview-option").hidden = name !== "original";
+  const description = document.querySelector("#library-description");
+  description.textContent = library.description;
+  description.hidden = name === "original" || name === "saved";
+  document.querySelector(".preview-option").hidden = name === "research";
+  document.querySelector(".feature").hidden = name !== "original";
+  syncFeature();
   document.querySelector("#astra-series").hidden = name !== "experiments";
 
   search.value = "";
@@ -286,11 +255,18 @@ function switchLibrary(name) {
   for (const [key, text] of Object.entries(library.topics)) {
     topicSelect.add(new Option(text, key));
   }
+  renderFilters(library, name);
+  refineGrid();
+}
+
+function renderFilters(library, name) {
   const groups = [["all", "전체"], ...library.groups].map(([key, text]) => {
-    const count = key === "all" ? library.items.length : library.items.filter((item) => item.kind === key).length;
-    const button = element("button", "", text + " " + count);
+    const count = key === "all" ? library.items.length : library.items.filter(item => (name === "saved" ? recordById.get(item.id).name : item.kind) === key).length;
+    const button = element("button", "", text);
+    button.append(element("span", "", String(count)));
     button.type = "button";
-    button.setAttribute("aria-pressed", String(key === "all"));
+    button.setAttribute("aria-label", text + " " + count + "개");
+    button.setAttribute("aria-pressed", String(key === activeGroup));
     button.addEventListener("click", () => {
       activeGroup = key;
       filters.querySelectorAll("button").forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
@@ -299,7 +275,6 @@ function switchLibrary(name) {
     return button;
   });
   filters.replaceChildren(...groups);
-  refineGrid();
 }
 
 function note(label, value) {
@@ -393,6 +368,26 @@ function externalPlayer(item) {
 }
 
 function renderMedia(item, name, playRequested) {
+  if (item.kind === "direct") {
+    const bar = element("nav", "astra-actions");
+    bar.setAttribute("aria-label", "화풍 영상 선택");
+    function switchSample(useStyle, play) {
+      pauseDetailVideos();
+      const video = useStyle ? previewVideo(item) : makeVideo(item, name);
+      video.controls = true;
+      video.muted = true;
+      style.setAttribute("aria-pressed", String(useStyle));
+      original.setAttribute("aria-pressed", String(!useStyle));
+      detailMedia.replaceChildren(bar, video);
+      renderDetailTools(item, name, useStyle ? item : recordById.get("archive-" + item.id).item);
+      if (play) video.play().catch(() => {});
+    }
+    const style = action("small-button", "", "화풍 미리보기", () => switchSample(true, true));
+    const original = action("small-button", "", "기존 영상 보기", () => switchSample(false, true));
+    bar.append(style, original);
+    switchSample(true, playRequested);
+    return;
+  }
   if (item.kind === "compare") {
     detailMedia.replaceChildren(window.createAstraComparison({
       versions: versionsByOriginal.get(item.originalId),
@@ -453,7 +448,8 @@ function renderMedia(item, name, playRequested) {
 
 function renderDetailNotes(item, name) {
   detailBody.replaceChildren();
-  if (item.summary) detailBody.append(note("", item.summary));
+  if (item.kind === "direct") detailBody.append(note("화풍 미리보기", styleNotes[item.id]));
+  if (item.summary) detailBody.append(note(item.kind === "direct" ? "기존 영상" : "", item.summary));
   if (item.placement) detailBody.append(note("써볼 장면", item.placement));
   if (item.detail) detailBody.append(note("", item.detail));
 
@@ -591,6 +587,7 @@ function openDetail(item, name, trigger, playRequested = false) {
     detailKind.append((isOriginal ? " · 원본 " : " · ") + seconds + "초");
   }
   document.querySelector("#detail-title").textContent = item.title;
+  if (item.kind !== "direct") renderDetailTools(item, name);
   pauseDetailVideos();
   renderAstraActions(item);
   renderMedia(item, name, playRequested);
@@ -604,8 +601,8 @@ function openDetail(item, name, trigger, playRequested = false) {
 function handleLocation() {
   const hash = location.hash.slice(1);
   const record = hash.startsWith("item-") ? recordById.get(hash.slice(5)) : undefined;
-  if (record) {
-    switchLibrary(record.name);
+  if (record && !record.clipOnly) {
+    if (activeLibrary !== "saved" || !savedIds.has(record.item.originalId ?? record.item.id)) switchLibrary(record.name);
     const cardId = record.item.originalId ?? record.item.id;
     const trigger = document.querySelector('#astra-series a[href="#' + hash + '"]')
       ?? grid.querySelector('.card-compare[href="#' + hash + '"]')
@@ -634,10 +631,6 @@ dialog.addEventListener("click", (event) => {
 search.addEventListener("input", refineGrid);
 topicSelect.addEventListener("change", refineGrid);
 loopPreview.addEventListener("change", refreshPreviews);
+previewVersion.addEventListener("change", refineGrid);
 document.addEventListener("visibilitychange", refreshPreviews);
 window.addEventListener("hashchange", handleLocation);
-
-handleLocation();
-for (const selector of [".library-nav", ".library-heading", ".controls", ".library-summary"]) {
-  document.querySelector(selector).hidden = false;
-}

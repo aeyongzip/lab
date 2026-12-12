@@ -3,110 +3,193 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="에용.zip의 영상 렌더링 카탈로그. 기존 화풍과 모션, 롱폼 외부 연구 사례, 직접 렌더 실험을 한곳에서 살펴보세요.">
-  <meta name="theme-color" content="#f7f5f0">
+  <meta name="description" content="화풍과 모션을 골라 나란히 비교하고, 내 문구로 짧은 영상을 만드는 에용.zip 렌더링 카탈로그.">
+  <meta name="theme-color" content="#ffffff">
   <title>렌더링 카탈로그 · 에용.zip</title>
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="lab.css?v=codex63">
-  <link rel="stylesheet" href="astra-player.css?v=codex63">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="lab.css?v=studio1">
+  <link rel="stylesheet" href="astra-player.css?v=studio1">
+  <link rel="stylesheet" href="studio.css?v=studio1">
   <script defer src="archive.js"></script>
   <script defer src="studies.js?v=popup-experiments"></script>
   <script defer src="render-tests.js"></script>
   <script defer src="astra-tests.js?v=astra-popup"></script>
   <script defer src="codex-tests.js?v=codex63"></script>
-  <script defer src="astra-player.js?v=codex63"></script>
-  <script defer src="lab.js?v=codex63"></script>
+  <script defer src="astra-player.js?v=studio1"></script>
+  <script defer src="studio-templates.js?v=studio1"></script>
+  <script defer src="studio-export.js?v=studio1"></script>
+  <script defer src="studio-clip.js?v=studio1"></script>
+  <script defer src="lab.js?v=studio1"></script>
+  <script defer src="catalog.js?v=studio1"></script>
+  <script defer src="studio.js?v=studio1"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
   <header class="site-header" id="top">
     <div class="shell header-inner">
       <a class="brand" href="#original" aria-label="에용.zip 렌더링 카탈로그 첫 목록">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
         <strong>에용<span>.zip</span></strong>
       </a>
-      <a class="original-link" href="https://aeyongzip.github.io/lab/rendering/">기존 사이트 <span aria-hidden="true">↗</span></a>
+      <nav class="library-nav" aria-label="카탈로그 목록">
+        <a href="#original" data-library="original" aria-current="page">카탈로그</a>
+        <a href="#experiments" data-library="experiments">직접 렌더 실험</a>
+        <a href="#research" data-library="research">외부 연구</a>
+      </nav>
+      <div class="header-actions">
+        <a href="#saved" id="saved-toggle" data-library="saved"><span data-icon="bookmark"></span>보관함<span id="saved-count" hidden></span></a>
+        <button class="primary" type="button" id="studio-open" aria-haspopup="dialog"><span data-icon="spark"></span>시안 만들기</button>
+      </div>
     </div>
   </header>
-
   <main class="shell" id="main">
-    <div class="masthead">
-      <h1>렌더링 카탈로그</h1>
-      <p>같은 원본으로 만든 화풍별 영상부터 롱폼에서 써볼 연출, 짧게 렌더해 확인한 결과까지 모았습니다.</p>
-    </div>
-
-    <nav class="library-nav" aria-label="카탈로그 목록" hidden>
-      <a href="#original" data-library="original" aria-current="page">기존 카탈로그 <span data-total="original"></span></a>
-      <a href="#research" data-library="research">외부 연구 <span data-total="research"></span></a>
-      <a href="#experiments" data-library="experiments">직접 렌더 실험 <span data-total="experiments"></span></a>
-    </nav>
-
-    <section class="library" aria-labelledby="library-title">
-      <div class="library-heading" hidden>
-        <h2 id="library-title" class="visually-hidden">기존 카탈로그</h2>
-        <p id="library-description"></p>
+    <section class="feature" aria-label="추천 모션" hidden>
+      <video id="feature-film" playsinline muted loop preload="none" aria-hidden="true"></video>
+      <div class="feature-copy">
+        <div id="feature-label"></div>
+        <h2 id="feature-title"></h2>
+        <p id="feature-text"></p>
+        <div class="feature-actions">
+          <button type="button" id="feature-play"><span data-icon="play"></span>영상 보기</button>
+          <button type="button" id="feature-create"><span data-icon="spark"></span>이 장면으로 만들기</button>
+        </div>
       </div>
-
+      <div class="feature-nav">
+        <button type="button" id="feature-motion" aria-label="배경 일시 정지"></button>
+        <button type="button" id="feature-prev" aria-label="이전 추천"><span data-icon="left"></span></button>
+        <span id="feature-number"></span>
+        <button type="button" id="feature-next" aria-label="다음 추천"><span data-icon="right"></span></button>
+      </div>
+    </section>
+    <section class="library" aria-labelledby="library-title">
+      <div class="library-heading">
+        <h1 id="library-title">렌더링 카탈로그</h1>
+        <div class="query-controls">
+          <label class="search-label">
+            <span data-icon="search"></span>
+            <input id="search" type="search" aria-label="카탈로그 검색" placeholder="제목, 화풍, 기법 검색" autocomplete="off">
+          </label>
+          <label class="topic-label">
+            <select id="topic" aria-label="주제"><option value="all">모든 주제</option></select>
+          </label>
+        </div>
+      </div>
+      <p id="library-description" hidden></p>
       <div class="astra-series" id="astra-series" hidden>
-        <a class="small-button series-main" href="#item-codex-comparison" aria-haspopup="dialog">닷과 코덱스 25편 비교 · 2분 5초</a>
+        <a class="small-button series-main" href="#item-codex-comparison" aria-haspopup="dialog"><span data-icon="play"></span>닷과 코덱스 25편 비교 · 2분 5초</a>
         <div class="astra-series-links">
           <p>원본과 닷 비교</p>
           <a class="small-button" href="#item-astra-popup-comparison" aria-haspopup="dialog">팝업 연출 3편 · 15초</a>
           <a class="small-button" href="#item-astra-comparison" aria-haspopup="dialog">이전 실험 22편 · 1분 50초</a>
         </div>
       </div>
-
-      <div class="controls" hidden>
+      <div class="controls">
         <div class="filter-buttons" role="group" aria-label="자료 분류"></div>
-        <div class="query-controls">
-          <label class="search-label">
-            <span class="visually-hidden">카탈로그 검색</span>
-            <span class="search-mark" aria-hidden="true"></span>
-            <input id="search" type="search" placeholder="제목·기법 검색" autocomplete="off">
-          </label>
-          <label class="topic-label">
-            <span class="visually-hidden">주제</span>
-            <select id="topic"><option value="all">모든 주제</option></select>
-          </label>
-        </div>
-      </div>
-
-      <div class="library-summary" hidden>
-        <p id="result-count" aria-live="polite" aria-atomic="true"></p>
+        <span id="result-count" aria-live="polite" aria-atomic="true"></span>
+        <label id="version-control" hidden>실험 영상
+          <select id="preview-version">
+            <option value="original">원본</option>
+            <option value="dot">닷 6.2</option>
+            <option value="codex">코덱스 6.3</option>
+          </select>
+        </label>
         <label class="preview-option">
-          <input id="loop-preview" type="checkbox"> 루프 미리보기
+          <input id="loop-preview" type="checkbox" role="switch">자동 미리보기
         </label>
       </div>
       <div id="card-grid" class="card-grid"></div>
-      <noscript>
-        <p class="empty-state">이 카탈로그는 JavaScript로 열립니다. <a href="https://aeyongzip.github.io/lab/rendering/">기존 카탈로그 열기 ↗</a></p>
-      </noscript>
+      <noscript><p class="empty-state">카탈로그를 보려면 JavaScript를 켜 주세요. <a href="../">기존 카탈로그 열기 ↗</a></p></noscript>
     </section>
   </main>
-
   <footer class="site-footer">
     <div class="shell footer-inner">
       <span><strong>에용.zip</strong> 렌더링 카탈로그</span>
       <div>
-        <a href="https://aeyongzip.github.io/lab/rendering/#sec-skill">렌더링 스킬과 요청문 ↗</a>
+        <a href="../">기존 사이트 ↗</a>
+        <a href="../#sec-skill">렌더링 스킬과 요청문 ↗</a>
         <a href="#top">맨 위로 ↑</a>
       </div>
     </div>
   </footer>
-
+  <aside id="selection-tray" hidden aria-label="비교 목록">
+    <div id="selection-items"></div>
+    <div class="tray-controls">
+      <button type="button" id="create-selection">시안 만들기</button>
+      <button type="button" class="primary" id="compare-selection">비교하기</button>
+      <button type="button" id="clear-selection" aria-label="모두 선택 해제"><span data-icon="close"></span></button>
+    </div>
+  </aside>
+  <p class="notice" role="status" hidden></p>
   <dialog id="card-detail" aria-labelledby="detail-title">
     <div class="detail-wrap">
       <div class="detail-top">
         <p id="detail-kind" class="detail-kind"></p>
-        <form method="dialog"><button type="submit" class="detail-close" aria-label="닫기" autofocus>×</button></form>
+        <div id="detail-tools"></div>
+        <form method="dialog"><button type="submit" class="detail-close" aria-label="닫기" autofocus><span data-icon="close"></span></button></form>
       </div>
       <h2 id="detail-title"></h2>
       <nav id="astra-actions" class="astra-actions" aria-label="영상 버전과 비교" hidden></nav>
       <div id="detail-media"></div>
       <div id="detail-body"></div>
+    </div>
+  </dialog>
+  <dialog id="selection-dialog" aria-labelledby="selection-title">
+    <div class="detail-wrap">
+      <div class="detail-top">
+        <h2 id="selection-title">선택한 영상 비교</h2>
+        <form method="dialog"><button type="submit" class="detail-close" aria-label="닫기" autofocus><span data-icon="close"></span></button></form>
+      </div>
+      <div id="selected-movies"></div>
+      <button type="button" id="make-pair" class="primary"><span data-icon="spark"></span>두 가지로 시안 만들기</button>
+    </div>
+  </dialog>
+  <dialog id="studio" aria-labelledby="studio-heading">
+    <div class="studio-header">
+      <h2 id="studio-heading">시안 만들기</h2>
+      <button type="button" id="studio-compare" class="small-button" aria-pressed="false"><span data-icon="compare"></span><span>시안 비교</span></button>
+      <form method="dialog"><button type="submit" class="detail-close" aria-label="닫기"><span data-icon="close"></span></button></form>
+    </div>
+    <div class="studio-layout">
+      <div class="studio-screen">
+        <div id="studio-previews"></div>
+        <div class="studio-playbar">
+          <button type="button" id="studio-play" aria-label="시안 재생"></button>
+          <input type="range" min="0" max="1" step="0.001" value="0" id="studio-seek" aria-label="시안 재생 위치">
+          <output id="studio-time"></output>
+        </div>
+      </div>
+      <div class="studio-panel">
+        <fieldset id="studio-fields">
+          <label><span id="source-heading">화풍 또는 영상</span><select id="studio-source"></select></label>
+          <label hidden id="second-source">시안 B<select id="studio-source-b"></select></label>
+          <p id="studio-mode"></p>
+          <label>제목<input id="studio-title" maxlength="36" placeholder="제목을 입력하세요"></label>
+          <label>부제<input id="studio-subtitle" maxlength="64" placeholder="한 줄 설명을 입력하세요"></label>
+          <div class="studio-row">
+            <label>화면 비율<select id="studio-ratio">
+              <option value="16:9">가로 16:9</option><option value="9:16">세로 9:16</option><option value="1:1">정사각 1:1</option>
+            </select></label>
+            <label>길이<select id="studio-duration">
+              <option value="3">3초</option><option value="5" selected>5초</option><option value="6">6초</option><option value="8">8초</option><option value="10">10초</option>
+            </select></label>
+          </div>
+          <div class="studio-row">
+            <label>강조색<input type="color" id="studio-color" value="#5455e8"></label>
+            <button type="button" class="small-button" id="studio-reset">기본 색상</button>
+          </div>
+          <label id="position-field" hidden>영상 위 문구 위치<select id="studio-position"><option value="bottom">아래</option><option value="top">위</option><option value="center">가운데</option></select></label>
+          <label id="output-field" hidden>내보낼 시안<select id="studio-output"><option value="0">시안 A</option><option value="1">시안 B</option><option value="pair">A와 B 나란히</option></select></label>
+        </fieldset>
+        <div class="studio-export">
+          <button id="studio-export" type="button" class="primary"><span data-icon="download"></span>영상 만들기</button>
+          <button id="studio-cancel" type="button" class="small-button" hidden>중단</button>
+          <a id="studio-download" class="primary" hidden download><span data-icon="download"></span>영상 다운로드</a>
+        </div>
+        <p id="studio-status" role="status"></p>
+      </div>
     </div>
   </dialog>
 </body>
