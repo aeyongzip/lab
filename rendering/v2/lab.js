@@ -63,7 +63,7 @@ const catalogFolder = /\/rendering\/v2\/(?:index\.html)?$/.test(location.pathnam
 const libraries = {
   original: {
     title: "렌더링 카탈로그",
-    description: "한 영상에 적용한 화풍 7종과 외부 아이디어를 6초로 재현한 클립 22종입니다.",
+    description: "직접 그린 화풍 8종과 외부 아이디어를 6초로 재현한 클립 22종입니다.",
     topics: archive.topics,
     items: archive.items,
     groups: [["direct", "화풍"], ["reference", "모션"]]
@@ -394,18 +394,27 @@ function renderMedia(item, name, playRequested) {
     const bar = element("nav", "astra-actions");
     bar.setAttribute("aria-label", "화풍 영상 선택");
     function switchSample(useStyle, play) {
+      const previous = remix && bar.isConnected && detailMedia.querySelector("video");
+      const time = previous?.currentTime || 0;
+      const resume = previous ? !previous.paused : play;
       pauseDetailVideos();
       const video = useStyle ? previewVideo(item) : makeVideo(item, name);
       video.controls = true;
-      video.muted = true;
+      video.muted = previous ? previous.muted : true;
+      if (remix) {
+        video.loop = true;
+        video.preload = "metadata";
+        if (time) video.currentTime = time;
+      }
       style.setAttribute("aria-pressed", String(useStyle));
       original.setAttribute("aria-pressed", String(!useStyle));
       detailMedia.replaceChildren(bar, video);
       renderDetailTools(item, name, useStyle ? item : recordById.get("archive-" + item.id).item);
-      if (play) video.play().catch(() => {});
+      if (resume) video.play().catch(() => {});
     }
-    const style = action("small-button", "", "화풍 미리보기", () => switchSample(true, true));
-    const original = action("small-button", "", "기존 영상 보기", () => switchSample(false, true));
+    const remix = item.id === "mv-remix";
+    const style = action("small-button", "", remix ? "캐릭터 합성 후" : "화풍 미리보기", () => switchSample(true, true));
+    const original = action("small-button", "", remix ? "합성 전 동선" : "기존 영상 보기", () => switchSample(false, true));
     bar.append(style, original);
     switchSample(true, playRequested);
     return;
@@ -559,6 +568,12 @@ function renderDetailNotes(item, name) {
   }
 
   const links = element("div", "detail-links");
+  if (item.id === "mv-remix") {
+    const sample = element("a", "", "6초 샘플 내려받기");
+    sample.href = "media/styles/mv-remix.mp4";
+    sample.download = "mv-remix.mp4";
+    links.append(sample);
+  }
   if (name === "longform") {
     const local = element("a", "", item === window.longformReel ? "36초 모음 내려받기" : "6초 샘플 내려받기");
     local.href = item.video;

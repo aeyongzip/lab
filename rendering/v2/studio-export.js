@@ -14,7 +14,7 @@
 
   // One constant-rate AVC track. Constrained Baseline has no reordered B frames,
   // so presentation and decode timestamps share a single sample-duration entry.
-  function mp4({ width, height }, samples, description) {
+  function mp4({ width, height }, samples, description, colorSpace) {
     function box(type, ...parts) {
       const payload = new Blob(parts);
       return new Blob([words(8 + payload.size), type, payload]);
@@ -32,9 +32,16 @@
     const handler = box("hdlr", zeros(8), "vide", zeros(12), "VideoHandler\0");
     const video = box("vmhd", words(1), zeros(8));
     const dataRef = box("dinf", box("dref", words(0, 1), box("url ", words(1))));
+    // Canvas AVC may be full-range even when the bitstream has no VUI flags.
+    // Pass through the supported WebCodecs colour profile (CICP) without guessing.
+    const transfer = { bt709: 1, "iec61966-2-1": 13 }[colorSpace?.transfer];
+    const color = colorSpace?.matrix === "bt709" && colorSpace.primaries === "bt709" &&
+      transfer && typeof colorSpace.fullRange === "boolean"
+      ? box("colr", "nclx", bytes(0, 1, 0, transfer, 0, 1, colorSpace.fullRange ? 128 : 0))
+      : zeros(0);
     const avc = box("avc1", zeros(6), bytes(0, 1), zeros(16),
       words((width << 16) | height, 72 << 16, 72 << 16, 0),
-      bytes(0, 1), zeros(32), bytes(0, 24, 255, 255), box("avcC", description));
+      bytes(0, 1), zeros(32), bytes(0, 24, 255, 255), box("avcC", description), color);
     const tables = [
       box("stsd", words(0, 1), avc),
       box("stts", words(0, 1, count, 1)),
@@ -122,7 +129,7 @@
     const config = await selectCodec(canvas.width, canvas.height);
     signal?.throwIfAborted();
     const samples = [];
-    let description;
+    let description, colorSpace;
     let rejectRun;
     const interrupted = new Promise((_, reject) => { rejectRun = reject; });
     const abort = () => rejectRun(signal.reason);
@@ -131,6 +138,7 @@
         const data = new Uint8Array(chunk.byteLength);
         chunk.copyTo(data);
         if (metadata.decoderConfig?.description) description = metadata.decoderConfig.description;
+        if (metadata.decoderConfig?.colorSpace) colorSpace = metadata.decoderConfig.colorSpace;
         samples.push({ data, key: chunk.type === "key", timestamp: chunk.timestamp });
       },
       error: rejectRun
@@ -165,7 +173,7 @@
       if (!valid || (config.avc && !description)) {
         throw new Error("모든 프레임을 저장하지 못했습니다. 다시 시도해 주세요.");
       }
-      const result = config.avc ? mp4(config, samples, description) : webm(config, samples);
+      const result = config.avc ? mp4(config, samples, description, colorSpace) : webm(config, samples);
       onProgress?.(1);
       return result;
     }

@@ -139,6 +139,7 @@ function showEmptyGrid() {
 const selection = [];
 const selectionDialog = document.querySelector("#selection-dialog");
 const styleNotes = {
+  "mv-remix": "별빛 레코드 위에서 두 배달부가 하이파이브를 합니다. 내 그림 두 장으로 주인공을 바꿔 보세요.",
   ink: "종이에 펜으로 그린 듯한 산등성이 너머로 빨간 줄무늬 열기구가 떠오릅니다.",
   "clean-info": "모눈종이에 그린 가는 선과 주황색 줄무늬로 열기구의 움직임을 또렷하게 보여 줍니다.",
   "soft-flat": "둥근 볼에 미소를 띤 열기구가 파스텔빛 도시 위를 천천히 건넙니다.",
@@ -347,6 +348,7 @@ for (const key of ["grid", "list"]) {
 setCardView(readLocal("view", "grid") === "list");
 
 const featured = [
+  ["mv-remix", "새 화풍 · 캐릭터 리믹스 MV", "별빛 배달부", "내 그림 두 장으로 주인공을 바꿔 보세요.", "43%"],
   ["afterglow", "여행 오프닝", starterScene.title, "제목을 넣고 화면 비율을 골라 나만의 오프닝을 만들어 보세요."],
   ["codex-parallax", "패럴랙스", "노을 속의 감시탑", "겹겹이 포개진 산과 숲을 지나며 이야기의 배경을 소개해 보세요.", "28%"],
   ["watercolor-bay", "수채화 기행", "포구의 아침", "작은 돛단배가 물살을 가르는 동안 잔잔한 첫 문장을 띄워 보세요.", "52%"],
@@ -401,9 +403,10 @@ function setFeature(index) {
   featureArt.hidden = !live;
   if (live) paintFeature();
   else {
-    featureFilm.poster = mediaUrl(item.poster, name);
+    const direct = item.kind === "direct";
+    featureFilm.poster = direct ? "media/styles/" + id + ".webp" : mediaUrl(item.poster, name);
     featureFilm.style.objectPosition = "center " + (position ?? "center");
-    featureFilm.src = mediaUrl(item.video, name);
+    featureFilm.src = direct ? "media/styles/" + id + ".mp4" : mediaUrl(item.video, name);
   }
   document.querySelector("#feature-label").textContent = category;
   document.querySelector("#feature-length").textContent = item.seconds + "초";

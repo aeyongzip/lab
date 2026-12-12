@@ -21,6 +21,7 @@ const download = document.querySelector("#studio-download");
 const cancelExport = document.querySelector("#studio-cancel");
 const studioStatus = document.querySelector("#studio-status");
 const accents = {
+  "mv-remix": "#ff4764",
   afterglow: "#ffb35c",
   ...Object.fromEntries(window.longformStyles.map(item => [item.id, item.accent])),
   ink: "#df3842", "clean-info": "#ff4d1a", "soft-flat": "#ff6f61", "pixel-quest": "#ffd23f",
@@ -85,6 +86,7 @@ function refreshLesson() {
   document.querySelector("#studio-heading").textContent = guided ? "따라 만들기" : "시안 만들기";
   document.querySelector("#scene-fields").hidden = guided;
   document.querySelector("#copy-fields").hidden = guided && lesson !== 0;
+  document.querySelector("#mv-fields").hidden = !activeIds().includes("mv-remix") || (guided && lesson !== 0);
   document.querySelector("#design-fields").hidden = guided && lesson !== 1;
   document.querySelector(".studio-export").hidden = guided && lesson !== 2;
   studioStatus.hidden = guided && lesson !== 2;
@@ -200,6 +202,7 @@ function sourceRenderer(id) {
   const canvas = element("canvas");
   [canvas.width, canvas.height] = frameSizes[formatField.value];
   const ctx = canvas.getContext("2d", { alpha: false });
+  if (id === "mv-remix") return window.mvInputs.renderer(canvas, ctx);
   const clip = Object.hasOwn(accents, id) ? null : window.createStudioClip(mediaUrl(item.video, name));
   function draw(settings, progress) {
     const options = { ...settings, style: id, progress };
@@ -312,7 +315,9 @@ function refreshSetup() {
   const hasClip = ids.some(id => !Object.hasOwn(accents, id));
   document.querySelector("#position-field").hidden = !hasClip;
   const hasLongform = ids.some(id => id === starterScene.id || recordById.get(id).name === "longform");
-  document.querySelector("#studio-mode").textContent = hasClip
+  document.querySelector("#studio-mode").textContent = ids.includes("mv-remix")
+    ? "두 캐릭터가 정해진 박자에 맞춰 움직여요. 내 그림으로 바꾸거나 기본 배역으로 시작해 보세요."
+    : hasClip
     ? "영상은 선택한 길이로 재생됩니다. 문구를 비우면 원래 화면만 담깁니다."
     : hasLongform ? "문구와 강조색을 바꿔 보세요. 제목과 부제를 지우면 그림이 화면 가운데로 옵니다."
     : "같은 열기구 장면을 선택한 화풍으로 그립니다.";
@@ -335,7 +340,7 @@ function updateDraft(rebuild = false) {
   const [width, height] = (outputField.value === "pair" ? pairSizes : frameSizes)[formatField.value];
   const stored = writeLocal(guided ? "practice" : "draft", draft());
   if (stored && !guided) openLabel.textContent = "이어서 편집";
-  saveState.textContent = stored ? "자동 저장됨" : "이 창에서만 유지";
+  saveState.textContent = stored ? (activeIds().includes("mv-remix") ? "파일 제외 저장" : "자동 저장됨") : "이 창에서만 유지";
   saveState.title = stored ? (guided ? "연습용 설정을 따로 저장했습니다." : "현재 브라우저에 편집 설정을 저장했습니다.") : "";
   saveState.hidden = guided;
   ratioPicks.forEach((pick, index) => pick.setAttribute("aria-pressed", String(index === formatField.selectedIndex)));
@@ -367,12 +372,12 @@ function openStudio(requested, practice = false) {
   const previous = readLocal(guided ? "practice" : "draft", {});
   const cached = guided && previous.ids?.[0] !== requested?.[0] ? {} : previous;
   const ids = requested ?? (Array.isArray(cached.ids) ? cached.ids : []);
-  selectValue(sourceA, ids[0] ?? styles[0].id);
+  selectValue(sourceA, ids[0] ?? "ink");
   comparing = !guided && ids.length === 2;
   outputField.value = "0";
   selectValue(sourceB, ids[1] ?? (sourceA.value === "pixel-quest" ? "ink" : "pixel-quest"));
   selectValue(formatField, cached.ratio ?? "16:9");
-  selectValue(durationField, cached.duration ?? (guided || sourceA.value === starterScene.id || recordById.get(sourceA.value).name === "longform" ? 6 : 5));
+  selectValue(durationField, cached.duration ?? (guided || sourceA.value === "mv-remix" || sourceA.value === starterScene.id || recordById.get(sourceA.value).name === "longform" ? 6 : 5));
   selectValue(positionField, cached.position ?? "bottom");
   sampleText = cached.sampleText ?? (cached.title === undefined ||
     (cached.title === "바람을 읽는 여행" && cached.subtitle === "낯선 풍경을 만나는 아침"));
@@ -383,7 +388,7 @@ function openStudio(requested, practice = false) {
   }
   customAccent = /^#[a-f0-9]{6}$/i.test(cached.accent) ? cached.accent : null;
   untouched = true;
-  position = 0.62;
+  position = sourceA.value === "mv-remix" ? 0.51 : 0.62;
   updateDraft(true);
   studio.showModal();
   studio.scrollTop = 0;
@@ -401,7 +406,7 @@ function setExportState(busy) {
 }
 
 async function exportDraft() {
-  if (exportRun) return;
+  if (exportRun || window.mvInputs?.pending) return;
   stopPreview();
   const settings = draft();
   const pair = outputField.value === "pair";
@@ -465,6 +470,7 @@ compareDrafts.addEventListener("click", () => {
 });
 fields.addEventListener("input", event => {
   const field = event.target;
+  if (field.type === "file") return;
   if (field === titleField || field === subtitleField) sampleText = false;
   if (field === sourceA && sampleText) loadSampleText();
   if (field === accentField) customAccent = field.value;
@@ -500,4 +506,4 @@ function openStudioLink() {
   else if (studio.open) studio.close();
 }
 window.addEventListener("hashchange", openStudioLink);
-openStudioLink();
+document.addEventListener("DOMContentLoaded", openStudioLink, { once: true });

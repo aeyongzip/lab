@@ -83,6 +83,8 @@
     }
   }
 
+  window.drawStudioOverlay = overlay;
+
   function paintClip(ctx, video, backdrop) {
     const { width, height } = ctx.canvas;
     const sourceWidth = video.videoWidth;

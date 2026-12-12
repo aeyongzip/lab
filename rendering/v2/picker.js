@@ -120,7 +120,7 @@
     button.value = value;
     button.append(element("span", "", String(total)));
     filters.append(button);
-    const compact = text.replace("새로 그리는 화풍", "열기구 화풍")
+    const compact = text.replace("새로 그리는 화풍", "직접 그린 화풍")
       .replace("카탈로그 화풍 · 기존 영상", "기존 화풍")
       .replace("카탈로그 모션", "모션")
       .replace("실험 · ", "");

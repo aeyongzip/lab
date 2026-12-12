@@ -650,8 +650,19 @@
     }
   }
 
-  window.drawStudioTemplate = (ctx, { style, title = "", subtitle = "", progress = 0, accent = null, cover = false }) => {
+  window.drawStudioTemplate = (ctx, { style, title = "", subtitle = "", progress = 0, accent = null, cover = false, actors, plate }) => {
     const p = Math.max(0, Math.min(1, progress));
+    if (style === "mv-remix") {
+      const copy = !cover && !!(title.trim() || subtitle.trim());
+      window.drawMvRemix(ctx, { progress: p, accent, actors, plate, copy });
+      if (copy) {
+        ctx.save();
+        try {
+          window.drawStudioOverlay(ctx, { title, subtitle, accent, progress: p, position: "bottom" });
+        } finally { ctx.restore(); }
+      }
+      return;
+    }
     if (longform.has(style)) {
       return drawLongform(ctx, longform.get(style), title, subtitle, p, accent, cover || !(title.trim() || subtitle.trim()));
     }

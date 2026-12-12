@@ -12,9 +12,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap">
   <link rel="stylesheet" href="lab.css?v=story1">
   <link rel="stylesheet" href="astra-player.css?v=studio1">
-  <link rel="stylesheet" href="studio.css?v=studio2">
+  <link rel="stylesheet" href="studio.css?v=mv1">
   <link rel="stylesheet" href="picker.css?v=1">
-  <script defer src="archive.js"></script>
+  <script defer src="archive.js?v=mv1"></script>
   <script defer src="studies.js?v=popup-experiments"></script>
   <script defer src="render-tests.js"></script>
   <script defer src="astra-tests.js?v=astra-popup"></script>
@@ -25,13 +25,15 @@
   <script defer src="coast-art.js?v=1"></script>
   <script defer src="science-art.js?v=1"></script>
   <script defer src="afterglow.js?v=1"></script>
-  <script defer src="studio-templates.js?v=studio2"></script>
-  <script defer src="studio-export.js?v=studio1"></script>
-  <script defer src="studio-clip.js?v=studio1"></script>
-  <script defer src="lab.js?v=studio2"></script>
-  <script defer src="catalog.js?v=studio2"></script>
-  <script defer src="studio.js?v=studio2"></script>
-  <script defer src="picker.js?v=1"></script>
+  <script defer src="mv-remix.js?v=1"></script>
+  <script defer src="studio-templates.js?v=mv1"></script>
+  <script defer src="studio-export.js?v=mv1"></script>
+  <script defer src="studio-clip.js?v=mv1"></script>
+  <script defer src="lab.js?v=mv1"></script>
+  <script defer src="catalog.js?v=mv1"></script>
+  <script defer src="studio.js?v=mv1"></script>
+  <script defer src="mv-inputs.js?v=1"></script>
+  <script defer src="picker.js?v=mv1"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -203,6 +205,16 @@
           <label hidden id="second-source">시안 B<select id="studio-source-b"></select></label>
           <p id="studio-mode"></p>
           </div>
+          <details id="mv-fields" hidden>
+            <summary>캐릭터와 배경 바꾸기 <small>선택</small></summary>
+            <p>직접 만든 그림이나 사용 권한이 있는 파일을 넣으세요. 투명 배경에 인물이 한 명씩 담긴 그림이 잘 어울려요.</p>
+            <label>왼쪽 캐릭터<input type="file" accept="image/png,image/webp"></label>
+            <label>오른쪽 캐릭터<input type="file" accept="image/png,image/webp"></label>
+            <label>배경 동영상<input type="file" accept="video/mp4,video/webm"></label>
+            <p>배경은 선택한 길이에 맞춰 무음으로 재생됩니다. 기존 인물은 그대로 남아요. 파일은 이 탭에서만 사용하며 새로고침하면 초기화됩니다.</p>
+            <button type="button" id="mv-default">기본 배역과 배경으로</button>
+            <p role="status" id="mv-status"></p>
+          </details>
           <div class="field-section" id="copy-fields">
             <div class="copy-label"><label for="studio-title">제목</label><button id="restore-copy" type="button">예시 문구</button></div>
             <input id="studio-title" maxlength="36" placeholder="제목을 입력하세요">

@@ -12,6 +12,25 @@ window.renderingArchive = {
   },
   "items": [
     {
+      "id": "mv-remix",
+      "kind": "direct",
+      "title": "캐릭터 리믹스 MV",
+      "keywords": "캐릭터 뮤직비디오 합성 교체 만화 리듬 컷아웃 레이어 애니메이션 remix kinetic",
+      "topics": ["style", "motion", "immersive"],
+      "summary": "별과 배역 표시만 남긴 원본입니다. 같은 박자에 고양이와 토끼가 어떻게 들어가는지 번갈아 보세요.",
+      "placement": "두 주인공을 번갈아 소개하는 오프닝이나 후렴구에 어울립니다.",
+      "detail": "만들기에서 투명 PNG 두 장과 배경 영상을 선택할 수 있어요. 정해진 동선에 그림을 합성합니다. 영상 속 인물을 자동으로 지우거나 추적하지 않아요. 샘플은 소리를 켜면 직접 만든 비트가 들립니다. 편집실에서 내보낸 영상은 무음입니다.",
+      "sample": ["", ""],
+      "video": "v2/media/styles/mv-remix-base.mp4",
+      "poster": "v2/media/styles/mv-remix-base.webp",
+      "palette": [["#171330", "남보라 잉크"], ["#464ef5", "군청"], ["#ff4764", "코럴"], ["#41dfed", "하늘"], ["#ffdf45", "별빛"]],
+      "fonts": "IBM Plex Sans KR · 기기 기본 고딕",
+      "script": "mv-remix.js",
+      "prompts": {
+        "두 캐릭터로 리믹스하기": "내가 제공한 배경과 사용 권한이 있는 두 캐릭터로 6초짜리 MV를 만들어 줘. 배경의 컷과 박자를 고정하고 캐릭터를 별도 레이어에 놓아 줘. 두 인물의 전신으로 열고 각 얼굴을 교대로 보여 준 뒤, 둘이 손을 맞대면 별이 터지고 다시 첫 구도로 돌아와. 망점, 굵은 잉크선과 색면으로 리듬을 살려 줘. 최종 합성 전후를 같은 시점에서 비교해 줘."
+      }
+    },
+    {
       "id": "ink",
       "kind": "direct",
       "title": "기본 잉크",
