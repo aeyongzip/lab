@@ -30,6 +30,7 @@ const astraTests = astraBatch.items.map(item => {
   };
 });
 const astraByOriginal = new Map(astraTests.map(item => [item.originalId, item]));
+const reviewsByOriginal = astraBatch.reviews ?? {};
 const grid = document.querySelector("#card-grid");
 const dialog = document.querySelector("#card-detail");
 const detailMedia = document.querySelector("#detail-media");
@@ -197,6 +198,12 @@ function makeCard(item, name, index) {
   button.addEventListener("click", () => openDetail(item, name, button, true));
   heading.append(button);
   body.append(metadata, heading, element("p", "card-description", item.summary));
+  const review = reviewsByOriginal[item.originalId ?? item.id];
+  if (review) {
+    const recommendation = element("p", "card-review");
+    recommendation.append(element("strong", "", "롱폼 추천 · " + review.preferred), " " + review.reason);
+    body.append(recommendation);
+  }
   card.append(media, body);
   return card;
 }
@@ -398,6 +405,19 @@ function renderDetailNotes(item, name) {
   }
 
   if (name === "experiments") {
+    const review = reviewsByOriginal[item.originalId ?? item.id];
+    if (review) {
+      detailBody.append(
+        element("h3", "detail-review-title", "롱폼 활용 비교"),
+        factList([
+          ["기존 장점", review.originalPlus],
+          ["기존 아쉬운 점", review.originalMinus],
+          ["Astra 장점", review.astraPlus],
+          ["Astra 아쉬운 점", review.astraMinus],
+          ["롱폼 추천 · " + review.preferred, review.reason]
+        ])
+      );
+    }
     detailBody.append(factList([
       ["비교 조건", item.condition],
       ["설계 모델", item.model],
