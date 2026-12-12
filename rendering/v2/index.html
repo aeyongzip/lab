@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="화풍과 모션을 골라 나란히 비교하고, 내 문구로 짧은 영상을 만드는 에용.zip 렌더링 카탈로그.">
+  <meta name="description" content="화풍과 모션을 나란히 비교하고, 짧은 영상부터 내 대본으로 만든 롱폼까지 제작하는 에용.zip 렌더링 카탈로그.">
   <meta name="theme-color" content="#ffffff">
   <title>렌더링 카탈로그 · 에용.zip</title>
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap">
-  <link rel="stylesheet" href="lab.css?v=studio2">
+  <link rel="stylesheet" href="lab.css?v=story1">
   <link rel="stylesheet" href="astra-player.css?v=studio1">
   <link rel="stylesheet" href="studio.css?v=studio2">
   <link rel="stylesheet" href="picker.css?v=1">
@@ -48,13 +48,16 @@
       <nav class="library-nav" aria-label="카탈로그 목록">
         <a href="#original" data-library="original" aria-current="page">카탈로그</a>
         <a href="#longform" data-library="longform">롱폼 화풍</a>
-        <a href="#experiments" data-library="experiments">직접 렌더 실험</a>
+        <a href="#experiments" data-library="experiments"><span class="nav-prefix">직접&nbsp;</span>렌더 실험</a>
         <a href="#research" data-library="research">외부 연구</a>
       </nav>
       <div class="header-actions">
-        <a id="start-guide" href="#start" title="영상 따라 만들기" aria-label="따라 만들기" aria-haspopup="dialog"><span data-icon="book"></span>따라 만들기</a>
-        <a href="#saved" id="saved-toggle" data-library="saved"><span data-icon="bookmark"></span>보관함<span id="saved-count" hidden></span></a>
-        <button class="primary" type="button" id="studio-open" aria-haspopup="dialog"><span data-icon="plus"></span><span id="studio-open-label">시안 만들기</span></button>
+        <a id="start-guide" href="#start" title="짧은 영상 따라 만들기" aria-label="따라 만들기" aria-haspopup="dialog"><span data-icon="book"></span>따라 만들기</a>
+        <a href="#saved" id="saved-toggle" data-library="saved" title="보관함"><span data-icon="bookmark"></span>보관함<span id="saved-count" hidden></span></a>
+      </div>
+      <div class="create-actions">
+        <button type="button" id="studio-open" title="짧은 영상 편집" aria-haspopup="dialog"><span id="studio-open-label">짧은 영상</span></button>
+        <a class="primary" id="script-open" href="story.html"><span data-icon="film"></span>대본으로 만들기</a>
       </div>
     </div>
   </header>

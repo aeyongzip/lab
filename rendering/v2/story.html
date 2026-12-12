@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="대본에서 장소와 등장인물, 동작을 찾아 장면을 그리고 긴 MP4 영상과 자막으로 저장하세요.">
+  <meta name="theme-color" content="#ffffff">
+  <title>대본으로 영상 만들기 · 에용.zip</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="lab.css?v=story1">
+  <link rel="stylesheet" href="story.css?v=1">
+  <script defer src="story-plan.js?v=1"></script>
+  <script defer src="story-world.js?v=1"></script>
+  <script defer src="story-actors.js?v=1"></script>
+  <script defer src="story-paint.js?v=1"></script>
+  <script defer src="story-export.js?v=1"></script>
+  <script defer src="story.js?v=1"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M2 19V5h8l2 3h9v3M2 20l3-9h17l-3 9Z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 10h18M7 4l-3 6m10-6-3 6m10-6-3 6m-7 3 4 2-4 2z"/></symbol>
+    <symbol id="i-audio" viewBox="0 0 24 24"><path d="M3 11v2m4-6v10m5-14v18m5-15v12m4-9v6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="m6 4 14 8-14 8z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M5 5v14m14-14L9 12l10 7z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 4v16m-8-8h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </defs></svg>
+  <header class="story-header"><div class="story-shell">
+    <a class="back" href="./"><svg class="icon"><use href="#i-back"/></svg>카탈로그</a>
+    <span class="divider"></span><strong>롱폼 편집실</strong>
+    <span id="saved-hint"></span>
+    <button type="button" class="quiet" id="open-project" title="프로젝트 열기"><svg class="icon"><use href="#i-open"/></svg><span>열기</span></button>
+    <button type="button" class="quiet" id="save-project" title="프로젝트 저장"><svg class="icon"><use href="#i-save"/></svg><span>프로젝트 저장</span></button>
+    <input id="project-file" type="file" accept=".json,application/json" hidden>
+  </div></header>
+
+  <main class="story-shell">
+    <section id="setup">
+      <h1>대본으로 영상 만들기</h1>
+      <p class="intro">문장마다 배경과 등장인물, 움직임을 조합해 그립니다. 마음에 걸리는 장면만 따로 고칠 수 있어요.</p>
+      <div class="setup-columns">
+        <div class="panel script-panel">
+          <div class="section-heading"><h2><b>1</b> 대본 입력</h2>
+            <button class="quiet" id="open-text"><svg class="icon"><use href="#i-open"/></svg>텍스트 불러오기</button>
+            <input id="text-file" type="file" accept=".txt,.md,text/plain" hidden>
+          </div>
+          <div class="examples"><span>예시 대본</span>
+            <button data-example="port">항구의 편지</button><button data-example="science">우주 탐사</button><button data-example="economy">커피 가격</button>
+          </div>
+          <textarea id="script" spellcheck="false" aria-label="영상 대본" placeholder="대본을 붙여 넣거나 위의 예시를 눌러 보세요.&#10;&#10;새벽 항구에 안개가 깔렸다.&#10;빨간 배 한 척이 등대를 지나갔다.&#10;선장은 오래된 편지를 펼쳤다."></textarea>
+          <div class="counter"><span id="estimate"></span><button class="text-action" id="clear-text">비우기</button></div>
+          <div class="audio-panel">
+            <div class="sound-icon"><svg class="icon"><use href="#i-audio"/></svg></div>
+            <div><strong id="audio-name">내레이션 <small>선택</small></strong><p id="audio-hint">녹음 파일을 넣으면 음성 길이에 맞춥니다.</p></div>
+            <button type="button" id="attach" class="soft">파일 선택</button>
+            <input id="audio-file" type="file" accept=".mp3,.wav,audio/wav,audio/mpeg" hidden>
+          </div>
+          <p class="fineprint">대본과 연출은 이 브라우저에 자동 저장됩니다. 녹음과 이미지는 새로 열 때 다시 연결해 주세요. 녹음이 없으면 무음으로 저장합니다.</p>
+        </div>
+        <div class="panel styles-panel">
+          <div class="section-heading"><h2><b>2</b> 화풍 선택</h2><span id="style-name"></span></div>
+          <div id="theme-wall" role="group" aria-label="화풍"></div>
+          <p class="hint">같은 장면을 여덟 가지 화풍으로 그렸습니다. 편집 중에도 전체 화풍을 바꿀 수 있어요.</p>
+          <div class="create-row"><span>16:9 · 720p · 30fps</span>
+            <button type="button" class="primary" id="make-story">장면 만들기<svg class="icon"><use href="#i-forward"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <details class="panel notes"><summary>원하는 장면을 더 정확히 그리려면</summary>
+        <p>한 문장에 장소와 주인공, 동작을 함께 적어 보세요. 예를 들어 ‘비 오는 거리에서 소녀가 강아지와 달렸다’처럼 쓰면 날씨와 인물, 움직임을 함께 그립니다.</p>
+        <p>문장과 줄바꿈을 기준으로 장면을 나누고 긴 문장은 읽기 좋게 나눕니다. 숫자는 수치 화면으로, 그림 단서를 찾지 못한 문장은 움직이는 글자로 표현합니다. 장면 편집에서 연출 지시를 따로 쓰거나 사진을 넣을 수 있습니다.</p>
+        <p>이 편집실은 내장 그림과 동작을 조합합니다. 특정 인물의 외모나 실제 지리를 그대로 재현하지는 않습니다. 한 번에 최대 30분을 저장할 수 있으며 긴 대본은 데스크톱 Chrome 또는 Edge를 권합니다.</p>
+      </details>
+    </section>
+    <section id="work" hidden>
+      <div class="work-bar">
+        <button class="soft" id="back-script"><svg class="icon"><use href="#i-back"/></svg>대본 수정</button>
+        <h1 id="overview"></h1>
+        <button class="quiet" id="save-srt">자막 저장 <small>SRT</small></button>
+        <button class="primary" id="render"><svg class="icon"><use href="#i-film"/></svg>전체 영상 만들기</button>
+      </div>
+      <div class="desk">
+        <aside class="panel cuts-panel">
+          <div class="strip-head"><h2>장면 목록</h2><span id="current-number"></span></div>
+          <div id="cuts" aria-label="장면 순서"></div>
+        </aside>
+        <section class="panel player-panel">
+          <div class="player-top">
+            <label>전체 화풍 <select id="work-theme"></select></label>
+            <label class="check"><input type="checkbox" checked id="cc">자막</label>
+          </div>
+          <canvas id="monitor" width="1280" height="720" aria-label="영상 미리보기"></canvas>
+          <div class="playbar">
+            <button id="prev" aria-label="이전 장면"><svg class="icon"><use href="#i-prev"/></svg></button>
+            <button id="play" aria-label="전체 재생"><svg class="icon"><use href="#i-play"/></svg></button>
+            <button id="next" aria-label="다음 장면"><svg class="icon"><use href="#i-next"/></svg></button>
+            <input type="range" min="0" max="1" step="0.01" id="seek" aria-label="영상 재생 위치">
+            <output id="clock"></output>
+          </div>
+          <div class="player-foot">
+            <span id="audio-state"></span>
+            <label>진행 속도 <select id="pace"><option value="0.8">느리게</option><option value="1" selected>보통</option><option value="1.25">빠르게</option></select></label>
+          </div>
+          <p id="summary-note" class="hint"></p>
+        </section>
+        <aside class="panel inspector">
+          <div class="section-heading"><h2>장면 편집</h2><button class="text-action" id="reset-scene">자동 연출로</button></div>
+          <label>대본<textarea id="line" rows="3" aria-label="선택한 장면 대본"></textarea></label>
+          <label>연출 지시 <small>자막에 표시되지 않아요</small>
+            <input id="direction" placeholder="예) 저녁, 해변에서 뛰는 강아지" autocomplete="off">
+          </label>
+          <div class="two"><label>표현 방식<select id="mode"></select></label><label id="len-label"><span>장면 길이(초)</span><input id="length" type="number" step="0.1" min="1" max="120"></label></div>
+          <p class="hint" id="audio-timing" hidden>녹음에 맞게 장면 길이를 바꾸면 바로 다음 장면이 그만큼 짧아지거나 길어집니다. 마지막 장면은 녹음과 함께 끝납니다.</p>
+          <div class="two"><label>배경<select id="place"></select></label><label>주인공<select id="actor"></select></label></div>
+          <div class="two"><label>시간대<select id="time"></select></label><label>날씨<select id="weather"></select></label></div>
+          <label>동작<select id="action"></select></label>
+          <div class="image-row"><button id="photo" class="soft">내 이미지 넣기</button><span id="photo-info"></span>
+            <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+          <div class="edit-row">
+            <button class="quiet" id="move-up" aria-label="앞으로 이동">←</button>
+            <button class="quiet" id="move-down" aria-label="뒤로 이동">→</button>
+            <button class="quiet" id="insert">장면 추가</button>
+            <button class="quiet" id="remove">삭제</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <p id="report" role="status" hidden></p>
+    <audio id="sound" preload="metadata"></audio>
+    <dialog id="out">
+      <div class="section-heading"><h2 id="out-heading">영상을 그리고 있습니다</h2><button class="quiet" id="dismiss" aria-label="닫기" hidden><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <canvas id="proof" width="1280" height="720" aria-label="저장 중인 장면"></canvas>
+      <video id="finished" playsinline controls hidden></video>
+      <progress id="progress" max="100" value="0"></progress>
+      <p id="out-message" role="status"></p>
+      <button class="soft" id="cancel">영상 만들기 중단</button>
+      <a class="primary" id="download" hidden download><svg class="icon"><use href="#i-save"/></svg>MP4 다운로드</a>
+    </dialog>
+  </main>
+</body></html>
