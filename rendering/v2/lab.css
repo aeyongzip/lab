@@ -188,7 +188,7 @@ dialog .x-embed { height: min(70vh, 610px); min-height: 380px; aspect-ratio: aut
   .detail-wrap { padding-inline: 14px; }
 }
 
-.astra-series, .astra-actions {
+.astra-series, .astra-series-links, .astra-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -22,9 +22,14 @@
 }
 
 .astra-comparison-pane figcaption span,
-.astra-comparison-status {
+.astra-comparison-status,
+.astra-comparison-timing {
   color: var(--muted);
   font-size: 12px;
+}
+
+.astra-comparison-timing {
+  margin-bottom: 9px;
 }
 
 .astra-comparison-controls {

@@ -113,6 +113,24 @@ window.renderingAstraBatch = {
       "originalId": "parallax",
       "engine": "Pillow·NumPy · CPU",
       "summary": "정지 화면을 여러 겹으로 나누고 이동 속도를 달리해 깊이를 표현합니다."
+    },
+    {
+      "originalId": "stickman-pop-in",
+      "engine": "Chromium Canvas 2D · 가속 여부 미기록",
+      "summary": "입항 중단 공고가 뜨면 선원을 가까이 보여주고, 조타륜이 돌아가는 동작으로 우회를 알립니다.",
+      "condition": "원본과 같은 가상의 항구 사건을 닷에서 새 코드와 연출로 5초에 담았습니다."
+    },
+    {
+      "originalId": "map-document-pop-in",
+      "engine": "Pillow·NumPy · CPU",
+      "summary": "해저 등고선이 있는 지도와 항해 기록을 두고, 입항 중단 공고가 뜬 뒤 달라진 배의 항로를 그립니다.",
+      "condition": "원본과 같은 가상의 항구 사건을 닷에서 새 코드와 연출로 5초에 담았습니다."
+    },
+    {
+      "originalId": "paper-popup-book",
+      "engine": "Three.js · WebGL2 GPU",
+      "summary": "종이책 위로 공고가 일어서고, 배가 움직이는 방향으로 카메라가 옮겨가며 솔곶항 건물과 등대가 펼쳐집니다.",
+      "condition": "원본과 같은 가상의 항구 사건을 닷에서 새 코드와 연출로 5초에 담았습니다."
     }
   ],
   "overview": {
@@ -126,6 +144,19 @@ window.renderingAstraBatch = {
     "limit": "두 결과는 구현·편집 조건과 출력 규격도 다릅니다. 같은 주제를 어떻게 다르게 연출했는지 볼 수 있습니다.",
     "video": "media/astra/comparison.mp4",
     "poster": "media/astra/comparison.webp"
+  },
+  "popupOverview": {
+    "id": "astra-popup-comparison",
+    "kind": "astra",
+    "title": "팝업 연출 3편 · 원본과 닷 Astra",
+    "seconds": 15,
+    "summary": "스틱맨, 역사 지도·사료, 종이 팝업북 순서입니다. 왼쪽은 기존 원본, 오른쪽은 닷의 Astra 재렌더입니다.",
+    "condition": "통합본에서는 왼쪽 원본을 1.6배속으로 재생해 8초 전체를 5초에 담았습니다. 개별 카드의 두 영상은 각각 원래 속도로 재생합니다.",
+    "model": "GPT-6.2 Astra · Max",
+    "specs": "1920 × 1080 · 30fps · 15초 · 무음 H.264",
+    "limit": "같은 가상 사건을 구현, 연출, 길이가 다른 두 영상으로 비교합니다.",
+    "video": "media/astra/popup-comparison.mp4",
+    "poster": "media/astra/popup-comparison.webp"
   },
   "reviews": {
     "style-ink": {
@@ -303,6 +334,30 @@ window.renderingAstraBatch = {
       "astraMinus": "섬세한 배경과 작은 변위 표기는 원리를 설명할 때 약합니다.",
       "preferred": "Astra",
       "reason": "말 사이의 분위기를 이어주는 풍경 삽입 컷에 잘 맞습니다."
+    },
+    "stickman-pop-in": {
+      "originalPlus": "큰 공고와 방향 화살표가 입항 중단과 우회를 또렷하게 나눕니다.",
+      "originalMinus": "고정된 원경에서는 선원이 방향을 바꾸는 동작이 작게 보입니다.",
+      "astraPlus": "선원과 조타륜을 가까이 잡아 공고를 읽고 행동으로 옮기는 순간이 보입니다.",
+      "astraMinus": "전환이 빨라 공고의 문구를 내레이션으로 읽어줄 여유가 짧습니다.",
+      "preferred": "Astra",
+      "reason": "인물의 결정을 보여주는 도입에서 조타륜이 돌아가는 동작으로 다음 장면을 열기 좋습니다."
+    },
+    "map-document-pop-in": {
+      "originalPlus": "고정된 지도 위에서 큰 지명, 공고문, 바뀐 항로를 차례로 읽을 수 있습니다.",
+      "originalMinus": "해안선과 항로에 집중해 주변 해역의 지형 정보는 적습니다.",
+      "astraPlus": "해저 등고선과 항해 기록이 지도에 구체적인 장소의 느낌을 더합니다.",
+      "astraMinus": "어두운 지도 위의 지명과 공고문 글자가 휴대폰에서 작습니다.",
+      "preferred": "원본",
+      "reason": "내레이션에서 지명과 공고를 짚어야 하는 역사 설명 본문에 더 잘 맞습니다."
+    },
+    "paper-popup-book": {
+      "originalPlus": "두 항구와 우회 경로를 책 한 펼침면에서 볼 수 있습니다.",
+      "originalMinus": "카메라가 고정돼 항구가 펼쳐질 때 거리와 입체감이 덜 느껴집니다.",
+      "astraPlus": "카메라가 배를 따라 옮겨가며 접힌 건물과 등대가 일어나는 모습을 가까이 보여줍니다.",
+      "astraMinus": "새 항구에 가까워지면 출발지와 우회 경로 전체를 함께 보기 어렵습니다.",
+      "preferred": "Astra",
+      "reason": "새 항구가 눈앞에 펼쳐지는 순간을 다음 챕터의 첫 컷으로 쓰기 좋습니다."
     }
   }
 };

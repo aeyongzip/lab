@@ -72,7 +72,14 @@
     updateButton();
 
     controls.append(button, status);
-    comparison.append(controls, grid);
+    comparison.append(controls);
+    if (original.kind === "popup") {
+      const timing = document.createElement("p");
+      timing.className = "astra-comparison-timing";
+      timing.textContent = "원본과 Astra를 각각 원래 속도로 재생합니다.";
+      comparison.append(timing);
+    }
+    comparison.append(grid);
     return comparison;
   };
 })();

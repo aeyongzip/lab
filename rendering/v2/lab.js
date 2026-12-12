@@ -63,7 +63,7 @@ const libraries = {
   },
   experiments: {
     title: "직접 렌더 실험",
-    description: "같은 주제의 기존 영상과 Astra 영상은 한 카드에서 비교할 수 있습니다. 팝업 연출 세 편은 같은 가상 사건을 각기 다른 방식으로 보여줍니다.",
+    description: "각 카드에서 원본과 닷에서 다시 렌더링한 Astra 영상을 따로 재생하거나 나란히 볼 수 있습니다. 팝업 연출 세 편은 같은 가상 항구 사건을 다룹니다.",
     topics: { ...studies.experimentTopics, ...testBatch.topics },
     items: earlierExperiments,
     groups: [
@@ -83,7 +83,7 @@ for (const [name, library] of Object.entries(libraries)) {
   for (const item of library.items) recordById.set(item.id, { item, name });
 }
 
-for (const item of [...astraTests, astraBatch.overview]) {
+for (const item of [...astraTests, astraBatch.overview, astraBatch.popupOverview]) {
   recordById.set(item.id, { item, name: "experiments" });
 }
 
@@ -190,8 +190,12 @@ function makeCard(item, name, index) {
   const metadata = element("div", "card-meta");
   metadata.append(element("span", "", labelFor(item, name)));
   if (item.source) metadata.append(element("span", "", item.source));
-  if (astraByOriginal.has(item.id)) {
-    metadata.append(element("span", "", "기존 · Astra 2편"));
+  const revised = astraByOriginal.get(item.id);
+  if (revised) {
+    const versions = item.kind === "popup"
+      ? "원본 " + item.seconds + "초 · Astra " + revised.seconds + "초"
+      : "기존 · Astra 2편";
+    metadata.append(element("span", "", versions));
   } else if (name === "experiments") {
     const length = item.seconds ? item.seconds + "초" : item.kind === "ultra" ? "6초 · A/B" : "5초";
     metadata.append(element("span", "", length));
@@ -518,7 +522,11 @@ function renderAstraActions(item, name) {
 function openDetail(item, name, trigger, playRequested = false) {
   if (!dialog.open || !returnFocus?.isConnected) returnFocus = trigger;
   openItemId = item.id;
-  document.querySelector("#detail-kind").textContent = labelFor(item, name);
+  const original = earlierById.get(item.originalId) ?? item;
+  const label = labelFor(item, name);
+  document.querySelector("#detail-kind").textContent = original.kind === "popup"
+    ? label + (item.originalId ? " " : " · 원본 ") + item.seconds + "초"
+    : label;
   document.querySelector("#detail-title").textContent = item.title;
   pauseDetailVideos();
   renderAstraActions(item, name);
@@ -536,9 +544,8 @@ function handleLocation() {
   if (record) {
     switchLibrary(record.name);
     const cardId = record.item.originalId ?? record.item.id;
-    const trigger = record.item === astraBatch.overview
-      ? document.querySelector("#astra-series a")
-      : grid.querySelector('[data-id="' + cardId + '"] button');
+    const trigger = document.querySelector('#astra-series a[href="#' + hash + '"]')
+      ?? grid.querySelector('[data-id="' + cardId + '"] button');
     openDetail(record.item, record.name, trigger);
   } else if (!hash || Object.hasOwn(libraries, hash) || !activeLibrary) {
     if (dialog.open) dialog.close();

@@ -10,14 +10,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="lab.css?v=astra-review">
-  <link rel="stylesheet" href="astra-player.css">
+  <link rel="stylesheet" href="lab.css?v=astra-popup">
+  <link rel="stylesheet" href="astra-player.css?v=astra-popup">
   <script defer src="archive.js"></script>
   <script defer src="studies.js?v=popup-experiments"></script>
   <script defer src="render-tests.js"></script>
-  <script defer src="astra-tests.js?v=astra-review"></script>
-  <script defer src="astra-player.js"></script>
-  <script defer src="lab.js?v=popup-experiments"></script>
+  <script defer src="astra-tests.js?v=astra-popup"></script>
+  <script defer src="astra-player.js?v=astra-popup"></script>
+  <script defer src="lab.js?v=astra-popup"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -50,8 +50,11 @@
       </div>
 
       <div class="astra-series" id="astra-series" hidden>
-        <p>왼쪽에 기존 영상, 오른쪽에 닷에서 다시 만든 영상을 놓아 22개 실험을 한 편으로 비교했습니다.</p>
-        <a class="small-button" href="#item-astra-comparison" aria-haspopup="dialog">통합 비교 보기 · 1분 50초</a>
+        <p>통합 비교 영상은 왼쪽에 원본, 오른쪽에 닷에서 다시 만든 Astra 영상을 보여줍니다.</p>
+        <div class="astra-series-links">
+          <a class="small-button" href="#item-astra-popup-comparison" aria-haspopup="dialog">팝업 연출 3편 · 15초</a>
+          <a class="small-button" href="#item-astra-comparison" aria-haspopup="dialog">이전 실험 22편 · 1분 50초</a>
+        </div>
       </div>
 
       <div class="controls" hidden>
