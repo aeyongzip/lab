@@ -15,6 +15,7 @@
   const tau = PI * 2;
   const scenes = new WeakMap();
   const longform = new Map(window.longformStyles?.map(style => [style.id, style]));
+  longform.set("afterglow", { id: "afterglow", ink: "#ffffff", accent: "#ffb35c", serif: false });
   const sans = '"IBM Plex Sans KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 
   function ease(t) {
@@ -637,7 +638,8 @@
     s.color = accent || item.accent;
     ctx.save();
     try {
-      window.longformArt[item.id](ctx, { width, height, p, accent: s.color, centered });
+      const draw = item.id === "afterglow" ? window.drawAfterglow : window.longformArt[item.id];
+      draw(ctx, { width, height, p, accent: s.color, centered });
     } finally {
       ctx.restore();
     }

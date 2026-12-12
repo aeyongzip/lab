@@ -21,6 +21,7 @@ const download = document.querySelector("#studio-download");
 const cancelExport = document.querySelector("#studio-cancel");
 const studioStatus = document.querySelector("#studio-status");
 const accents = {
+  afterglow: "#ffb35c",
   ...Object.fromEntries(window.longformStyles.map(item => [item.id, item.accent])),
   ink: "#df3842", "clean-info": "#ff4d1a", "soft-flat": "#ff6f61", "pixel-quest": "#ffd23f",
   "vintage-engraving": "#a3241a", "clay-diorama": "#f0745c", "noir-cinematic": "#f3b35a"
@@ -31,6 +32,7 @@ const pairSizes = { "16:9": [1920, 604], "9:16": [1440, 1344], "1:1": [1440, 784
 const styles = archive.items.filter(item => item.kind === "direct");
 const sourceGroups = [
   ["새로 그리는 화풍", styles],
+  ["따라 만들기", [starterScene]],
   ["롱폼 화풍", window.longformStyles],
   ["카탈로그 화풍 · 기존 영상", archiveClips],
   ["카탈로그 모션", archive.items.filter(item => item.kind === "reference")],
@@ -51,9 +53,116 @@ let customAccent = null;
 let previews = [];
 let position = 0.62;
 let playback;
+let untouched = true;
 let exportRun;
 let previewFailed = false;
 let sampleText = true;
+let guided = false;
+let lesson = 0;
+const tutorial = document.querySelector("#tutorial");
+const lessonActions = document.querySelector(".guide-actions");
+const nextButton = document.querySelector("#lesson-next");
+const prevButton = document.querySelector("#lesson-back");
+const fullEditor = document.querySelector("#full-editor");
+const guidedEditor = document.querySelector("#guided-editor");
+const saveState = document.querySelector("#saved-state");
+const recent = document.querySelector("#recent-download");
+const progressMeter = document.querySelector("#export-progress");
+const exportLabel = document.querySelector("#export-label");
+const resetCopy = document.querySelector("#restore-copy");
+const openLabel = document.querySelector("#studio-open-label");
+const guideSteps = [
+  ["어떤 이야기를 담을까요?", "아래 문구를 바꿔 보세요. 미리보기에 바로 반영됩니다. 예시 그대로 시작해도 좋아요."],
+  ["어디에 올릴 영상인가요?", "유튜브 본편은 가로, 쇼츠와 릴스는 세로, 정사각형 피드는 1:1을 골라 보세요."],
+  ["영상을 저장해 보세요", "재생 버튼으로 움직임을 확인하세요. 영상을 다 만들면 다운로드 버튼이 나타납니다."]
+];
+
+function refreshLesson() {
+  studio.classList.toggle("guided", guided);
+  tutorial.hidden = lessonActions.hidden = fullEditor.hidden = !guided;
+  compareDrafts.hidden = guided;
+  guidedEditor.hidden = guided || comparing;
+  document.querySelector("#studio-heading").textContent = guided ? "따라 만들기" : "시안 만들기";
+  document.querySelector("#scene-fields").hidden = guided;
+  document.querySelector("#copy-fields").hidden = guided && lesson !== 0;
+  document.querySelector("#design-fields").hidden = guided && lesson !== 1;
+  document.querySelector(".studio-export").hidden = guided && lesson !== 2;
+  studioStatus.hidden = guided && lesson !== 2;
+  if (!guided) return;
+  document.querySelectorAll("#lesson-steps li").forEach((step, i) => {
+    if (i === lesson) step.setAttribute("aria-current", "step");
+    else step.removeAttribute("aria-current");
+    step.classList.toggle("done", i < lesson);
+    step.querySelector("b").textContent = i < lesson ? "✓" : i + 1;
+  });
+  const complete = lesson === 2 && !download.hidden;
+  document.querySelector("#lesson-title").textContent = complete ? "영상이 완성됐어요" : guideSteps[lesson][0];
+  document.querySelector("#lesson-hint").textContent = complete
+    ? "아래 다운로드 버튼을 눌러 파일을 기기에 저장하세요." : guideSteps[lesson][1];
+  if (!lesson && !recordById.get(sourceA.value).item.sample && !styles.some(item => item.id === sourceA.value)) {
+    document.querySelector("#lesson-hint").textContent = "영상 위에 올릴 제목을 입력해 보세요. 문구를 비우면 원래 장면만 담깁니다.";
+  }
+  prevButton.hidden = lesson === 0;
+  nextButton.hidden = lesson === 2;
+  nextButton.querySelector("span").textContent = lesson === 0 ? "화면 설정하기" : "저장 단계로";
+}
+function moveLesson(diff) {
+  if (exportRun) return;
+  lesson = Math.max(0, Math.min(2, lesson + diff));
+  refreshLesson();
+  studio.scrollTop = 0;
+  const target = [titleField, document.querySelector('#ratio-buttons [aria-pressed="true"]'), download.hidden ? exportButton : download][lesson];
+  target?.focus({ preventScroll: true });
+}
+prevButton.addEventListener("click", () => moveLesson(-1));
+nextButton.addEventListener("click", () => moveLesson(1));
+guidedEditor.addEventListener("click", () => {
+  guided = true;
+  lesson = 0;
+  updateDraft();
+  studio.scrollTop = 0;
+  document.querySelector(".studio-panel").scrollTop = 0;
+});
+fullEditor.addEventListener("click", () => {
+  guided = false;
+  refreshLesson();
+  updateDraft();
+  studio.scrollTop = 0;
+});
+resetCopy.addEventListener("click", () => {
+  sampleText = true;
+  loadSampleText();
+  updateDraft();
+});
+
+const ratioPicks = [...formatField.options].map((option, index) => {
+  const pick = action("ratio-pick", "", option.value, () => {
+    if (formatField.value === option.value) return;
+    formatField.value = option.value;
+    formatField.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  pick.title = ["가로 영상", "세로 영상", "정사각형 영상"][index];
+  pick.setAttribute("aria-label", pick.title + " " + option.value);
+  document.querySelector("#ratio-buttons").append(pick);
+  return pick;
+});
+formatField.classList.add("visually-hidden");
+formatField.tabIndex = -1;
+const swatches = [
+  ["다홍", "#e3493f"], ["해바라기", "#ffb635"], ["옥색", "#25b99b"],
+  ["파랑", "#3478ed"], ["보라", "#7952dd"]
+].map(([name, color]) => {
+  const swatch = action("swatch", "", "", () => {
+    accentField.value = color;
+    accentField.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  swatch.style.setProperty("--swatch", color);
+  swatch.dataset.color = color;
+  swatch.title = name;
+  swatch.setAttribute("aria-label", name);
+  document.querySelector("#color-swatches").append(swatch);
+  return swatch;
+});
 
 function loadSampleText() {
   const item = recordById.get(sourceA.value).item;
@@ -77,11 +186,13 @@ function draft() {
 
 function invalidateMovie() {
   if (download.hasAttribute("href")) {
-    URL.revokeObjectURL(download.href);
+    // Retain the most recent result until the next successful render or page unload.
     download.removeAttribute("href");
   }
   download.hidden = true;
   exportButton.hidden = false;
+  recent.hidden = guided || !recent.hasAttribute("href");
+  studio.classList.remove("download-ready");
 }
 
 function sourceRenderer(id) {
@@ -164,7 +275,8 @@ function stopPreview() {
 
 function startPreview() {
   if (playback !== undefined) return stopPreview();
-  if (position >= 0.999) position = 0;
+  if (untouched || position >= 0.999) position = 0;
+  untouched = false;
   const ms = Number(durationField.value) * 1000;
   const from = performance.now() - position * ms;
   studioPlay.replaceChildren(icon("pause"));
@@ -193,12 +305,13 @@ function refreshSetup() {
   compareDrafts.querySelector("span").textContent = comparing ? "한 개만 보기" : "시안 비교";
   document.querySelector("#source-heading").textContent = comparing ? "시안 A" : "화풍 또는 영상";
   document.querySelector("#second-source").hidden = !comparing;
+  window.syncStudioPicker?.();
   document.querySelector("#output-field").hidden = !comparing;
   if (!comparing) outputField.value = "0";
   const ids = activeIds();
   const hasClip = ids.some(id => !Object.hasOwn(accents, id));
   document.querySelector("#position-field").hidden = !hasClip;
-  const hasLongform = ids.some(id => recordById.get(id).name === "longform");
+  const hasLongform = ids.some(id => id === starterScene.id || recordById.get(id).name === "longform");
   document.querySelector("#studio-mode").textContent = hasClip
     ? "영상은 선택한 길이로 재생됩니다. 문구를 비우면 원래 화면만 담깁니다."
     : hasLongform ? "문구와 강조색을 바꿔 보세요. 제목과 부제를 지우면 그림이 화면 가운데로 옵니다."
@@ -220,10 +333,18 @@ function updateDraft(rebuild = false) {
   invalidateMovie();
   if (rebuild) refreshSetup();
   const [width, height] = (outputField.value === "pair" ? pairSizes : frameSizes)[formatField.value];
-  const stored = writeLocal("draft", draft());
+  const stored = writeLocal(guided ? "practice" : "draft", draft());
+  if (stored && !guided) openLabel.textContent = "이어서 편집";
+  saveState.textContent = stored ? "자동 저장됨" : "이 창에서만 유지";
+  saveState.title = stored ? (guided ? "연습용 설정을 따로 저장했습니다." : "현재 브라우저에 편집 설정을 저장했습니다.") : "";
+  saveState.hidden = guided;
+  ratioPicks.forEach((pick, index) => pick.setAttribute("aria-pressed", String(index === formatField.selectedIndex)));
+  swatches.forEach(pick => pick.setAttribute("aria-pressed", String(pick.dataset.color === accentField.value)));
+  document.querySelector("#preview-info").textContent = formatField.value + "  ·  " + durationField.value + "초  ·  무음";
+  resetCopy.textContent = (recordById.get(sourceA.value).item.sample || styles.some(item => item.id === sourceA.value)) ? "예시 문구" : "문구 지우기";
+  refreshLesson();
   if (!previewFailed) {
-    studioStatus.textContent = width + " × " + height + "  ·  30fps  ·  무음" +
-      (stored ? "  ·  이 브라우저에 설정 저장됨" : "");
+    studioStatus.textContent = width + " × " + height + "  ·  30fps  ·  무음";
   }
   updatePosition(position);
 }
@@ -232,18 +353,27 @@ function selectValue(field, value) {
   if ([...field.options].some(option => option.value === String(value))) field.value = value;
 }
 
-function openStudio(requested) {
+function openStudio(requested, practice = false) {
   if (studio.open) return;
+  // A close event from the previous session may still be queued when the dialog is reopened.
+  if (exportRun) {
+    exportRun.abort();
+    exportRun = null;
+    setExportState(false);
+  }
   pauseDetailVideos();
-  const cached = readLocal("draft", {});
+  guided = practice;
+  lesson = 0;
+  const previous = readLocal(guided ? "practice" : "draft", {});
+  const cached = guided && previous.ids?.[0] !== requested?.[0] ? {} : previous;
   const ids = requested ?? (Array.isArray(cached.ids) ? cached.ids : []);
   selectValue(sourceA, ids[0] ?? styles[0].id);
-  comparing = ids.length === 2;
+  comparing = !guided && ids.length === 2;
   outputField.value = "0";
   selectValue(sourceB, ids[1] ?? (sourceA.value === "pixel-quest" ? "ink" : "pixel-quest"));
-  selectValue(formatField, cached.ratio);
-  selectValue(durationField, cached.duration ?? (recordById.get(sourceA.value).name === "longform" ? 6 : 5));
-  selectValue(positionField, cached.position);
+  selectValue(formatField, cached.ratio ?? "16:9");
+  selectValue(durationField, cached.duration ?? (guided || sourceA.value === starterScene.id || recordById.get(sourceA.value).name === "longform" ? 6 : 5));
+  selectValue(positionField, cached.position ?? "bottom");
   sampleText = cached.sampleText ?? (cached.title === undefined ||
     (cached.title === "바람을 읽는 여행" && cached.subtitle === "낯선 풍경을 만나는 아침"));
   if (sampleText) loadSampleText();
@@ -252,17 +382,22 @@ function openStudio(requested) {
     subtitleField.value = String(cached.subtitle ?? "").slice(0, 64);
   }
   customAccent = /^#[a-f0-9]{6}$/i.test(cached.accent) ? cached.accent : null;
+  untouched = true;
   position = 0.62;
+  updateDraft(true);
   studio.showModal();
   studio.scrollTop = 0;
-  updateDraft(true);
   document.fonts.ready.then(() => { if (studio.open) updatePosition(position); });
 }
 
 function setExportState(busy) {
-  fields.disabled = compareDrafts.disabled = busy;
+  fields.disabled = compareDrafts.disabled = prevButton.disabled = fullEditor.disabled = guidedEditor.disabled = busy;
   exportButton.disabled = busy;
   cancelExport.hidden = !busy;
+  progressMeter.hidden = !busy;
+  progressMeter.value = 0;
+  exportLabel.textContent = busy ? "만드는 중…" : "영상 만들기";
+  studio.setAttribute("aria-busy", String(busy));
 }
 
 async function exportDraft() {
@@ -287,15 +422,26 @@ async function exportDraft() {
       drawFrame: seconds => renderer.draw(settings, seconds / settings.duration),
       signal: controller.signal,
       onProgress: progress => {
-        if (!controller.signal.aborted) studioStatus.textContent = "영상 만드는 중  " + Math.floor(progress * 100) + "%";
+        if (controller.signal.aborted) return;
+        progressMeter.value = Math.floor(progress * 100);
+        studioStatus.textContent = "영상 만드는 중  " + progressMeter.value + "%";
       }
     });
     controller.signal.throwIfAborted();
     const extension = blob.type.startsWith("video/mp4") ? "mp4" : "webm";
     download.href = URL.createObjectURL(blob);
     download.download = "aeyong-" + id + "-" + settings.duration + "s." + extension;
+    document.querySelector("#download-label").textContent = extension.toUpperCase() + " 다운로드";
+    if (recent.hasAttribute("href")) URL.revokeObjectURL(recent.href);
+    recent.href = download.href;
+    recent.download = download.download;
+    recent.querySelector("span").textContent = "최근 영상 저장 · " + (pair ? "비교 영상" : recordById.get(id).item.title) + " · " + settings.duration + "초";
+    recent.hidden = true;
     download.hidden = false;
     exportButton.hidden = true;
+    studio.classList.add("download-ready");
+    refreshLesson();
+    download.focus({ preventScroll: true });
     const choice = pair ? "A와 B 비교 · " : settings.ids.length > 1 ? ["시안 A · ", "시안 B · "][index] : "";
     studioStatus.textContent = choice + extension.toUpperCase() + " · " + (blob.size / 1048576).toFixed(1) + " MB · " + settings.duration + "초";
   } catch (error) {
@@ -310,6 +456,7 @@ async function exportDraft() {
   }
 }
 
+if (readLocal("draft", {}).ids?.length) openLabel.textContent = "이어서 편집";
 document.querySelector("#studio-open").addEventListener("click", () => openStudio());
 compareDrafts.addEventListener("click", () => {
   comparing = !comparing;
@@ -331,22 +478,25 @@ document.querySelector("#studio-reset").addEventListener("click", () => {
 });
 seekBar.addEventListener("input", () => {
   stopPreview();
+  untouched = false;
   updatePosition(Number(seekBar.value));
 });
 studioPlay.addEventListener("click", startPreview);
 exportButton.addEventListener("click", exportDraft);
 cancelExport.addEventListener("click", () => exportRun?.abort());
 studio.addEventListener("close", () => {
+  if (studio.open) return;
   exportRun?.abort();
   exportRun = null;
   setExportState(false);
   disposePreviews();
   invalidateMovie();
-  if (location.hash === "#studio") history.replaceState(null, "", "#" + activeLibrary);
+  if (["#studio", "#start"].includes(location.hash)) history.replaceState(null, "", "#" + activeLibrary);
 });
 
 function openStudioLink() {
   if (location.hash === "#studio") openStudio();
+  else if (location.hash === "#start") openStudio([starterScene.id], true);
   else if (studio.open) studio.close();
 }
 window.addEventListener("hashchange", openStudioLink);

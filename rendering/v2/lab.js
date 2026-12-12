@@ -106,6 +106,15 @@ for (const [name, library] of Object.entries(libraries)) {
   }
 }
 
+const starterScene = {
+  id: "afterglow", kind: "starter", title: "해 질 녘의 등대", topics: ["style", "immersive"],
+  sample: ["해 질 녘의 등대", "하루의 끝에서 바다를 만나다"],
+  summary: "빛이 번지는 바다와 절벽 위 등대를 그렸습니다. 짧은 제목을 넣어 여행기나 에세이의 첫 장면을 만들어 보세요.",
+  placement: "여행 영상의 오프닝이나 하루를 마무리하는 장면에 어울립니다.",
+  video: "v2/media/afterglow.mp4", poster: "v2/media/afterglow.webp", seconds: 6,
+  specs: "1280 × 720 · 6초 · 30fps"
+};
+recordById.set(starterScene.id, { item: starterScene, name: "original" });
 recordById.set(window.longformReel.id, { item: window.longformReel, name: "longform" });
 for (const { dot, codex, comparison } of versionsByOriginal.values()) {
   for (const item of [dot, codex, comparison]) {
@@ -133,6 +142,7 @@ function element(tag, className, value) {
 }
 
 function labelFor(item, name) {
+  if (item === starterScene) return "따라 만들기";
   if (item === window.longformReel) return "롱폼 화풍 · 36초";
   if (item === codexBatch.overview) return "통합 비교 · 닷과 코덱스";
   if (item.kind === "compare") return "나란히 비교";
@@ -453,7 +463,7 @@ function renderMedia(item, name, playRequested) {
       detailMedia.append(chapters);
     }
     if (item.visual) detailMedia.append(element("p", "detail-caption", item.visual + " · " + item.source));
-    if (playRequested && name !== "research" && (name === "longform" || !reducedMotion.matches)) {
+    if (playRequested && name !== "research") {
       video.play().catch(() => { /* Manual playback stays available. */ });
     }
     return;
@@ -656,6 +666,7 @@ function handleLocation() {
   } else if (!hash || Object.hasOwn(libraries, hash) || !activeLibrary) {
     if (dialog.open) dialog.close();
     switchLibrary(Object.hasOwn(libraries, hash) ? hash : "original");
+    if (Object.hasOwn(libraries, hash)) window.scrollTo({ top: 0, behavior: "instant" });
   }
 }
 

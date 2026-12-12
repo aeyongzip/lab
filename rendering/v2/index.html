@@ -10,9 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap">
-  <link rel="stylesheet" href="lab.css?v=longform1">
+  <link rel="stylesheet" href="lab.css?v=studio2">
   <link rel="stylesheet" href="astra-player.css?v=studio1">
-  <link rel="stylesheet" href="studio.css?v=studio1">
+  <link rel="stylesheet" href="studio.css?v=studio2">
+  <link rel="stylesheet" href="picker.css?v=1">
   <script defer src="archive.js"></script>
   <script defer src="studies.js?v=popup-experiments"></script>
   <script defer src="render-tests.js"></script>
@@ -23,19 +24,25 @@
   <script defer src="history-art.js?v=1"></script>
   <script defer src="coast-art.js?v=1"></script>
   <script defer src="science-art.js?v=1"></script>
-  <script defer src="studio-templates.js?v=longform1"></script>
+  <script defer src="afterglow.js?v=1"></script>
+  <script defer src="studio-templates.js?v=studio2"></script>
   <script defer src="studio-export.js?v=studio1"></script>
   <script defer src="studio-clip.js?v=studio1"></script>
-  <script defer src="lab.js?v=longform1"></script>
-  <script defer src="catalog.js?v=longform1"></script>
-  <script defer src="studio.js?v=longform1"></script>
+  <script defer src="lab.js?v=studio2"></script>
+  <script defer src="catalog.js?v=studio2"></script>
+  <script defer src="studio.js?v=studio2"></script>
+  <script defer src="picker.js?v=1"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
   <header class="site-header" id="top">
     <div class="shell header-inner">
       <a class="brand" href="#original" aria-label="에용.zip 렌더링 카탈로그 첫 목록">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <svg class="brand-mark" aria-hidden="true" viewBox="0 0 38 34" fill="none">
+          <path d="M.5 28 8 5c.6-2 2-3 4-3h16l-3 9H15L9 30H2a1.6 1.6 0 0 1-1.5-2Z" fill="currentColor"/>
+          <path d="M10 32 16 14h10l3.5-11h6a1.6 1.6 0 0 1 1.5 2L29 29c-.6 2-2 3-4 3z" fill="currentColor"/>
+          <path d="m18 17 6 4.5-8.5 4z" fill="#fff"/>
+        </svg>
         <strong>에용<span>.zip</span></strong>
       </a>
       <nav class="library-nav" aria-label="카탈로그 목록">
@@ -45,27 +52,29 @@
         <a href="#research" data-library="research">외부 연구</a>
       </nav>
       <div class="header-actions">
+        <a id="start-guide" href="#start" title="영상 따라 만들기" aria-label="따라 만들기" aria-haspopup="dialog"><span data-icon="book"></span>따라 만들기</a>
         <a href="#saved" id="saved-toggle" data-library="saved"><span data-icon="bookmark"></span>보관함<span id="saved-count" hidden></span></a>
-        <button class="primary" type="button" id="studio-open" aria-haspopup="dialog"><span data-icon="spark"></span>시안 만들기</button>
+        <button class="primary" type="button" id="studio-open" aria-haspopup="dialog"><span data-icon="plus"></span><span id="studio-open-label">시안 만들기</span></button>
       </div>
     </div>
   </header>
   <main class="shell" id="main">
     <section class="feature" aria-label="추천 모션" hidden>
-      <video id="feature-film" playsinline muted loop preload="none" aria-hidden="true"></video>
+      <canvas id="feature-art" aria-hidden="true"></canvas>
+      <video id="feature-film" hidden playsinline muted loop preload="none" aria-hidden="true"></video>
       <div class="feature-copy">
-        <div id="feature-label"></div>
+        <div class="feature-meta"><span id="feature-label"></span><span id="feature-length"></span></div>
         <h2 id="feature-title"></h2>
         <p id="feature-text"></p>
         <div class="feature-actions">
-          <button type="button" id="feature-play"><span data-icon="play"></span>영상 보기</button>
-          <button type="button" id="feature-create"><span data-icon="spark"></span>이 장면으로 만들기</button>
+          <button type="button" id="feature-create"><span>이 장면으로 만들기</span><span data-icon="arrow"></span></button>
+          <button type="button" id="feature-play"><span data-icon="play"></span>미리보기</button>
         </div>
       </div>
+      <button type="button" id="feature-motion" aria-label="배경 일시 정지"></button>
       <div class="feature-nav">
-        <button type="button" id="feature-motion" aria-label="배경 일시 정지"></button>
         <button type="button" id="feature-prev" aria-label="이전 추천"><span data-icon="left"></span></button>
-        <span id="feature-number"></span>
+        <div id="feature-picks" role="group" aria-label="추천 장면 선택"></div>
         <button type="button" id="feature-next" aria-label="다음 추천"><span data-icon="right"></span></button>
       </div>
     </section>
@@ -107,6 +116,10 @@
         <label class="preview-option">
           <input id="loop-preview" type="checkbox" role="switch">자동 미리보기
         </label>
+        <div class="view-switch" role="group" aria-label="목록 보기 방식">
+          <button type="button" id="view-grid" title="카드로 보기" aria-label="카드로 보기" aria-pressed="true"><span data-icon="grid"></span></button>
+          <button type="button" id="view-list" title="목록으로 보기" aria-label="목록으로 보기" aria-pressed="false"><span data-icon="list"></span></button>
+        </div>
       </div>
       <div id="card-grid" class="card-grid"></div>
       <noscript><p class="empty-state">카탈로그를 보려면 JavaScript를 켜 주세요. <a href="../">기존 카탈로그 열기 ↗</a></p></noscript>
@@ -157,11 +170,15 @@
   <dialog id="studio" aria-labelledby="studio-heading">
     <div class="studio-header">
       <h2 id="studio-heading">시안 만들기</h2>
+      <span id="saved-state" hidden></span>
+      <button type="button" id="guided-editor"><span data-icon="book"></span>단계별 편집</button>
+      <button type="button" class="small-button" id="full-editor" hidden>전체 편집</button>
       <button type="button" id="studio-compare" class="small-button" aria-pressed="false"><span data-icon="compare"></span><span>시안 비교</span></button>
       <form method="dialog"><button type="submit" class="detail-close" aria-label="닫기"><span data-icon="close"></span></button></form>
     </div>
     <div class="studio-layout">
       <div class="studio-screen">
+        <div class="screen-label"><span>미리보기</span><span id="preview-info"></span></div>
         <div id="studio-previews"></div>
         <div class="studio-playbar">
           <button type="button" id="studio-play" aria-label="시안 재생"></button>
@@ -170,33 +187,56 @@
         </div>
       </div>
       <div class="studio-panel">
+        <div id="tutorial" hidden>
+          <ol id="lesson-steps" aria-label="만드는 순서">
+            <li><b>1</b>문구</li><li><b>2</b>화면</li><li><b>3</b>저장</li>
+          </ol>
+          <h3 id="lesson-title" aria-live="polite"></h3>
+          <p id="lesson-hint"></p>
+        </div>
         <fieldset id="studio-fields">
+          <div class="field-section" id="scene-fields">
           <label><span id="source-heading">화풍 또는 영상</span><select id="studio-source"></select></label>
           <label hidden id="second-source">시안 B<select id="studio-source-b"></select></label>
           <p id="studio-mode"></p>
-          <label>제목<input id="studio-title" maxlength="36" placeholder="제목을 입력하세요"></label>
-          <label>부제<input id="studio-subtitle" maxlength="64" placeholder="한 줄 설명을 입력하세요"></label>
-          <div class="studio-row">
-            <label>화면 비율<select id="studio-ratio">
+          </div>
+          <div class="field-section" id="copy-fields">
+            <div class="copy-label"><label for="studio-title">제목</label><button id="restore-copy" type="button">예시 문구</button></div>
+            <input id="studio-title" maxlength="36" placeholder="제목을 입력하세요">
+            <label for="studio-subtitle">부제 <small>선택</small></label>
+            <input id="studio-subtitle" maxlength="64" placeholder="한 줄 설명을 입력하세요">
+          </div>
+          <div class="field-section" id="design-fields">
+            <div class="studio-row">
+            <div class="ratio-wrap"><label for="studio-ratio">화면 비율</label><select id="studio-ratio">
               <option value="16:9">가로 16:9</option><option value="9:16">세로 9:16</option><option value="1:1">정사각 1:1</option>
-            </select></label>
+            </select><div id="ratio-buttons" role="group" aria-label="화면 비율"></div></div>
             <label>길이<select id="studio-duration">
               <option value="3">3초</option><option value="5" selected>5초</option><option value="6">6초</option><option value="8">8초</option><option value="10">10초</option>
             </select></label>
           </div>
-          <div class="studio-row">
-            <label>강조색<input type="color" id="studio-color" value="#5455e8"></label>
-            <button type="button" class="small-button" id="studio-reset">기본 색상</button>
+          <div class="color-row">
+            <label for="studio-color">강조색</label>
+            <div id="color-swatches" role="group" aria-label="추천 색상"></div>
+            <input type="color" id="studio-color" value="#5455e8" title="직접 색상 선택">
+            <button type="button" id="studio-reset" title="기본 색상으로 되돌리기" aria-label="기본 색상으로 되돌리기"><span data-icon="reset"></span></button>
           </div>
           <label id="position-field" hidden>영상 위 문구 위치<select id="studio-position"><option value="bottom">아래</option><option value="top">위</option><option value="center">가운데</option></select></label>
+          </div>
           <label id="output-field" hidden>내보낼 시안<select id="studio-output"><option value="0">시안 A</option><option value="1">시안 B</option><option value="pair">A와 B 나란히</option></select></label>
         </fieldset>
+        <div class="guide-actions" hidden>
+          <button type="button" id="lesson-back"><span data-icon="left"></span>이전</button>
+          <button type="button" id="lesson-next" class="primary"><span></span><span data-icon="arrow"></span></button>
+        </div>
         <div class="studio-export">
-          <button id="studio-export" type="button" class="primary"><span data-icon="download"></span>영상 만들기</button>
+          <progress id="export-progress" hidden value="0" max="100" aria-label="영상 제작 진행률"></progress>
+          <button id="studio-export" type="button" class="primary"><span data-icon="film"></span><span id="export-label">영상 만들기</span></button>
           <button id="studio-cancel" type="button" class="small-button" hidden>중단</button>
-          <a id="studio-download" class="primary" hidden download><span data-icon="download"></span>영상 다운로드</a>
+          <a id="studio-download" class="primary" hidden download><span data-icon="download"></span><span id="download-label">영상 다운로드</span></a>
         </div>
         <p id="studio-status" role="status"></p>
+        <a id="recent-download" hidden download><span data-icon="download"></span><span></span></a>
       </div>
     </div>
   </dialog>
