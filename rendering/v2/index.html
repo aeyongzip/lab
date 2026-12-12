@@ -10,14 +10,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="lab.css?v=astra-popup">
-  <link rel="stylesheet" href="astra-player.css?v=astra-popup">
+  <link rel="stylesheet" href="lab.css?v=codex63">
+  <link rel="stylesheet" href="astra-player.css?v=codex63">
   <script defer src="archive.js"></script>
   <script defer src="studies.js?v=popup-experiments"></script>
   <script defer src="render-tests.js"></script>
   <script defer src="astra-tests.js?v=astra-popup"></script>
-  <script defer src="astra-player.js?v=astra-popup"></script>
-  <script defer src="lab.js?v=astra-popup"></script>
+  <script defer src="codex-tests.js?v=codex63"></script>
+  <script defer src="astra-player.js?v=codex63"></script>
+  <script defer src="lab.js?v=codex63"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -50,8 +51,9 @@
       </div>
 
       <div class="astra-series" id="astra-series" hidden>
-        <p>통합 비교 영상은 왼쪽에 원본, 오른쪽에 닷에서 다시 만든 Astra 영상을 보여줍니다.</p>
+        <a class="small-button series-main" href="#item-codex-comparison" aria-haspopup="dialog">닷과 코덱스 25편 비교 · 2분 5초</a>
         <div class="astra-series-links">
+          <p>원본과 닷 비교</p>
           <a class="small-button" href="#item-astra-popup-comparison" aria-haspopup="dialog">팝업 연출 3편 · 15초</a>
           <a class="small-button" href="#item-astra-comparison" aria-haspopup="dialog">이전 실험 22편 · 1분 50초</a>
         </div>
@@ -102,7 +104,7 @@
         <form method="dialog"><button type="submit" class="detail-close" aria-label="닫기" autofocus>×</button></form>
       </div>
       <h2 id="detail-title"></h2>
-      <div id="astra-actions" class="astra-actions" hidden></div>
+      <nav id="astra-actions" class="astra-actions" aria-label="영상 버전과 비교" hidden></nav>
       <div id="detail-media"></div>
       <div id="detail-body"></div>
     </div>

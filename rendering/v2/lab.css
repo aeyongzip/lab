@@ -116,6 +116,19 @@ img, video, iframe { display: block; width: 100%; }
   word-break: keep-all;
 }
 .card-review strong { margin-right: 6px; color: var(--accent); }
+.card-compare {
+  position: relative;
+  display: inline-block;
+  margin-top: 9px;
+  padding-block: 3px;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 13px;
+}
+.card-compare:hover { text-decoration: underline; text-underline-offset: 3px; }
+.card:has(.card-compare) { display: flex; flex-direction: column; }
+.card:has(.card-compare) .card-content { display: flex; flex-direction: column; align-items: start; flex: 1; }
+.card:has(.card-compare) .card-review { margin-bottom: auto; width: 100%; }
 .detail-review-title { margin: 14px 0 0; font-size: 15px; }
 .detail-review-title + .detail-facts { margin-top: 7px; }
 .empty-state { grid-column: 1 / -1; padding: 26px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); text-align: center; }
@@ -203,6 +216,28 @@ dialog .x-embed { height: min(70vh, 610px); min-height: 380px; aspect-ratio: aut
 }
 .astra-series p { color: var(--muted); font-size: 13px; }
 .astra-series a, .astra-actions a { display: inline-flex; align-items: center; }
-.astra-actions { margin-bottom: 10px; }
-.astra-actions button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.series-main { color: var(--accent); border-color: var(--accent); background: var(--accent-fill); }
+.astra-actions { margin-bottom: 12px; gap: 5px; }
+.astra-actions a { justify-content: center; }
+.astra-actions a[aria-current] { color: var(--accent); border-color: var(--accent); background: var(--accent-fill); }
+.reel-chapters {
+  width: 100%;
+  margin-top: 10px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper);
+  font-size: 13px;
+}
 dialog:has(.astra-comparison) { width: min(980px, calc(100% - 24px)); }
+@media (max-width: 520px) {
+  .astra-actions { display: grid; grid-template-columns: auto auto 1fr 1fr; gap: 4px; }
+  .astra-actions .small-button { padding-inline: 5px; white-space: nowrap; }
+  .astra-series-links { gap: 6px; }
+  .astra-series-links p { flex-basis: 100%; }
+  .astra-series a { padding-inline: 7px; }
+  .detail-facts { grid-template-columns: minmax(0, 28%) 1fr; gap: 8px; }
+}
+@media (max-width: 350px) {
+  .astra-actions { grid-template-columns: repeat(2, 1fr); }
+}
