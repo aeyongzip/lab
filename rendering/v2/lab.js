@@ -63,10 +63,11 @@ const libraries = {
   },
   experiments: {
     title: "직접 렌더 실험",
-    description: "카드마다 같은 주제의 기존 영상과 Astra 영상, 롱폼 활용 비교를 함께 담았습니다. 두 결과에는 구현과 편집 방식의 차이도 반영되어 있습니다.",
+    description: "같은 주제의 기존 영상과 Astra 영상은 한 카드에서 비교할 수 있습니다. 팝업 연출 세 편은 같은 가상 사건을 각기 다른 방식으로 보여줍니다.",
     topics: { ...studies.experimentTopics, ...testBatch.topics },
     items: earlierExperiments,
     groups: [
+      ["popup", "팝업 연출"],
       ["catalog-test", "화풍 테스트"],
       ["research-test", "연구 기법 테스트"],
       ["ultra", "이전 A/B"],

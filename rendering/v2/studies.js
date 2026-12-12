@@ -12,7 +12,8 @@ window.renderingStudies = {
     "software": "코드 화면",
     "evidence": "자료 화면",
     "data": "데이터",
-    "camera": "패럴랙스"
+    "camera": "패럴랙스",
+    "popup": "팝업 연출"
   },
   "research": [
     {
@@ -357,6 +358,65 @@ window.renderingStudies = {
           "https://docs.blender.org/manual/en/latest/modeling/meshes/import_images_as_planes.html",
           "Blender에서 이미지 레이어 배치하기"
         ]
+      ]
+    },
+    {
+      "id": "stickman-pop-in",
+      "kind": "popup",
+      "title": "스틱맨 팝업 · 선원이 방향을 바꾼 이유",
+      "topics": ["popup"],
+      "seconds": 8,
+      "video": "media/popup/stickman-pop-in.mp4",
+      "poster": "media/popup/stickman-pop-in.webp",
+      "summary": "선원이 입항 중단 공고에 반응하고 배가 새 항구로 방향을 바꿉니다.",
+      "condition": "가상 사건. 물결항으로 향하던 상선이 입항 중단 공고를 보고 솔곶항으로 우회합니다.",
+      "engine": "Pillow 프레임 렌더 · FFmpeg 인코딩",
+      "specs": "1920 × 1080 · 30fps · 8초 · 무음 H.264",
+      "result": "약 2초에 공고가 뜨고, 약 5초에 선원의 몸짓과 배의 선회로 선택의 결과가 드러납니다.",
+      "placement": "롱폼에서 인물이 정보를 받아 결정을 바꾸는 장면에 어울립니다.",
+      "limit": "두 항구의 위치나 이동 거리를 설명할 때는 지도 컷을 덧붙이면 좋습니다.",
+      "script": "scripts/popup_stickman.py",
+      "extraScripts": ["scripts/render_support.py"],
+      "links": [
+        ["https://www.youtube.com/watch?v=xa-4IAR_9Yw", "참고 · Casually Explained의 스틱맨 상황극"]
+      ]
+    },
+    {
+      "id": "map-document-pop-in",
+      "kind": "popup",
+      "title": "역사 지도·사료 팝업 · 공고에서 우회 항로까지",
+      "topics": ["popup", "map", "evidence"],
+      "seconds": 8,
+      "video": "media/popup/map-document-pop-in.mp4",
+      "poster": "media/popup/map-document-pop-in.webp",
+      "summary": "가상 지도에 입항 중단 표식과 공고문을 띄운 뒤 우회 항로를 그립니다.",
+      "condition": "가상 사건. 물결항으로 향하던 상선이 입항 중단 공고를 보고 솔곶항으로 우회합니다.",
+      "engine": "Pillow·NumPy 프레임 렌더 · FFmpeg 인코딩",
+      "specs": "1920 × 1080 · 30fps · 8초 · 무음 H.264",
+      "result": "약 2초에 입항 중단 표식과 공고문이 나오고, 약 5초부터 새 항로가 솔곶항까지 그려집니다.",
+      "placement": "역사 롱폼의 설명 본문에서 사건이 일어난 장소와 근거를 함께 보여줄 때 어울립니다.",
+      "script": "scripts/popup_map_document.py",
+      "links": [
+        ["https://studiob31.com/work/history-docuseries/", "참고 · B31의 역사 다큐멘터리 그래픽"]
+      ]
+    },
+    {
+      "id": "paper-popup-book",
+      "kind": "popup",
+      "title": "종이 팝업북 · 책 위에 펼쳐지는 새 항구",
+      "topics": ["popup"],
+      "seconds": 8,
+      "video": "media/popup/paper-popup-book.mp4",
+      "poster": "media/popup/paper-popup-book.webp",
+      "summary": "책에서 공고가 일어서고, 우회할 솔곶항이 종이 구조물로 펼쳐집니다.",
+      "condition": "가상 사건. 물결항으로 향하던 상선이 입항 중단 공고를 보고 솔곶항으로 우회합니다.",
+      "engine": "Pillow·NumPy 2.5D 렌더 · FFmpeg 인코딩",
+      "specs": "1920 × 1080 · 30fps · 8초 · 무음 H.264",
+      "result": "공고가 책 위로 일어서고, 약 5초에 접힌 솔곶항 구조물이 펼쳐지면서 다음 장소를 소개합니다.",
+      "placement": "롱폼에서 새 장소를 소개하거나 장을 넘기는 전환에 어울립니다.",
+      "script": "scripts/popup_paper_book.py",
+      "links": [
+        ["https://vimeo.com/11836342", "참고 · 클리더로 성 팝업북 애니메이션"]
       ]
     }
   ]
