@@ -1,0 +1,18 @@
+{
+  "name": "aeyong-lab",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node tools/verify-site.mjs",
+    "check": "node tools/verify-site.mjs --syntax",
+    "test": "node --test tests/*.test.mjs",
+    "start": "node tools/usage-server.mjs",
+    "render:mv": "node tools/render-mv.mjs",
+    "smoke:workflow": "node scripts/smoke.mjs --workflow"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
+  }
+}
