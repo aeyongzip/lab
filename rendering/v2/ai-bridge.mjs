@@ -4,6 +4,7 @@ import {randomBytes} from "node:crypto";
 import {pathToFileURL} from "node:url";
 import {stdin,stdout} from "node:process";
 import {defaults,planScenes,generateImage} from "./studio-ai-provider.mjs";
+import {checkCodex,runCodex} from "./studio-codex-provider.mjs";
 
 const hostname="127.0.0.1", port=43821;
 const trusted="https://aeyongzip.github.io";
@@ -32,7 +33,8 @@ function checked(s,n,required=false) {
   return s;
 }
 export function createBridge({config,code}){
-  if(!config?.apiKey||!code||code.length<20)throw new Error("연결 설정이 필요합니다.");
+  const isCodex=config?.provider==="codex";
+  if((isCodex?typeof config.runCodex!=="function":!config?.apiKey)||!code||code.length<20)throw new Error("연결 설정이 필요합니다.");
   let busy=false;
   const server=createServer(async(req,res)=>{
     const send=(status,data)=>{
@@ -52,11 +54,11 @@ export function createBridge({config,code}){
     }
     if(req.method!=="POST"||req.headers["x-scene-code"]!==code)
       return send(401,{error:"연결 코드를 다시 확인해 주세요."});
-    if(req.url==="/v1/connect")return send(200,{textModel:config.textModel,imageModel:config.imageModel});
+    if(req.url==="/v1/connect")return send(200,{provider:isCodex?"codex":"api",supportsAnimation:!isCodex,textModel:config.textModel,imageModel:config.imageModel});
     if(busy)return send(409,{error:"다른 요청을 처리 중입니다. 끝난 뒤 다시 시도해 주세요."});
     busy=true;
     const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),300000);
+    const timer=setTimeout(()=>controller.abort(),isCodex?600000:300000);
     res.on("close",()=>{if(!res.writableEnded)controller.abort();});
     try{
       const input=await readJSON(req), {style}=input;
@@ -70,6 +72,7 @@ export function createBridge({config,code}){
         send(200,plan);
       }else{
         const {quality,animated}=input;
+        if(isCodex&&animated)rejectInput("Codex 모드에서는 정지 이미지를 생성한 뒤 편집실에서 모션을 입힙니다.");
         if(!["low","medium","high"].includes(quality)||typeof animated!=="boolean")rejectInput();
         const prompt=checked(input.prompt,2000,true),guide=checked(input.guide,2000);
         const reference=checked(input.reference||"",2796204);
@@ -81,7 +84,8 @@ export function createBridge({config,code}){
       let status=Number.isInteger(e.status)&&e.status>=400&&e.status<=599?e.status:502;
       const reasons={400:"모델이나 요청 조건 또는 콘텐츠 정책을 확인해 주세요.",401:"PC에서 API 키를 확인하고 연결 프로그램을 다시 시작하세요.",403:"계정에 모델 사용 권한이 있는지 확인해 주세요.",404:"현재 계정에서 사용할 수 있는 모델인지 확인해 주세요.",429:"사용 한도와 결제 잔액을 확인하고 잠시 후 다시 시도해 주세요."};
       const message=controller.signal.aborted?"시간이 초과됐습니다. 사용 내역을 먼저 확인해 주세요.":
-        e.public?e.message:reasons[status]||"OpenAI 응답을 처리하지 못했습니다. 연결과 API 사용 내역을 확인해 주세요.";
+        e.public?e.message:isCodex?"Codex 결과를 처리하지 못했습니다. 이 장면의 내용을 확인해 주세요.":
+        reasons[status]||"OpenAI 응답을 처리하지 못했습니다. 연결과 API 사용 내역을 확인해 주세요.";
       // 401 on this loopback endpoint means the pairing code expired.
       send(status===401?502:status,{error:message});
     }finally{clearTimeout(timer);busy=false;}
@@ -116,12 +120,23 @@ async function readKey(){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   try{
-    const config={...defaults,apiKey:await readKey()};
+    const api=process.argv[2]==="--api";
+    let defaultModel;
+    if(!api){
+      console.log("Codex의 ChatGPT 로그인과 내장 이미지 생성을 확인하고 있습니다.");
+      defaultModel=await checkCodex();
+    }
+    const config=api?{...defaults,provider:"api",apiKey:await readKey()}:
+      {provider:"codex",textModel:"Codex · "+defaultModel,imageModel:"Codex Image",runCodex};
+    console.log(api?"OpenAI API 모드 · 사용량에 따라 별도 요금이 부과됩니다.":"Codex 구독 모드 · 요청 시 Codex 사용량이 차감됩니다.");
     const code=randomBytes(16).toString("hex");
     const server=createBridge({config,code});
     server.on("error",()=>{console.error("연결 프로그램이 이미 실행 중인지 확인해 주세요.");process.exitCode=1;});
     server.listen(port,hostname,()=>{
       console.log("\n"+site+"\n편집실의 ‘AI 연결’에 아래 코드를 붙여 넣으세요.\n\n"+code+"\n\n이 코드는 공유하지 마세요. 창을 닫거나 Ctrl+C를 누르면 연결이 끝납니다.");
     });
-  }catch{console.error("API 키 입력을 취소했거나 터미널을 사용할 수 없습니다.");process.exitCode=1;}
+  }catch(e){
+    console.error(e.public?e.message:process.argv[2]==="--api"?"API 키 입력을 취소했거나 터미널을 사용할 수 없습니다.":"Codex 연결을 확인하지 못했습니다. codex login status로 ChatGPT 로그인을 확인하세요.");
+    process.exitCode=1;
+  }
 }

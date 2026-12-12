@@ -18,6 +18,8 @@
   const pad=n=>String(n).padStart(2,"0");
   const clock=t=>pad(Math.floor(t/60))+":"+pad(Math.floor(t%60));
   const current=()=>shots[selected];
+  const apiMode=()=>models?.provider==="api";
+  const animationAvailable=()=>apiMode()&&models.supportsAnimation!==false&&assets.supportsAnimation;
   const editing=()=>!$("work").hidden;
   const narration=()=>shots.map(s=>s.text).join("\n");
   const style=()=>theme.id;
@@ -63,7 +65,7 @@
     }
   }
   async function checkpoint(){
-    if(!await save())throw new Error("이 기기에 저장할 수 없어 추가 유료 요청을 중단했습니다. 현재 작업을 프로젝트 파일로 저장해 주세요.");
+    if(!await save())throw new Error("이 기기에 저장할 수 없어 다음 요청을 중단했습니다. 현재 작업을 프로젝트 파일로 저장해 주세요.");
   }
   function changed(){
     if(!initialized)return;
@@ -172,16 +174,31 @@
   });
   $("audio-select").onclick=()=>{if(soundFile){detach();estimate();}else $("audio").click();};
 
-  // The web application receives only a temporary code. The API key stays on the PC.
+  // The bridge chooses its provider at startup. Never switch on a failed request.
+  const codexNote=$("provider-note").textContent;
+  function refreshProvider(){
+    const api=apiMode();
+    $("connect").textContent=!models?"AI 연결":api?"API 연결됨":"Codex 연결됨";
+    $("connect").classList.toggle("live",!!models);
+    $("unlink").hidden=!models;
+    $("provider-note").textContent=api?"OpenAI API를 사용합니다. 대본 분석과 그림 생성은 각각 비용이 발생하며 요청 전 횟수를 확인할 수 있습니다.":codexNote;
+    $("image-settings").hidden=!api;
+    $("quality").disabled=$("format").disabled=!api;
+    $("format").options[1].disabled=!animationAvailable();
+    if(!animationAvailable())$("format").value="still";
+    if(!api)$("quality").value="low";
+    showFormat();
+  }
   function pairing(){
     stop();$("code").value="";
-    $("pair-status").textContent=models?"연결됨 · "+models.textModel+" / "+models.imageModel:"연결 확인에는 API 비용이 들지 않습니다.";
-    $("unlink").hidden=!models;
+    $("api-help").open=apiMode();
+    $("pair-status").classList.toggle("live",!!models);
+    $("pair-status").textContent=models?$("connect").textContent+" · "+models.textModel+" / "+models.imageModel:"연결 코드는 PC 연결 프로그램을 종료하면 만료됩니다.";
     $("pairing").showModal();
   }
   function unlink(){
     models=null;code="";
-    $("connect").textContent="AI 연결";$("connect").classList.remove("live");
+    refreshProvider();
   }
   async function call(endpoint,body,signal,token=code){
     let res;
@@ -207,43 +224,53 @@
   $("pair").onclick=async()=>{
     const token=$("code").value.trim();
     $("code").value="";
+    $("pair-status").classList.remove("live");
     if(!/^[\da-f]{32}$/i.test(token)){
-      $("pair-status").textContent="터미널에 표시된 32자리 연결 코드만 입력하세요. API 키는 PC에서 사용하세요.";return;
+      $("pair-status").textContent="터미널에 표시된 32자리 연결 코드만 입력하세요.";return;
     }
+    unlink();
+    $("pair-status").textContent="PC와 연결하는 중입니다.";
     $("pair").disabled=true;
     try{
       const result=await call("connect",{},AbortSignal.timeout(30000),token);
       if(!$("pairing").open)return;
-      if(!result.textModel||!result.imageModel)throw new Error("연결 프로그램을 다시 실행하세요.");
-      code=token;models=result;
-      $("connect").textContent="연결됨";$("connect").classList.add("live");
-      $("pairing").close();notice("PC와 연결했습니다. 생성 요청 전 비용 안내를 확인해 주세요.");
+      // Versions predating provider negotiation were API-only.
+      const provider=result.provider===undefined?"api":result.provider;
+      if(!["api","codex"].includes(provider)||!result.textModel||!result.imageModel)
+        throw new Error("최신 연결 프로그램을 받아 다시 실행하세요.");
+      code=token;models={...result,provider};
+      refreshProvider();
+      $("pairing").close();notice(apiMode()?"OpenAI API에 연결했습니다. 요청마다 별도 요금이 발생합니다.":"PC의 Codex와 연결했습니다. 대본 분석과 그림 생성에 구독 사용량을 씁니다.");
     }catch(e){$("pair-status").textContent=e.message;}
     finally{$("pair").disabled=false;}
   };
   $("bridge").onclick=async()=>{
     try{
-      const files=await Promise.all(["ai-bridge.mjs","studio-ai-provider.mjs"].map(async name=>{
-        const r=await fetch(name+"?v=1",{cache:"no-store"});
+      const files=await Promise.all(["ai-bridge.mjs","studio-ai-provider.mjs","studio-codex-provider.mjs"].map(async name=>{
+        const r=await fetch(name+"?v=codex1",{cache:"no-store"});
         if(!r.ok)throw new Error();
         return r.text();
       }));
-      const bundle=files[0].replace(/^import .* from "\.\/studio-ai-provider\.mjs";$/m,()=>files[1]);
-      if(bundle===files[0]||!bundle.includes("export async function planScenes("))throw new Error();
+      const withApi=files[0].replace(/^import .* from "\.\/studio-ai-provider\.mjs";$/m,()=>files[1]);
+      const bundle=withApi.replace(/^import .* from "\.\/studio-codex-provider\.mjs";$/m,()=>files[2]);
+      if(withApi===files[0]||bundle===withApi||files.slice(1).some(text=>!text.trim()||/^\s*</.test(text)))throw new Error();
       download(new Blob([bundle],{type:"application/javascript"}),"aeyong-ai.mjs");
-      $("pair-status").textContent="다운로드한 파일이 있는 폴더에서 위 명령을 실행하세요.";
-    }catch{$("pair-status").textContent="연결 프로그램을 받을 수 없습니다. 인터넷 연결을 확인하세요.";}
+      $("pair-status").textContent="다운로드한 폴더에서 node aeyong-ai.mjs를 실행하면 Codex를 사용합니다.";
+    }catch{$("pair-status").classList.remove("live");$("pair-status").textContent="연결 프로그램을 받을 수 없습니다. 인터넷 연결을 확인하세요.";}
   };
   async function approve(title,body,terms){
     if(!models){pairing();return false;}
     const d=$("approval");
     $("confirm-title").textContent=title;
     $("confirm-body").textContent=body;
-    $("confirm-terms").textContent=terms+" 이미 접수된 요청은 중단해도 요금이 청구될 수 있습니다.";
-    $("accept").onclick=()=>d.close("pay");
+    $("confirm-terms").textContent=terms+(apiMode()?" 이미 접수된 요청은 중단해도 요금이 청구될 수 있습니다.":" 구독 사용량이 차감됩니다. 한도에 도달하면 중단되며 API로 자동 전환하지 않습니다.");
+    $("api-price").hidden=!apiMode();
+    $("codex-usage").hidden=apiMode();
+    $("accept").textContent=apiMode()?"유료 요청 시작":"Codex로 시작";
+    $("accept").onclick=()=>d.close("start");
     $("decline").onclick=()=>d.close("cancel");
     d.returnValue="";d.showModal();
-    return new Promise(resolve=>d.addEventListener("close",()=>resolve(d.returnValue==="pay"),{once:true}));
+    return new Promise(resolve=>d.addEventListener("close",()=>resolve(d.returnValue==="start"),{once:true}));
   }
   function progress(p,message){
     $("progress").value=Math.round(p*100);
@@ -514,8 +541,8 @@
     }
     const count=Math.ceil(target.length/24);
     const confirmed=await approve("대본을 분석할까요?",
-      theme.name+" · "+target.length+"장면 · 최대 "+count+"회 유료 분석\n"+(models?.textModel||""),
-      "선택한 대본, 공통 연출과 앞뒤 문맥을 OpenAI에 보냅니다. 그림은 별도 확인 후 생성합니다."+(one?" 이 장면의 그림 설명과 모션이 바뀝니다.":""));
+      theme.name+" · "+target.length+"장면 · 최대 "+count+(apiMode()?"회 유료 분석":"회 분석")+"\n"+(models?.textModel||""),
+      "선택한 대본, 공통 연출과 앞뒤 문맥을 "+(apiMode()?"OpenAI API":"Codex")+"에 보냅니다. 그림은 별도 확인 후 생성합니다."+(one?" 이 장면의 그림 설명과 모션이 바뀝니다.":""));
     if(!confirmed)return;
     if(fromSetup&&!enter(pending))return;
     const indexes=shots.map((s,i)=>i).filter(i=>one?i===selected:!shots[i].planned&&!shots[i].asset);
@@ -546,12 +573,15 @@
   $("plan-one").onclick=()=>analyze(false,true);
   $("plan").onclick=()=>analyze();
   function showFormat(){
+    if(!apiMode()){
+      $("format-note").textContent="Codex가 장면마다 새 그림을 그립니다. 카메라 이동과 화면 효과는 편집실에서 적용합니다. 직접 만든 GIF도 넣을 수 있어요.";
+      return;
+    }
     $("format-note").textContent=$("format").value==="gif"?
       "AI가 피사체의 움직임을 8장으로 그립니다. 1.6초 동작이 장면 끝까지 반복되며 이미지 한 장보다 비용이 높을 수 있습니다.":
       "장면마다 새 그림 한 장을 만듭니다. 카메라와 화면 효과는 추가 비용 없이 바꿀 수 있습니다.";
   }
-  $("format").options[1].disabled=!assets.supportsAnimation;
-  $("format").onchange=showFormat;showFormat();
+  $("format").onchange=showFormat;refreshProvider();
   async function generate(single){
     stop();
     const indexes=single?[selected]:shots.map((s,i)=>i).filter(i=>!shots[i].asset);
@@ -561,14 +591,14 @@
       jump(missing);
       return notice((missing+1)+"번 장면의 그림 설명을 적거나 먼저 AI로 분석해 주세요.");
     }
-    const animated=$("format").value==="gif",quality=$("quality").value;
+    const animated=animationAvailable()&&$("format").value==="gif",quality=apiMode()?$("quality").value:"low";
     const useRef=$("use-first").checked&&indexes.some(i=>i>0);
     if(useRef&&!shots[0].asset&&!indexes.includes(0))return notice("참고할 첫 번째 그림을 먼저 생성하거나 선택을 해제해 주세요.");
     const label=animated?"반복 애니메이션 8프레임":"이미지 한 장";
     const rest=single&&current().asset?"새 결과가 도착하면 이 장면의 기존 그림을 교체합니다. ":"";
     const confirmed=await approve(single?(selected+1)+"번 장면을 그릴까요?":"남은 장면을 그릴까요?",
-      theme.name+" · "+$("quality").selectedOptions[0].textContent+" · 장면마다 "+label+"\n"+(models?.imageModel||"")+" · 최대 "+indexes.length+"회 유료 요청",
-      rest+"그림 설명과 공통 연출"+(useRef?", 첫 장면의 참고 이미지":"")+"를 OpenAI로 보냅니다. 녹음은 전송하지 않습니다.");
+      theme.name+(apiMode()?" · "+$("quality").selectedOptions[0].textContent:"")+" · 장면마다 "+label+"\n"+(models?.imageModel||"")+" · 최대 "+indexes.length+(apiMode()?"회 유료 요청":"회 생성 요청"),
+      rest+"그림 설명과 공통 연출"+(useRef?", 첫 장면의 참고 이미지를 ":"을 ")+(apiMode()?"OpenAI API":"Codex")+"에 보냅니다. 녹음은 전송하지 않습니다.");
     if(!confirmed)return;
     await run("장면을 그리고 있습니다",async signal=>{
       let reference;
@@ -586,7 +616,8 @@
           const image=await assets.put(blob);
           s.asset={...image,style:style(),source:"ai",signature:signature(s)};
         }catch(e){
-          download(blob,"shot-"+pad(i+1)+(animated?".gif":".jpg"));
+          const extension={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif"}[result.mime]||"bin";
+          download(blob,"shot-"+pad(i+1)+"."+extension);
           throw new Error("생성한 원본을 파일로 내려받도록 요청했습니다. "+e.message);
         }
         await checkpoint();
