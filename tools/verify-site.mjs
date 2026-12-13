@@ -20,8 +20,10 @@ if (process.argv.includes("--syntax")) {
   const exists = path => assert.ok(statSync(path).isFile() && statSync(path).size > 0, path);
   const pages = ["index.html", "rendering/index.html", ...globSync("rendering/v2/*.html")];
   for (const page of pages) {
-    const html = read(page);
-    for (const [,url] of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/gi)) {
+    // Classic gallery scripts contain runtime templates with dynamic image
+    // paths. Only check literal HTML tags, including external script tags.
+    const html = read(page).replace(/(<script\b[^>]*>)[\s\S]*?<\/script\s*>/gi,"$1");
+    for (const [,url] of html.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)="([^"]+)"/gi)) {
       if (!url.includes(":")) exists(join(dirname(page), url.split("?")[0]));
     }
   }

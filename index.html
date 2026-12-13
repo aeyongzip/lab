@@ -1,9 +1,19 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>에용.zip 실험 따라 하기</title>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>에용.zip · 모션 스튜디오와 AI 실험 가이드</title>
+<meta name="description" content="에용.zip 모션 스튜디오는 브라우저에서 모션 그래픽과 캐릭터 MV를 만들 수 있는 편집실입니다. 영상에서 소개한 AI 기술 여섯 가지도 직접 따라 해 보세요.">
+<link rel="icon" href="./rendering/v2/mark.svg" type="image/svg+xml">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400..800&family=Noto+Sans+KR:wght@400..900&display=swap">
 <style>
+html { color-scheme:light; padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px); scroll-padding-top:env(safe-area-inset-top,0px); }
+body { margin:0; }
+img { max-width:100%; }
+[hidden] { display:none!important; }
 /* Layout: one reading column of "unzipped" entries, counted down 06 → 01 like the video; each entry = result, how, prompt, numbers, cautions, links. */
 :root {
   --bg: #f6f2ea; --surface: #fffdf8; --ink: #1d1a17; --muted: #6e655b; --line: #e2d9cb;
@@ -55,22 +65,41 @@ li { margin: 3px 0; }
 .warn li::marker { color: var(--accent); }
 .links { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .links a { color: var(--mint); font-weight: 500; overflow-wrap: anywhere; }
-.new-link { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--ink); text-decoration: none; font-weight: 600; }
-.new-link b { font: 700 12px/1 var(--mono); color: var(--surface); background: var(--accent); border-radius: 6px; padding: 5px 7px; letter-spacing: .04em; }
 footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; margin-top: 40px; }
 footer p { margin: 0 0 8px; }
 @media (prefers-reduced-motion: no-preference) { nav a { transition: border-color .15s; } nav a:hover { border-color: var(--accent); } }
 </style>
 
+<link rel="stylesheet" href="./rendering/motion-entry.css?v=1">
+</head>
+<body class="lab-home">
 <div class="wrap">
 <header>
-  <div class="brand">에용<span>.zip</span></div>
-  <h1>쇼츠 속 AI 기술 6개, 이렇게 따라 하면 돼요</h1>
+  <div class="lab-nav">
+    <a class="lab-wordmark" href="./"><img width="33" height="30" src="./rendering/v2/mark.svg" alt="">에용<span>.zip</span></a>
+    <a href="#guide" class="lab-link">실험 가이드</a>
+    <a href="./rendering/" class="lab-link">클래식 카탈로그</a>
+    <a href="./rendering/v2/#tools" class="lab-link">도구 모음</a>
+    <a class="lab-launch" href="./rendering/v2/#studio">영상 만들기 <span aria-hidden="true">↗</span></a>
+  </div>
+  <section class="studio-entry" aria-label="에용 모션 랩">
+    <div class="entry-info">
+      <strong lang="en">Motion <span>Studio</span><i aria-hidden="true"></i></strong>
+      <p>템플릿 33개로 시작하는 모션 그래픽.<br>장면을 고르고, 음악에 맞춰 한 편으로 이어 보세요.</p>
+      <div class="entry-buttons">
+        <a class="lab-launch" href="./rendering/v2/">스튜디오 열기 <span aria-hidden="true">↗</span></a>
+        <a class="entry-reel" href="./rendering/v2/#reel"><i aria-hidden="true"></i>장면 잇기</a>
+      </div>
+    </div>
+    <div class="entry-art">
+      <a href="./rendering/v2/#item-light-tide" aria-label="빛의 조류 미리보기"><img src="./rendering/v2/media/styles/light-tide.webp" alt=""></a>
+      <a href="./rendering/v2/#item-type-beat" aria-label="리듬 타이포 미리보기"><img src="./rendering/v2/media/styles/type-beat-square.webp" alt=""></a>
+      <a href="./rendering/v2/#item-prism-loop" aria-label="프리즘 루프 미리보기"><img src="./rendering/v2/media/styles/prism-loop.webp" alt=""></a>
+    </div>
+  </section>
+  <h1 id="guide">쇼츠 속 AI 기술 6개, 이렇게 따라 하면 돼요</h1>
   <p class="lede">롱폼 영상에서 직접 해 본 순서 그대로예요. 기술마다 준비물, 실제로 넣은 요청, 걸린 시간과 비용, 주의할 점을 모았어요. 숫자는 2026년 11월에 저희가 한 번 해 본 결과라서, 여러분 환경에서는 다를 수 있어요.</p>
 </header>
-
-<a class="new-link" href="./rendering/v2/"><b>NEW</b><span>렌더링 카탈로그 · 캐릭터 리믹스 MV 만들기와 인기 순위 →</span></a>
-<a href="./rendering/">기존 7종 화풍과 렌더링 스킬 보기</a>
 
 <nav aria-label="기술 목록">
   <a href="#pixel"><b>6위</b>픽셀 효과</a>

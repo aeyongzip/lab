@@ -6,9 +6,13 @@
   <meta name="description" content="대본에서 장소와 등장인물, 동작을 찾아 장면을 그리고 긴 MP4 영상과 자막으로 저장하세요.">
   <meta name="theme-color" content="#ffffff">
   <title>대본으로 영상 만들기 · 에용.zip</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="lab.css?v=story1">
-  <link rel="stylesheet" href="story.css?v=1">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400..800&family=Noto+Sans+KR:wght@400..900&display=swap">
+  <link rel="stylesheet" href="lab.css?v=studio2">
+  <link rel="stylesheet" href="story.css?v=2">
+  <link rel="stylesheet" href="writing.css?v=1">
   <script defer src="story-plan.js?v=1"></script>
   <script defer src="story-world.js?v=1"></script>
   <script defer src="story-actors.js?v=1"></script>
@@ -32,8 +36,8 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
   </defs></svg>
   <header class="story-header"><div class="story-shell">
-    <a class="back" href="./"><svg class="icon"><use href="#i-back"/></svg>카탈로그</a>
-    <span class="divider"></span><strong>롱폼 편집실</strong>
+    <a class="back lab-brand" href="./" aria-label="에용.zip 모션 스튜디오"><img width="32" height="29" src="mark.svg" alt=""><span>에용.zip</span></a>
+    <span class="divider"></span><strong>롱폼 간편 편집</strong>
     <span id="saved-hint"></span>
     <button type="button" class="quiet" id="open-project" title="프로젝트 열기"><svg class="icon"><use href="#i-open"/></svg><span>열기</span></button>
     <button type="button" class="quiet" id="save-project" title="프로젝트 저장"><svg class="icon"><use href="#i-save"/></svg><span>프로젝트 저장</span></button>
@@ -42,8 +46,11 @@
 
   <main class="story-shell">
     <section id="setup">
-      <h1>대본으로 영상 만들기</h1>
-      <p class="intro">문장마다 배경과 등장인물, 움직임을 조합해 그립니다. 장면마다 새 그림을 원한다면 <a href="story-ai.html" class="text-action" style="font-size:inherit">AI 롱폼 편집실 →</a></p>
+      <div class="writing-intro">
+        <h1>대본으로 영상 만들기</h1>
+        <nav aria-label="롱폼 제작 방식"><span aria-current="page">간편 편집</span><a href="story-ai.html">AI 편집</a></nav>
+      </div>
+      <p class="intro">대본을 넣고 화풍을 고르세요. 준비된 배경과 인물을 문장에 맞춰 그려요.</p>
       <div class="setup-columns">
         <div class="panel script-panel">
           <div class="section-heading"><h2><b>1</b> 대본 입력</h2>
