@@ -11,6 +11,7 @@
     "start": "node tools/usage-server.mjs",
     "render:mv": "node tools/render-mv.mjs",
     "render:graphics": "node tools/render-graphics.mjs",
+    "render:cover": "node tools/render-cover.mjs",
     "smoke:workflow": "node scripts/smoke.mjs --workflow",
     "smoke:motion": "node scripts/smoke-motion.mjs",
     "smoke:stories": "node scripts/smoke-stories.mjs"

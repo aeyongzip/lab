@@ -46,5 +46,6 @@ if (process.argv.includes("--syntax")) {
     }
   }
   for (const ext of ["mp4","webp"]) exists("rendering/v2/media/styles/type-beat-square." + ext);
+  exists("rendering/v2/media/motion-studio.jpg");
   console.log("Static site ready: %d HTML pages, %d catalog cards.", pages.length, entries.length);
 }

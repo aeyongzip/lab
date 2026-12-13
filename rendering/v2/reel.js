@@ -121,7 +121,7 @@
       }));
     } else {
       const guide=element("p","","편집실에서 장면을 보관하면 이곳에서 이어서 편집할 수 있어요.");
-      const link=element("a","","예시 3개로 시작하기");
+      const link=element("a","","6초 예시로 시작하기");
       link.href="#reel";
       shelf.replaceChildren(guide,link);
     }
@@ -491,11 +491,13 @@
     if(scenes.length) return;
     remember();
     scenes=[
-      ["type-beat","MOTION","01    /    STUDIO SERIES",0,4],
-      ["prism-loop","Prism","02   ·   빛을 따라",6,1],
-      ["light-tide","빛의 조류","03    /    AEYONG.ZIP",8,1]
-    ].map(([id,title,subtitle,zoom,hit])=>seq.scene({ids:[id],duration:3,title,subtitle,cut:{zoom,hit}},ids));
-    config=seq.options({song:"prism",transition:"cut"});
+      ["type-beat","PRISM","01   /   LIGHT STUDY","#ff542c",0,4],
+      ["prism-loop","빛의 궤적","02   /   REFRACTION","#7952dd",10,4],
+      ["light-tide","Afterglow","03   /   잔광","#37deeb",8,1]
+    ].map(([id,title,subtitle,accent,zoom,hit])=>seq.scene({
+      ids:[id],duration:3,title,subtitle,accent,cut:{song:"prism",zoom,hit}
+    },ids));
+    config=seq.options({song:"prism",transition:"beat",quality:"1080"});
     modified();
     toggle();
   });

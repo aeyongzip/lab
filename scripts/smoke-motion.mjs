@@ -90,6 +90,16 @@ try {
   await page.fill("#find-query","three.js");
   await page.press("#find-query","Enter");
   assert.equal(await page.textContent("#detail-title"),"Three.js");
+  // Never read or overwrite the machine's real clipboard.
+  await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{
+    configurable:true,value:{writeText:async text=>{window.copiedCard=text;}}
+  }));
+  await click("#copy-card-link");
+  assert.equal(await page.evaluate(()=>window.copiedCard),url+"#item-tool-three");
+  await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{value:undefined}));
+  await click("#copy-card-link");
+  assert.equal(await page.inputValue("#card-link"),url+"#item-tool-three");
+  await page.evaluate(()=>delete navigator.clipboard);
   await click("#detail-tools .save-card");
   await page.keyboard.press("Escape");
   await click("#saved-toggle");

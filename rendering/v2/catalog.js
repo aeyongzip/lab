@@ -1,6 +1,7 @@
 "use strict";
 
 const paths = {
+  link: "M9 15l6-6M7 11l-2 2a5 5 0 0 0 7 7l3-3m2-4 2-2a5 5 0 0 0-7-7L9 7",
   reel: "M3 5h8v6H3zM13 5h8v6h-8zM3 15h18M3 19h12",
   open: "M3 10V5h7l2 2h8v3M3 19l-1-9h20l-2 9Z",
   trash: "M3 6h18m-13 0V3h8v3m3 0-1 15H6L5 6m5 4v7m4-7v7",

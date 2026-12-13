@@ -16,13 +16,17 @@ export async function testSequence({newPage,checkMovie,out,url}) {
   await click("#reel-sample");
   await page.waitForFunction(()=>+document.querySelector("#reel-seek").value>0);
   await click("#reel-play");
-  assert.deepEqual(await seats(),["MOTION","Prism","빛의 조류"]);
+  assert.deepEqual(await seats(),["PRISM","빛의 궤적","Afterglow"]);
+  assert.match(await page.innerText("#reel-length"),/6초/);
+  assert.equal(await page.inputValue("#reel-quality"),"1080");
+  await select("quality","720");
+  await select("transition","cut");
   assert.match(await page.innerText("#reel-length"),/9초/);
   await click("#reel-list li:first-child .icon-down");
-  assert.deepEqual(await seats(),["Prism","MOTION","빛의 조류"]);
+  assert.deepEqual(await seats(),["빛의 궤적","PRISM","Afterglow"]);
   await click("#reel-undo");
   await click("#reel-list li:nth-child(2) .icon-trash");
-  assert.deepEqual(await seats(),["MOTION","빛의 조류"]);
+  assert.deepEqual(await seats(),["PRISM","Afterglow"]);
   await click("#reel-undo");
   await click("#reel-list li:nth-child(2) input");
   assert.match(await page.innerText("#reel-length"),/6초/);
@@ -38,7 +42,7 @@ export async function testSequence({newPage,checkMovie,out,url}) {
   await page.fill("#studio-title","굴절");
   await click("#scene-add");
   await click("#scene-open");
-  assert.deepEqual(await seats(),["MOTION","굴절","빛의 조류"]);
+  assert.deepEqual(await seats(),["PRISM","굴절","Afterglow"]);
   await click("#reel-export");
   await click("#reel-cancel");
   await page.waitForFunction(()=>document.getElementById("reel-status").textContent.includes("중단"));
@@ -86,15 +90,15 @@ export async function testSequence({newPage,checkMovie,out,url}) {
   await file.setInputFiles(json);
   await other.waitForSelector(".reel-item");
   const titles=()=>other.locator(".reel-item .reel-info b").allTextContents();
-  assert.deepEqual(await titles(),["MOTION","굴절","빛의 조류"]);
+  assert.deepEqual(await titles(),["PRISM","굴절","Afterglow"]);
   assert.equal(await other.inputValue("#reel-ratio"),"1:1");
   assert.equal(await other.inputValue("#reel-song"),"tide");
   assert.equal(await other.inputValue("#reel-transition"),"fade");
   await other.tap("#reel-list li:first-child .icon-down");
-  assert.deepEqual(await titles(),["굴절","MOTION","빛의 조류"]);
+  assert.deepEqual(await titles(),["굴절","PRISM","Afterglow"]);
   await file.setInputFiles(json);
   await other.waitForSelector(".reel-item:nth-child(6)");
-  assert.deepEqual(await titles(),["굴절","MOTION","빛의 조류","MOTION","굴절","빛의 조류"]);
+  assert.deepEqual(await titles(),["굴절","PRISM","Afterglow","PRISM","굴절","Afterglow"]);
   for(const w of [320,390,680,865,1040,1450]) {
     await other.setViewportSize({width:w,height:840});
     assert.ok(await other.locator("#reel").evaluate(el=>el.scrollWidth<=el.clientWidth),"Reel overflows at "+w);

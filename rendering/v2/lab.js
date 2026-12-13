@@ -703,7 +703,29 @@ function recordUsage(ids, event) {
   } else queueMicrotask(send);
 }
 
+// Only address the public card. Never copy search parameters or local drafts.
+const cardUrl = document.querySelector("#card-link");
+document.querySelector("#copy-card-link").addEventListener("click", async () => {
+  const id = openItemId;
+  const url = new URL("./", location.href);
+  url.hash = "item-" + id;
+  try {
+    await navigator.clipboard.writeText(url.href);
+    if (dialog.open && id === openItemId) {
+      cardUrl.hidden = true;
+      notifyUser("카드 링크를 복사했어요.");
+    }
+  } catch {
+    if (!dialog.open || id !== openItemId) return;
+    cardUrl.value = url.href;
+    cardUrl.hidden = false;
+    cardUrl.focus();
+    cardUrl.select();
+  }
+});
+
 function openDetail(item, name, trigger, playRequested = false) {
+  cardUrl.hidden = true;
   const previous = recordById.get(openItemId)?.item;
   const sameCard = (previous?.originalId ?? previous?.id) === (item.originalId ?? item.id);
   if (name !== "tools" && (!dialog.open || !sameCard)) recordUsage([item.id], "view");
