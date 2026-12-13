@@ -21,6 +21,7 @@ const download = document.querySelector("#studio-download");
 const cancelExport = document.querySelector("#studio-cancel");
 const studioStatus = document.querySelector("#studio-status");
 const accents = {
+  ...Object.fromEntries(archive.items.filter(item => item.kind === "graphic").map(item => [item.id, item.accent])),
   "mv-remix": "#ff4764",
   afterglow: "#ffb35c",
   ...Object.fromEntries(window.longformStyles.map(item => [item.id, item.accent])),
@@ -32,6 +33,7 @@ const frameSizes = { "16:9": [1280, 720], "9:16": [720, 1280], "1:1": [720, 720]
 const pairSizes = { "16:9": [1920, 604], "9:16": [1440, 1344], "1:1": [1440, 784] };
 const styles = archive.items.filter(item => item.kind === "direct");
 const sourceGroups = [
+  ["모션 그래픽", archive.items.filter(item => item.kind === "graphic")],
   ["새로 그리는 화풍", styles],
   ["따라 만들기", [starterScene]],
   ["롱폼 화풍", window.longformStyles],
@@ -315,10 +317,12 @@ function refreshSetup() {
   const hasClip = ids.some(id => !Object.hasOwn(accents, id));
   document.querySelector("#position-field").hidden = !hasClip;
   const hasLongform = ids.some(id => id === starterScene.id || recordById.get(id).name === "longform");
+  const graphic = ids.map(id => recordById.get(id).item).find(item => item.kind === "graphic");
   document.querySelector("#studio-mode").textContent = ids.includes("mv-remix")
     ? "두 캐릭터가 정해진 박자에 맞춰 움직여요. 내 그림으로 바꾸거나 기본 배역으로 시작해 보세요."
     : hasClip
     ? "영상은 선택한 길이로 재생됩니다. 문구를 비우면 원래 화면만 담깁니다."
+    : graphic ? graphic.detail
     : hasLongform ? "문구와 강조색을 바꿔 보세요. 제목과 부제를 지우면 그림이 화면 가운데로 옵니다."
     : "같은 열기구 장면을 선택한 화풍으로 그립니다.";
   accentField.value = customAccent ?? accents[sourceA.value] ?? "#ffba84";
@@ -372,12 +376,14 @@ function openStudio(requested, practice = false) {
   const previous = readLocal(guided ? "practice" : "draft", {});
   const cached = guided && previous.ids?.[0] !== requested?.[0] ? {} : previous;
   const ids = requested ?? (Array.isArray(cached.ids) ? cached.ids : []);
-  selectValue(sourceA, ids[0] ?? "ink");
+  selectValue(sourceA, ids[0] ?? "prism-loop");
   comparing = !guided && ids.length === 2;
   outputField.value = "0";
   selectValue(sourceB, ids[1] ?? (sourceA.value === "pixel-quest" ? "ink" : "pixel-quest"));
   selectValue(formatField, cached.ratio ?? "16:9");
-  selectValue(durationField, cached.duration ?? (guided || sourceA.value === "mv-remix" || sourceA.value === starterScene.id || recordById.get(sourceA.value).name === "longform" ? 6 : 5));
+  const sixSeconds = guided || sourceA.value === "mv-remix" || sourceA.value === starterScene.id ||
+    recordById.get(sourceA.value).name === "longform" || recordById.get(sourceA.value).item.kind === "graphic";
+  selectValue(durationField, cached.duration ?? (sixSeconds ? 6 : 5));
   selectValue(positionField, cached.position ?? "bottom");
   sampleText = cached.sampleText ?? (cached.title === undefined ||
     (cached.title === "바람을 읽는 여행" && cached.subtitle === "낯선 풍경을 만나는 아침"));

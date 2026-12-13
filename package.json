@@ -10,6 +10,7 @@
     "test": "node --test tests/*.test.mjs",
     "start": "node tools/usage-server.mjs",
     "render:mv": "node tools/render-mv.mjs",
+    "render:graphics": "node tools/render-graphics.mjs",
     "smoke:workflow": "node scripts/smoke.mjs --workflow"
   },
   "devDependencies": {

@@ -63,10 +63,10 @@ const catalogFolder = /\/rendering\/v2\/(?:index\.html)?$/.test(location.pathnam
 const libraries = {
   original: {
     title: "렌더링 카탈로그",
-    description: "직접 그린 화풍 8종과 외부 아이디어를 6초로 재현한 클립 22종입니다.",
+    description: "모션 그래픽, 화풍, 연출 기법을 고르고 짧은 영상을 만들어 보세요.",
     topics: archive.topics,
     items: archive.items,
-    groups: [["direct", "화풍"], ["reference", "모션"]]
+    groups: [["graphic", "그래픽"], ["direct", "화풍"], ["reference", "클립"]]
   },
   longform: {
     title: "롱폼 화풍",

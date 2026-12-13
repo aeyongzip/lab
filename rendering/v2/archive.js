@@ -12,6 +12,123 @@ window.renderingArchive = {
   },
   "items": [
     {
+      "id": "prism-loop",
+      "kind": "graphic",
+      "title": "프리즘 루프",
+      "keywords": "prism loop 3d 3D 오로라 크롬 글래스 빛 추상 회전 유리 타이틀 웹지엘 WebGL",
+      "topics": [
+        "motion",
+        "style",
+        "immersive"
+      ],
+      "summary": "꼬인 유리 고리를 따라 푸른빛과 보랏빛이 번집니다. 고리가 한 바퀴를 돌면 첫 장면으로 이어져요.",
+      "placement": "브랜드 인트로, 음악 티저, 신제품 공개 영상",
+      "detail": "제목을 비우면 고리가 화면 가운데로 이동합니다. 강조색으로 유리의 색감을 바꿔 보세요.",
+      "sample": [
+        "Prism",
+        "Light in motion"
+      ],
+      "accent": "#4f5bff",
+      "video": "v2/media/styles/prism-loop.mp4",
+      "poster": "v2/media/styles/prism-loop.webp",
+      "palette": [
+        [
+          "#4f5bff",
+          "코발트"
+        ],
+        [
+          "#b2edff",
+          "아이스"
+        ],
+        [
+          "#ffadcd",
+          "로즈"
+        ]
+      ],
+      "fonts": "Arial · Noto Sans KR · 기기 기본 고딕",
+      "prompts": {
+        "유리 고리 인트로": "유리 리본이 이어진 3D 매듭을 밝은 스튜디오에서 천천히 회전시켜 줘. 표면에 차가운 반사광과 따뜻한 가장자리가 흐르도록 하고, 짧은 제목이 떠오른 뒤 사라지게 해 줘. 6초가 지나면 시작 프레임과 같은 자세와 조명이 되게 해 줘."
+      }
+    },
+    {
+      "id": "type-beat",
+      "kind": "graphic",
+      "title": "리듬 타이포",
+      "keywords": "rhythm beat type kinetic typography 키네틱 타이포그래피 포스터 타이틀 글자 비트 리듬",
+      "topics": [
+        "motion",
+        "style",
+        "structure"
+      ],
+      "summary": "세 줄의 활자가 박자를 따라 밀려갔다가 한 단어로 모입니다. 비워 둔 글자와 채운 글자가 교대로 움직여요.",
+      "placement": "공연 안내, 전환 타이틀, 짧은 카피를 강조하는 광고",
+      "detail": "짧고 힘 있는 단어가 잘 어울려요. 6초에 120 BPM을 선택하면 열두 박에 맞춰 움직입니다.",
+      "sample": [
+        "RHYTHM",
+        "BEAT SERIES   /   VOL. 01"
+      ],
+      "accent": "#ff5729",
+      "video": "v2/media/styles/type-beat.mp4",
+      "poster": "v2/media/styles/type-beat.webp",
+      "palette": [
+        [
+          "#ff5729",
+          "탠저린"
+        ],
+        [
+          "#151313",
+          "카본"
+        ],
+        [
+          "#fff6e5",
+          "크림"
+        ]
+      ],
+      "fonts": "Arial Black · Noto Sans KR · 기기 기본 고딕",
+      "prompts": {
+        "타이포그래피로 리듬 만들기": "제목 한 단어를 같은 크기로 세 줄 쌓고 가운데 줄은 검은색으로 채워 줘. 주황색 포스터 위에서 위아래 줄은 서로 반대로 밀리고 가운데는 박자마다 멈춰 읽히게 해 줘. 마지막에는 처음의 배열로 돌려서 6초 루프를 만들어 줘."
+      }
+    },
+    {
+      "id": "light-tide",
+      "kind": "graphic",
+      "title": "빛의 조류",
+      "keywords": "light tide flow 입자 파티클 빛 일렁이는 물결 흐름 곡선 사운드 스펙트럼 particle wave",
+      "topics": [
+        "motion",
+        "style",
+        "immersive"
+      ],
+      "summary": "어두운 공간에 수천 개의 작은 빛이 모여 파도를 이룹니다. 가까운 입자와 먼 입자가 다른 속도로 흘러요.",
+      "placement": "음악 비주얼, 기술 발표의 도입부, 고요한 엔딩 크레딧",
+      "detail": "화면에 짧은 제목을 놓고 색을 바꿔 보세요. 저음이 잔잔한 트랙과 느린 줌이 잘 어울립니다.",
+      "sample": [
+        "Tidal",
+        "A sea of tiny lights"
+      ],
+      "accent": "#37deeb",
+      "video": "v2/media/styles/light-tide.mp4",
+      "poster": "v2/media/styles/light-tide.webp",
+      "palette": [
+        [
+          "#37deeb",
+          "시안"
+        ],
+        [
+          "#a78bfa",
+          "자수정"
+        ],
+        [
+          "#090c18",
+          "심해"
+        ]
+      ],
+      "fonts": "Georgia · Noto Sans KR · 기기 기본 고딕",
+      "prompts": {
+        "입자 파도 만들기": "짙은 밤색 공간에서 가는 빛의 줄기를 따라 입자들이 물결치게 해 줘. 가까운 빛은 크게 흐리고 먼 빛은 작고 선명하게 표현해 줘. 짧은 제목이 떠 있을 자리를 비워 두고 물결이 끊기지 않도록 6초짜리 루프로 구성해 줘."
+      }
+    },
+    {
       "id": "mv-remix",
       "kind": "direct",
       "title": "캐릭터 리믹스 MV",

@@ -650,7 +650,9 @@
     }
   }
 
-  window.drawStudioTemplate = (ctx, { style, title = "", subtitle = "", progress = 0, accent = null, cover = false, actors, plate }) => {
+  window.drawStudioTemplate = (ctx, options) => {
+    const { style, title = "", subtitle = "", progress = 0, accent = null, cover = false, actors, plate } = options;
+    if (["prism-loop","type-beat","light-tide"].includes(style)) return window.drawMotionGraphic(ctx, options);
     const p = Math.max(0, Math.min(1, progress));
     if (style === "mv-remix") {
       const copy = !cover && !!(title.trim() || subtitle.trim());

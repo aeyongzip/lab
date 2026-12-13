@@ -19,9 +19,10 @@ function verifyMovie(path, width, height, frames, sound) {
   ffmpeg("-xerror","-i",path,"-f","null","-");
 }
 if (!workflow) {
-  for (const name of ["mv-remix","mv-remix-base"]) {
+  for (const name of ["mv-remix","mv-remix-base","prism-loop","type-beat","light-tide"]) {
     verifyMovie("rendering/v2/media/styles/" + name + ".mp4",1280,720,180,true);
   }
+  verifyMovie("rendering/v2/media/styles/type-beat-square.mp4",720,720,180,false);
 }
 const browser = await chromium.launch({ channel:process.env.CHROME_CHANNEL || "chrome" });
 const server = createUsageServer();
@@ -48,7 +49,7 @@ try {
   }
   await page.goto(url);
   await page.waitForFunction(() => document.querySelector("#rank-scope")?.value === "shared");
-  assert.equal(await page.locator("#card-grid .card").count(),30);
+  assert.equal(await page.locator("#card-grid .card").count(),33);
   if (!workflow) {
     await page.screenshot({ path:out+"/catalog.jpg" });
     await click(card + " .card-title");
