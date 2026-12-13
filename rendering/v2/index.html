@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="insights.css?v=1">
   <link rel="stylesheet" href="picker.css?v=1">
   <link rel="stylesheet" href="gallery.css?v=1">
+  <link rel="stylesheet" href="timeline.css?v=1">
   <script defer src="archive.js?v=studio2"></script>
   <script defer src="motion-tools.js?v=1"></script>
   <script defer src="tool-shelf.js?v=1"></script>
@@ -33,12 +34,15 @@
   <script defer src="prism.js?v=1"></script>
   <script defer src="motion-graphics.js?v=1"></script>
   <script defer src="studio-templates.js?v=studio2"></script>
-  <script defer src="studio-export.js?v=mv1"></script>
-  <script defer src="studio-clip.js?v=mv1"></script>
+  <script defer src="motion-score.js?v=1"></script>
+  <script defer src="story-export.js?v=2"></script>
+  <script defer src="studio-export.js?v=2"></script>
+  <script defer src="studio-clip.js?v=2"></script>
   <script defer src="lab.js?v=studio2"></script>
   <script defer src="catalog.js?v=studio2"></script>
   <script defer src="gallery.js?v=1"></script>
   <script defer src="studio.js?v=studio2"></script>
+  <script defer src="timeline.js?v=1"></script>
   <script defer src="mv-inputs.js?v=1"></script>
   <script defer src="picker.js?v=studio2"></script>
   <script defer src="insights.js?v=2"></script>
@@ -204,6 +208,10 @@
   <dialog id="studio" aria-labelledby="studio-heading">
     <div class="studio-header">
       <h2 id="studio-heading">시안 만들기</h2>
+      <div class="history-buttons">
+        <button type="button" id="undo" disabled aria-label="실행 취소" title="실행 취소 (Ctrl Z)"><span data-icon="undo"></span></button>
+        <button type="button" id="redo" disabled aria-label="다시 실행" title="다시 실행 (Ctrl Shift Z)"><span data-icon="redo"></span></button>
+      </div>
       <span id="saved-state" hidden></span>
       <button type="button" id="guided-editor"><span data-icon="book"></span>단계별 편집</button>
       <button type="button" class="small-button" id="full-editor" hidden>전체 편집</button>
@@ -215,9 +223,36 @@
         <div class="screen-label"><span>미리보기</span><span id="preview-info"></span></div>
         <div id="studio-previews"></div>
         <div class="studio-playbar">
-          <button type="button" id="studio-play" aria-label="시안 재생"></button>
-          <input type="range" min="0" max="1" step="0.001" value="0" id="studio-seek" aria-label="시안 재생 위치">
+          <button type="button" id="studio-play" aria-label="시안 재생" title="재생 또는 일시 정지 (Space)"></button>
+          <button type="button" id="frame-prev" aria-label="이전 프레임" title="이전 프레임 (←)"><span data-icon="stepBack"></span></button>
+          <button type="button" id="frame-next" aria-label="다음 프레임" title="다음 프레임 (→)"><span data-icon="stepNext"></span></button>
           <output id="studio-time"></output>
+          <button type="button" id="studio-loop" title="반복 재생" aria-pressed="false" aria-label="반복 재생"><span data-icon="loop"></span></button>
+          <button type="button" id="studio-sound" title="사운드 편집" aria-label="사운드 편집"><span data-icon="silent"></span></button>
+          <button type="button" id="frame-save" aria-label="현재 프레임 PNG로 저장" title="현재 프레임 PNG로 저장"><span data-icon="camera"></span></button>
+          <button type="button" id="studio-focus" aria-label="미리보기 확대" title="미리보기 확대" aria-pressed="false"><span data-icon="focus"></span></button>
+        </div>
+        <div class="sequence" aria-label="편집 타임라인" role="group">
+          <div class="track-labels">
+            <span>30 FPS</span>
+            <button type="button" data-show="base">장면</button>
+            <button type="button" data-show="motion">문구</button>
+            <button type="button" data-show="sound">음악</button>
+          </div>
+          <div class="track-area">
+            <div id="ruler" aria-hidden="true"></div>
+            <div class="track scene-track"><span></span></div>
+            <div class="track text-track">
+              <div id="title-region">
+                <button type="button" id="trim-in" role="slider" aria-label="문구 시작 프레임" title="드래그로 문구 시작 조정"></button>
+                <span></span>
+                <button type="button" id="trim-out" role="slider" aria-label="문구 끝 프레임" title="드래그로 문구 끝 조정"></button>
+              </div>
+            </div>
+            <div class="track audio-track"><canvas id="track-waves" width="1000" height="52" aria-hidden="true"></canvas><span></span></div>
+            <i class="playhead" aria-hidden="true"></i>
+            <input type="range" min="0" max="1" step="any" value="0" id="studio-seek" aria-label="시안 재생 위치">
+          </div>
         </div>
       </div>
       <div class="studio-panel">
@@ -227,6 +262,11 @@
           </ol>
           <h3 id="lesson-title" aria-live="polite"></h3>
           <p id="lesson-hint"></p>
+        </div>
+        <div class="edit-tabs" role="group" aria-label="편집 항목">
+          <button type="button" data-show="base" aria-pressed="true">기본</button>
+          <button type="button" data-show="motion" aria-pressed="false">모션</button>
+          <button type="button" data-show="sound" aria-pressed="false">사운드</button>
         </div>
         <fieldset id="studio-fields">
           <div class="field-section" id="scene-fields">
@@ -268,20 +308,69 @@
           <label id="position-field" hidden>영상 위 문구 위치<select id="studio-position"><option value="bottom">아래</option><option value="top">위</option><option value="center">가운데</option></select></label>
           </div>
           <label id="output-field" hidden>내보낼 시안<select id="studio-output"><option value="0">시안 A</option><option value="1">시안 B</option><option value="pair">A와 B 나란히</option></select></label>
+          <div class="field-section" id="motion-fields" hidden>
+            <div class="cut-heading"><strong>카메라</strong><button type="button" id="effects-reset">모션 초기화</button></div>
+            <label class="level"><span>서서히 확대 <output for="cut-zoom"></output></span><input type="range" id="cut-zoom" min="0" max="14" step="1" value="0"></label>
+            <label>움직임 곡선<select id="cut-ease">
+              <option value="soft">부드럽게 가속하고 감속</option>
+              <option value="linear">일정한 속도</option>
+              <option value="out">빠르게 시작해 천천히 정지</option>
+              <option value="loop">확대 후 원위치</option>
+            </select></label>
+            <label class="level"><span>박자에 맞춰 확대 <output for="cut-hit"></output></span><input type="range" id="cut-hit" min="0" max="10" step="1" value="0"></label>
+            <p id="beat-hint" class="cut-hint"></p>
+            <div class="cut-heading"><strong>색감</strong></div>
+            <div id="look-buttons" role="group" aria-label="색감 선택"></div>
+            <div class="cut-heading"><strong>문구 표시 구간</strong><button type="button" id="trim-snap" aria-pressed="false">박자에 맞추기</button></div>
+            <div class="studio-row trim-row">
+              <label>시작 (초)<input type="number" id="cut-in" step="0.01" min="0" value="0"></label>
+              <label>끝 (초)<input type="number" id="cut-out" step="0.01" min="0" value="6"></label>
+            </div>
+            <p class="cut-hint">타임라인에서 문구 양쪽 끝을 끌어도 돼요. 화살표 키로 한 프레임씩 조절할 수 있어요.</p>
+          </div>
+          <div class="field-section" id="sound-fields" hidden>
+            <div class="cut-heading"><strong>사운드트랙</strong><button type="button" id="no-sound" aria-pressed="true">무음</button></div>
+            <div id="music-tracks" role="group" aria-label="기본 음악"></div>
+            <p class="cut-hint">곡을 고르고 재생하면 영상과 함께 들을 수 있어요.</p>
+            <div id="own-audio">
+              <label>내 오디오<input id="cut-file" type="file" accept="audio/*"></label>
+              <p id="file-message" role="status">사용 권한이 있는 음원이나 내레이션을 선택하세요. 이 탭에서만 사용합니다.</p>
+              <button type="button" id="file-use" hidden>내 오디오 다시 적용</button>
+            </div>
+            <label id="file-start" class="level" hidden><span>파일 시작 위치 <output for="cut-offset"></output></span><input type="range" id="cut-offset" min="0" max="0" step="0.01" value="0"></label>
+            <label class="level"><span>음량 <output for="cut-level"></output></span><input type="range" id="cut-level" min="0" max="100" step="1" value="75"></label>
+            <label id="tempo-wrap">기준 박자 (BPM)<input type="number" id="cut-tempo" min="50" max="210" step="1" value="120"></label>
+          </div>
         </fieldset>
+        <div class="studio-bottom">
         <div class="guide-actions" hidden>
           <button type="button" id="lesson-back"><span data-icon="left"></span>이전</button>
           <button type="button" id="lesson-next" class="primary"><span></span><span data-icon="arrow"></span></button>
         </div>
         <div class="studio-export">
+          <select id="studio-quality" aria-label="저장 해상도">
+            <option value="720">720p</option><option value="1080">1080p</option>
+          </select>
           <progress id="export-progress" hidden value="0" max="100" aria-label="영상 제작 진행률"></progress>
           <button id="studio-export" type="button" class="primary"><span data-icon="film"></span><span id="export-label">영상 만들기</span></button>
           <button id="studio-cancel" type="button" class="small-button" hidden>중단</button>
+          <button id="video-review" type="button" class="small-button" hidden><span data-icon="play"></span>완성본</button>
           <a id="studio-download" class="primary" hidden download><span data-icon="download"></span><span id="download-label">영상 다운로드</span></a>
         </div>
         <p id="studio-status" role="status"></p>
         <a id="recent-download" hidden download><span data-icon="download"></span><span></span></a>
+        </div>
       </div>
+    </div>
+  </dialog>
+  <dialog id="movie-review" aria-labelledby="review-title">
+    <div class="detail-wrap">
+      <div class="detail-top">
+        <h2 id="review-title">완성 영상</h2>
+        <form method="dialog"><button class="detail-close" type="submit" aria-label="닫기"><span data-icon="close"></span></button></form>
+      </div>
+      <video controls playsinline></video>
+      <a class="primary" download><span data-icon="download"></span>파일 저장</a>
     </div>
   </dialog>
 </body>

@@ -36,17 +36,20 @@
     throw new Error("문구를 조금 줄여 주세요.");
   }
 
-  function overlay(ctx, { title, subtitle, accent, position, progress }) {
-    if (!title?.trim() && !subtitle?.trim()) return;
-    const { width, height } = ctx.canvas;
+  function overlay(ctx, { title, subtitle, accent, position, progress, showTitle=true, titleProgress=progress, cut }) {
+    if (!showTitle || (!title?.trim() && !subtitle?.trim())) return;
+    const scale=Math.min(ctx.canvas.width,ctx.canvas.height)/720;
+    ctx.scale(scale,scale);
+    const width=ctx.canvas.width/scale, height=ctx.canvas.height/scale;
     const portrait = height > width;
-    const side = Math.round(width * 0.065);
+    const safe=1/(1+((cut?.zoom||0)+(cut?.hit||0))/100);
+    const side = Math.round(width * Math.max(.065,(1-safe)*.5+.025));
     const maxWidth = width - 2 * side;
     const headline = typeset(ctx, title, maxWidth, width > height ? 62 : 48, 700, 2);
     const caption = typeset(ctx, subtitle, maxWidth, width > height ? 34 : 28, 500, portrait ? 3 : 2);
     const gap = headline.height && caption.height ? 8 : 0;
     const block = headline.height + gap + caption.height;
-    const margin = Math.round(height * 0.085);
+    const margin = Math.round(height * Math.max(.085,(1-safe)*.5+.045));
     const top = position === "top" ? margin : position === "center"
       ? (height - block) / 2 : height - margin - block;
     const fade = Math.min(height * 0.22, 175);
@@ -60,7 +63,7 @@
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, width, height);
 
-    const reveal = 1 - Math.pow(1 - Math.min(1, progress / 0.12), 3);
+    const reveal = 1 - Math.pow(1 - Math.min(1, titleProgress / 0.12), 3);
     ctx.translate(side, top + (1 - reveal) * 14);
     ctx.globalAlpha = 0.55 + 0.45 * reveal;
     ctx.fillStyle = accent || "#ffba84";

@@ -3,6 +3,10 @@
 const paths = {
   upRight: "M5 19 19 5M6 5h13v13",
   down: "m6 9 6 6 6-6",
+  stepBack: "M5 5v14M19 5 8 12l11 7Z",
+  stepNext: "M19 5v14M5 5l11 7-11 7Z",
+  loop: "M20 11V8q0-3-3-3H4m4-3L4 5l4 3M4 13v3q0 3 3 3h13m-4 3 4-3-4-3",
+  camera: "M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
   back: "M20 12H4m7 7-7-7 7-7",
   menu: "M4 6h16M4 12h16M4 18h16",
   script: "M6 3h8l5 5v13H5V3h1m8 0v6h5M9 13h6m-6 4h5",

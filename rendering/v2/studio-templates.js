@@ -626,7 +626,12 @@
     c.globalAlpha = 1;
   }
 
-  function drawLongform(ctx, item, title, subtitle, p, accent, centered) {
+  function safeTitle(ctx,w,h,cut) {
+    const factor=Math.min(1,1.08/(1+((cut?.zoom||0)+(cut?.hit||0))/100));
+    ctx.translate(w*(1-factor)/2,h*(1-factor)/2);
+    ctx.scale(factor,factor);
+  }
+  function drawLongform(ctx, item, title, subtitle, p, accent, centered, showTitle, titleProgress, cut) {
     const { width, height } = ctx.canvas;
     const key = [item.id, width, height].join("|");
     let s = scenes.get(ctx);
@@ -643,9 +648,14 @@
     } finally {
       ctx.restore();
     }
-    if (!centered) {
+    if (!centered && showTitle) {
       ctx.save();
-      lettering(ctx, s, title, subtitle, p);
+      const scale=Math.min(width,height)/720;
+      ctx.scale(scale,scale);
+      s.w=width/scale;
+      s.h=height/scale;
+      safeTitle(ctx,s.w,s.h,cut);
+      lettering(ctx, s, title, subtitle, titleProgress);
       ctx.restore();
     }
   }
@@ -654,19 +664,20 @@
     const { style, title = "", subtitle = "", progress = 0, accent = null, cover = false, actors, plate } = options;
     if (["prism-loop","type-beat","light-tide"].includes(style)) return window.drawMotionGraphic(ctx, options);
     const p = Math.max(0, Math.min(1, progress));
+    const {showTitle=true,titleProgress=p}=options;
     if (style === "mv-remix") {
       const copy = !cover && !!(title.trim() || subtitle.trim());
       window.drawMvRemix(ctx, { progress: p, accent, actors, plate, copy });
-      if (copy) {
+      if (copy && showTitle) {
         ctx.save();
         try {
-          window.drawStudioOverlay(ctx, { title, subtitle, accent, progress: p, position: "bottom" });
+          window.drawStudioOverlay(ctx, { title, subtitle, accent, progress: titleProgress, position: "bottom", cut:options.cut });
         } finally { ctx.restore(); }
       }
       return;
     }
     if (longform.has(style)) {
-      return drawLongform(ctx, longform.get(style), title, subtitle, p, accent, cover || !(title.trim() || subtitle.trim()));
+      return drawLongform(ctx, longform.get(style), title, subtitle, p, accent, cover || !(title.trim() || subtitle.trim()),showTitle,titleProgress,options.cut);
     }
     if (!Object.hasOwn(palettes, style)) style = "ink";
     const { width, height } = ctx.canvas;
@@ -688,7 +699,10 @@
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
     fly(ctx, s, p);
-    if (!cover) lettering(ctx, s, title, subtitle, p);
+    if (!cover && showTitle) {
+      safeTitle(ctx,w,h,options.cut);
+      lettering(ctx, s, title, subtitle, titleProgress);
+    }
     ctx.restore();
   };
 })();

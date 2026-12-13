@@ -129,6 +129,11 @@ deck.addEventListener("pointermove",event=>{
   }
   if(ignoreClick) deck.style.setProperty("--drag",Math.max(-100,Math.min(100,dx*.7))+"px");
 });
+// Chrome can otherwise treat the next tap as a request to stop a fling.
+// Only consume a horizontal, single-finger drag that this deck already owns.
+deck.addEventListener("touchmove",event=>{
+  if(drag && ignoreClick && event.touches.length===1 && event.cancelable) event.preventDefault();
+},{passive:false});
 deck.addEventListener("pointerup",event=>{
   if (drag?.id !== event.pointerId) return;
   const distance=event.clientX-drag.x;

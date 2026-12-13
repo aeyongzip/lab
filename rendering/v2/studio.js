@@ -85,7 +85,7 @@ function refreshLesson() {
   tutorial.hidden = lessonActions.hidden = fullEditor.hidden = !guided;
   compareDrafts.hidden = guided;
   guidedEditor.hidden = guided || comparing;
-  document.querySelector("#studio-heading").textContent = guided ? "따라 만들기" : "시안 만들기";
+  document.querySelector("#studio-heading").textContent = guided ? "따라 만들기" : "모션 편집";
   document.querySelector("#scene-fields").hidden = guided;
   document.querySelector("#copy-fields").hidden = guided && lesson !== 0;
   document.querySelector("#mv-fields").hidden = !activeIds().includes("mv-remix") || (guided && lesson !== 0);
@@ -184,7 +184,7 @@ function draft() {
   return {
     ids: activeIds(), title: titleField.value, subtitle: subtitleField.value,
     accent: customAccent, ratio: formatField.value, duration: Number(durationField.value),
-    position: positionField.value, sampleText
+    position: positionField.value, sampleText, cut:cutDesk.read()
   };
 }
 
@@ -199,19 +199,23 @@ function invalidateMovie() {
   studio.classList.remove("download-ready");
 }
 
-function sourceRenderer(id) {
+function dimensions(ratio,full=false) {
+  return frameSizes[ratio].map(n=>full?n*1.5:n);
+}
+
+function sourceRenderer(id,full=false,ratio=formatField.value,useDefaults=false) {
   const { item, name } = recordById.get(id);
   const canvas = element("canvas");
-  [canvas.width, canvas.height] = frameSizes[formatField.value];
+  [canvas.width, canvas.height] = dimensions(ratio,full);
   const ctx = canvas.getContext("2d", { alpha: false });
-  if (id === "mv-remix") return window.mvInputs.renderer(canvas, ctx);
+  if (id === "mv-remix" && !useDefaults) return cutDesk.decorate(window.mvInputs.renderer(canvas, ctx));
   const clip = Object.hasOwn(accents, id) ? null : window.createStudioClip(mediaUrl(item.video, name));
   function draw(settings, progress) {
     const options = { ...settings, style: id, progress };
     if (clip) return clip.draw(ctx, options);
     window.drawStudioTemplate(ctx, options);
   }
-  return { canvas, draw, dispose: () => clip?.dispose() };
+  return cutDesk.decorate({ canvas, draw, dispose: () => clip?.dispose() });
 }
 
 function pairRenderer(settings) {
@@ -220,7 +224,7 @@ function pairRenderer(settings) {
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d", { alpha: false });
-  const sources = settings.ids.map(sourceRenderer);
+  const sources = settings.ids.map(id=>sourceRenderer(id));
   ctx.fillStyle = "#181923";
   ctx.fillRect(0, 0, width, height);
   ctx.textAlign = "center";
@@ -241,9 +245,7 @@ function pairRenderer(settings) {
 function updatePosition(value) {
   position = Math.max(0, Math.min(1, value));
   seekBar.value = position;
-  const duration = Number(durationField.value);
-  clock.textContent = (position * duration).toFixed(1) + " / " + duration + ".0초";
-  seekBar.setAttribute("aria-valuetext", clock.textContent);
+  cutDesk.setTime(position);
   const settings = draft();
   for (const preview of previews) {
     preview.next = { settings, position };
@@ -272,6 +274,7 @@ async function paintPreview(preview) {
 }
 
 function stopPreview() {
+  cutDesk.silence();
   cancelAnimationFrame(playback);
   playback = undefined;
   studioPlay.replaceChildren(icon("play"));
@@ -284,10 +287,12 @@ function startPreview() {
   untouched = false;
   const ms = Number(durationField.value) * 1000;
   const from = performance.now() - position * ms;
+  const audioTime = cutDesk.startAudio(draft(),position);
   studioPlay.replaceChildren(icon("pause"));
   studioPlay.setAttribute("aria-label", "시안 일시 정지");
   function tick(time) {
-    updatePosition((time - from) / ms);
+    const progress=audioTime?audioTime():(time-from)/ms;
+    updatePosition(cutDesk.loop?progress%1:progress);
     if (position === 1) stopPreview();
     else playback = requestAnimationFrame(tick);
   }
@@ -341,19 +346,21 @@ function refreshSetup() {
 function updateDraft(rebuild = false) {
   invalidateMovie();
   if (rebuild) refreshSetup();
-  const [width, height] = (outputField.value === "pair" ? pairSizes : frameSizes)[formatField.value];
-  const stored = writeLocal(guided ? "practice" : "draft", draft());
+  const settings=draft();
+  const [width, height] = outputField.value==="pair"?pairSizes[settings.ratio]:dimensions(settings.ratio,settings.cut.quality==="1080");
+  const audioLabel=cutDesk.sync(settings);
+  const stored = writeLocal(guided ? "practice" : "draft", settings);
   if (stored && !guided) openLabel.textContent = "이어서 편집";
-  saveState.textContent = stored ? (activeIds().includes("mv-remix") ? "파일 제외 저장" : "자동 저장됨") : "이 창에서만 유지";
+  saveState.textContent = stored ? (activeIds().includes("mv-remix")||settings.cut.song==="local" ? "파일 제외 저장" : "자동 저장됨") : "이 창에서만 유지";
   saveState.title = stored ? (guided ? "연습용 설정을 따로 저장했습니다." : "현재 브라우저에 편집 설정을 저장했습니다.") : "";
   saveState.hidden = guided;
   ratioPicks.forEach((pick, index) => pick.setAttribute("aria-pressed", String(index === formatField.selectedIndex)));
   swatches.forEach(pick => pick.setAttribute("aria-pressed", String(pick.dataset.color === accentField.value)));
-  document.querySelector("#preview-info").textContent = formatField.value + "  ·  " + durationField.value + "초  ·  무음";
+  document.querySelector("#preview-info").textContent = formatField.value + "  ·  " + durationField.value + "초  ·  " + audioLabel;
   resetCopy.textContent = (recordById.get(sourceA.value).item.sample || styles.some(item => item.id === sourceA.value)) ? "예시 문구" : "문구 지우기";
   refreshLesson();
   if (!previewFailed) {
-    studioStatus.textContent = width + " × " + height + "  ·  30fps  ·  무음";
+    studioStatus.textContent = width + " × " + height + "  ·  30fps  ·  " + audioLabel;
   }
   updatePosition(position);
 }
@@ -376,6 +383,17 @@ function openStudio(requested, practice = false) {
   const previous = readLocal(guided ? "practice" : "draft", {});
   const cached = guided && previous.ids?.[0] !== requested?.[0] ? {} : previous;
   const ids = requested ?? (Array.isArray(cached.ids) ? cached.ids : []);
+  loadDraft(cached,ids);
+  cutDesk.init(cached.cut);
+  untouched = true;
+  position = sourceA.value === "mv-remix" ? 0.51 : 0.5;
+  updateDraft(true);
+  studio.showModal();
+  studio.scrollTop = 0;
+  document.fonts.ready.then(() => { if (studio.open) updatePosition(position); });
+}
+
+function loadDraft(cached,ids) {
   selectValue(sourceA, ids[0] ?? "prism-loop");
   comparing = !guided && ids.length === 2;
   outputField.value = "0";
@@ -393,16 +411,11 @@ function openStudio(requested, practice = false) {
     subtitleField.value = String(cached.subtitle ?? "").slice(0, 64);
   }
   customAccent = /^#[a-f0-9]{6}$/i.test(cached.accent) ? cached.accent : null;
-  untouched = true;
-  position = sourceA.value === "mv-remix" ? 0.51 : 0.62;
-  updateDraft(true);
-  studio.showModal();
-  studio.scrollTop = 0;
-  document.fonts.ready.then(() => { if (studio.open) updatePosition(position); });
 }
 
 function setExportState(busy) {
-  fields.disabled = compareDrafts.disabled = prevButton.disabled = fullEditor.disabled = guidedEditor.disabled = busy;
+  cutDesk.busy(busy);
+  fields.disabled = compareDrafts.disabled = prevButton.disabled = nextButton.disabled = fullEditor.disabled = guidedEditor.disabled = busy;
   exportButton.disabled = busy;
   cancelExport.hidden = !busy;
   progressMeter.hidden = !busy;
@@ -412,7 +425,7 @@ function setExportState(busy) {
 }
 
 async function exportDraft() {
-  if (exportRun || window.mvInputs?.pending) return;
+  if (exportRun || window.mvInputs?.pending || cutDesk.pending) return;
   stopPreview();
   const settings = draft();
   const pair = outputField.value === "pair";
@@ -426,9 +439,10 @@ async function exportDraft() {
   try {
     await document.fonts.ready;
     controller.signal.throwIfAborted();
-    renderer = pair ? pairRenderer(settings) : sourceRenderer(id);
+    renderer = pair ? pairRenderer(settings) : sourceRenderer(id,settings.cut.quality==="1080");
     const blob = await window.exportStudioVideo({
       canvas: renderer.canvas,
+      pcm:cutDesk.soundtrack(settings),
       duration: settings.duration,
       drawFrame: seconds => renderer.draw(settings, seconds / settings.duration),
       signal: controller.signal,
@@ -450,6 +464,8 @@ async function exportDraft() {
     recent.hidden = true;
     download.hidden = false;
     exportButton.hidden = true;
+    document.querySelector("#video-review").hidden = false;
+    document.querySelector("#studio-quality").hidden = true;
     studio.classList.add("download-ready");
     recordUsage(pair ? settings.ids : [id], "export");
     refreshLesson();
@@ -477,11 +493,11 @@ compareDrafts.addEventListener("click", () => {
 });
 fields.addEventListener("input", event => {
   const field = event.target;
-  if (field.type === "file") return;
+  if (field.type === "file" || ["cut-in","cut-out"].includes(field.id)) return;
   if (field === titleField || field === subtitleField) sampleText = false;
   if (field === sourceA && sampleText) loadSampleText();
   if (field === accentField) customAccent = field.value;
-  if (field === durationField) stopPreview();
+  if (field === durationField || field.closest("#sound-fields")) stopPreview();
   updateDraft([sourceA, sourceB, formatField].includes(field));
 });
 document.querySelector("#studio-reset").addEventListener("click", () => {

@@ -42,6 +42,28 @@
     ctx.fillText(copy,0,0);
     ctx.restore();
   }
+  const segmenter=typeof Intl.Segmenter==="function"?new Intl.Segmenter("ko",{granularity:"grapheme"}):null;
+  const phrases=new Map();
+  function phrase(text,limit,progress) {
+    if(text.length<=limit) return text;
+    const key=limit+"|"+text;
+    if(!phrases.has(key)) {
+      const glyphs=segmenter?[...segmenter.segment(text)].map(v=>v.segment):[...text];
+      const lines=[];
+      while(glyphs.length>limit) {
+        const span=Math.ceil(glyphs.length/Math.ceil(glyphs.length/limit));
+        const spaces=glyphs.slice(0,limit+1).flatMap((v,i)=>v===" "&&i>=span*.55?[i]:[]);
+        const cut=spaces.sort((a,b)=>Math.abs(a-span)-Math.abs(b-span))[0]??span;
+        lines.push(glyphs.splice(0,cut).join("").trim());
+        while(glyphs[0]===" ") glyphs.shift();
+      }
+      if(glyphs.length) lines.push(glyphs.join("").trim());
+      if(phrases.size>=60) phrases.clear();
+      phrases.set(key,lines);
+    }
+    const lines=phrases.get(key);
+    return lines[Math.min(lines.length-1,Math.floor(progress*lines.length))]||"";
+  }
   function prism(ctx,s) {
     const {w,h,p,color,title,subtitle,wide,tall,entry}=s;
     const text = !!(title||subtitle);
@@ -62,10 +84,11 @@
     texture(ctx,w,h,.10);
     window.drawPrism(ctx,{size,x,y,p,color});
     if (!text) return;
-    ctx.translate(split?w*.078:w/2, (split?h*.47:tall?h*.78:h*.795)+48*(1-entry));
+    const inset=Math.max(.078,(1-s.safe)*.5+.035);
+    ctx.translate(split?w*inset:w/2, (split?h*.47:tall?h*.78:h*.795)+48*(1-entry));
     ctx.textAlign=split?"left":"center";
     ctx.globalAlpha=entry;
-    const width=split?w*.38:w*.84;
+    const width=split?w*(.458-inset):w*.84*s.safe;
     const y0=title && subtitle ? 30:0;
     ctx.fillStyle="#131627";
     label(ctx,title,width,split?152:116,-y0,"700 @ "+sans,-5);
@@ -74,7 +97,8 @@
   }
 
   function typeBeat(ctx,s) {
-    const {w,h,p,title,subtitle,color,tall,entry}=s;
+    const {w,h,p,subtitle,color,tall,entry}=s;
+    const title=phrase(s.title,tall?7:11,s.timing);
     const phase=p*12;
     const cycle=Math.floor(phase);
     const beat=phase-cycle;
@@ -85,6 +109,7 @@
     ctx.strokeStyle=ink;
     ctx.fillStyle=ink;
     ctx.translate(w/2,h/2);
+    ctx.scale(s.safe,s.safe);
     const edge=w*.452, bar=h*.408;
     ctx.lineWidth=2;
     for (const d of [-1,1]) {
@@ -213,6 +238,7 @@
     ctx.restore();
     if(!title&&!subtitle) return;
     ctx.translate(w/2,h*.28+(1-entry)*36);
+    ctx.scale(s.safe,s.safe);
     ctx.textAlign="center";ctx.globalAlpha=entry;
     ctx.fillStyle="#ffffff";
     ctx.shadowColor="#070920";ctx.shadowBlur=15;
@@ -232,13 +258,15 @@
     const scale=Math.min(ctx.canvas.width,ctx.canvas.height)/720;
     const w=ctx.canvas.width/scale, h=ctx.canvas.height/scale;
     const timing=options.titleProgress??p;
-    const entry=style==="type-beat"?1:smooth(timing*7)*smooth((1-timing)*8);
+    const entry=options.showTitle===false?0:style==="type-beat"?1:smooth(timing*7)*smooth((1-timing)*8);
     const clean=cover && style!=="type-beat";
     ctx.save();
     try {
       ctx.setTransform(scale,0,0,scale,0,0);
       ctx.textBaseline="middle";
-      draw(ctx,{p,w,h,color:accent||defaultColor,title:clean?"":title.trim(),subtitle:clean?"":subtitle.trim(),
+      const hideType=style==="type-beat" && !entry;
+      const safe=1/(1+((options.cut?.zoom||0)+(options.cut?.hit||0))/100);
+      draw(ctx,{p,w,h,safe,timing,color:accent||defaultColor,title:clean||hideType?"":title.trim(),subtitle:clean||hideType?"":subtitle.trim(),
         wide:w>h,tall:w<h,entry});
     } finally { ctx.restore(); }
   };

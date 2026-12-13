@@ -1,6 +1,6 @@
 "use strict";
 
-// One H.264 track and an optional AAC narration track. All timing uses integer
+// One H.264 track and an optional AAC track. All timing uses integer
 // frames or samples. The film and its media stay in this browser.
 (() => {
   const fps = 30;
@@ -29,7 +29,7 @@
     const scale = video ? fps : rate;
     const stride = video ? 1 : 1024;
     const sizes = [], keys = [], chunks = [];
-    let description, parts = [], second = 0;
+    let description, colorSpace, parts = [], second = 0;
     function flushChunk() {
       if (parts.length) chunks.push({ blob: new Blob(parts), count: parts.length });
       parts = [];
@@ -45,6 +45,7 @@
         second = Math.floor(unit / scale);
       }
       if (meta.decoderConfig?.description && !description) description = meta.decoderConfig.description;
+      if (meta.decoderConfig?.colorSpace) colorSpace = meta.decoderConfig.colorSpace;
       if (video && chunk.type === "key") keys.push(index + 1);
       const bytes = new Uint8Array(chunk.byteLength);
       chunk.copyTo(bytes);
@@ -56,9 +57,9 @@
       const required = Math.ceil(samples / stride);
       if (sizes.length !== required || (video && (!description || keys[0] !== 1))) {
         throw new Error(video ? "일부 영상 프레임이 빠졌습니다. 다시 시도해 주세요."
-          : "내레이션을 끝까지 담지 못했습니다. 음성 파일을 확인해 주세요.");
+          : "오디오를 끝까지 담지 못했습니다. 소리 설정을 확인해 주세요.");
       }
-      return { video, scale, stride, samples, sizes, keys, chunks, description };
+      return { video, scale, stride, samples, sizes, keys, chunks, description, colorSpace };
     }
     return { push, finish };
   }
@@ -83,9 +84,16 @@
     const mvhd = box("mvhd", words(0, 0, 0, rate, duration, 65536, 1 << 24),
       zeros(8), matrix, zeros(24), words(tracks.length + 1));
     const dinf = box("dinf", box("dref", words(0, 1), box("url ", words(1))));
+    // Canvas AVC may be full-range even if no colour flags are in the bitstream.
+    const colorSpace = video.colorSpace;
+    const transfer = { bt709: 1, "iec61966-2-1": 13 }[colorSpace?.transfer];
+    const color = colorSpace?.matrix === "bt709" && colorSpace.primaries === "bt709" &&
+      transfer && typeof colorSpace.fullRange === "boolean"
+      ? box("colr", "nclx", u8(0, 1, 0, transfer, 0, 1, colorSpace.fullRange ? 128 : 0))
+      : zeros(0);
     const avc = box("avc1", zeros(6), u8(0, 1), zeros(16),
       words((width << 16) | height, 72 << 16, 72 << 16, 0),
-      u8(0, 1), zeros(32), u8(0, 24, 255, 255), box("avcC", video.description));
+      u8(0, 1), zeros(32), u8(0, 24, 255, 255), box("avcC", video.description), color);
 
     // Interleave short video and audio chunks. This keeps seeking inexpensive
     // even when a downloaded movie is subsequently served over HTTP.
@@ -145,7 +153,7 @@
       },
       error() {
         fail(new Error(Encoder === VideoEncoder ? "영상 인코더가 중단됐습니다. 다른 탭을 닫고 다시 시도해 주세요."
-          : "내레이션을 AAC로 변환하지 못했습니다. 음성 파일을 확인해 주세요."));
+          : "오디오를 AAC로 변환하지 못했습니다. 소리 설정을 확인해 주세요."));
       }
     });
     async function run() {
@@ -179,11 +187,7 @@
     }
   }
 
-  async function narration(file, samples, signal, report) {
-    const config = { codec: "mp4a.40.2", numberOfChannels: 2, sampleRate: rate, bitrate: 128000 };
-    const supports = window.AudioEncoder && window.AudioData && window.OfflineAudioContext &&
-      await AudioEncoder.isConfigSupported(config).catch(() => null);
-    if (!supports?.supported) throw new Error("이 브라우저는 AAC 내레이션 저장을 지원하지 않습니다. 최신 Chrome 또는 Edge에서 시도해 주세요.");
+  async function narration(file, samples, signal) {
     signal?.throwIfAborted();
     let source;
     try {
@@ -198,9 +202,20 @@
     signal?.throwIfAborted();
     if (source.numberOfChannels > 2) throw new Error("모노 또는 스테레오 내레이션 파일을 선택해 주세요.");
     if (source.length > samples + rate / 4) throw new Error("내레이션이 영상보다 깁니다. 영상 길이를 음성에 맞춰 주세요.");
+    return [source.getChannelData(0), source.getChannelData(source.numberOfChannels - 1)];
+  }
+
+  async function audioTrack(file, pcm, samples, signal, report) {
+    const config = { codec: "mp4a.40.2", numberOfChannels: 2, sampleRate: rate, bitrate: 128000 };
+    const supports = window.AudioEncoder && window.AudioData &&
+      await AudioEncoder.isConfigSupported(config).catch(() => null);
+    if (!supports?.supported) throw new Error("이 브라우저는 AAC 저장을 지원하지 않습니다. 최신 Chrome 또는 Edge에서 시도해 주세요.");
+    const channels = pcm || await narration(file, samples, signal);
+    if (channels.length !== 2 || channels.some(channel => !(channel instanceof Float32Array))) {
+      throw new Error("스테레오 오디오 데이터를 확인해 주세요.");
+    }
     const stream = track("audio");
     const count = Math.ceil(samples / 1024);
-    const channels = [source.getChannelData(0), source.getChannelData(source.numberOfChannels - 1)];
     await encode(AudioEncoder, config, stream, signal, async encoder => {
       for (let i = 0; i < count; i++) {
         signal?.throwIfAborted();
@@ -219,7 +234,7 @@
     return stream.finish(samples);
   }
 
-  window.exportStoryVideo = async ({ canvas, duration, drawFrame, onProgress, signal, audioFile }) => {
+  window.exportStoryVideo = async ({ canvas, duration, drawFrame, onProgress, signal, audioFile, pcm, bitrate = 4_500_000 }) => {
     signal?.throwIfAborted();
     const frames = Math.round(duration * fps);
     if (!Number.isFinite(frames) || frames < 1 || frames > 30 * 60 * fps) {
@@ -227,14 +242,14 @@
     }
     const { width, height } = canvas;
     const codec = Math.ceil(width / 16) * Math.ceil(height / 16) > 3600 ? "avc1.42E028" : "avc1.42E01F";
-    const config = { codec, width, height, framerate: fps, bitrate: 4_500_000,
+    const config = { codec, width, height, framerate: fps, bitrate,
       latencyMode: "quality", avc: { format: "avc" } };
     const supported = window.VideoEncoder && window.VideoFrame &&
       await VideoEncoder.isConfigSupported(config).catch(() => null);
     if (!supported?.supported) throw new Error("이 브라우저에서는 MP4를 만들 수 없습니다. 최신 Chrome 또는 Edge에서 열어 주세요.");
     onProgress?.(0);
-    const weight = audioFile ? 0.08 : 0;
-    const audio = audioFile ? await narration(audioFile, frames * (rate / fps), signal,
+    const weight = (audioFile || pcm) ? 0.08 : 0;
+    const audio = weight ? await audioTrack(audioFile, pcm, frames * (rate / fps), signal,
       value => onProgress?.(weight * value)) : null;
     const video = track("video");
     await encode(VideoEncoder, config, video, signal, async encoder => {
