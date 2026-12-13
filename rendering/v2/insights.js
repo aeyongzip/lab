@@ -30,7 +30,7 @@
     <ol id="rank-list" aria-live="polite"></ol>`;
 
   const find = id => root.querySelector("#rank-" + id);
-  const cards = new Map(allCards.map(item => [item.id, item]));
+  const cards = new Map(allCards.filter(item => recordById.get(item.id).name !== "tools").map(item => [item.id, item]));
   const scope = find("scope");
   const period = find("days");
   const consent = find("opt-in");

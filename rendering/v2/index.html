@@ -3,19 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="화풍과 모션을 나란히 비교하고, 짧은 영상부터 내 대본으로 만든 롱폼까지 제작하는 에용.zip 렌더링 카탈로그.">
-  <meta name="theme-color" content="#ffffff">
-  <title>렌더링 카탈로그 · 에용.zip</title>
-  <link rel="icon" href="data:,">
+  <meta name="description" content="에용.zip 모션 스튜디오에서 3D, 키네틱 타이포, 캐릭터 MV를 편집하고 짧은 영상을 저장하세요. 롱폼 화풍과 모션 제작 도구도 살펴보세요.">
+  <meta name="theme-color" content="#f7f8fb">
+  <title>에용.zip · Motion Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23384bff'/%3E%3Cpath d='M13 9v22l18-11Z' fill='white'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap">
-  <link rel="stylesheet" href="lab.css?v=story1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="lab.css?v=studio2">
   <link rel="stylesheet" href="astra-player.css?v=studio1">
-  <link rel="stylesheet" href="studio.css?v=mv1">
+  <link rel="stylesheet" href="studio.css?v=studio2">
   <link rel="stylesheet" href="insights.css?v=1">
   <link rel="stylesheet" href="picker.css?v=1">
+  <link rel="stylesheet" href="gallery.css?v=1">
   <script defer src="archive.js?v=studio2"></script>
+  <script defer src="motion-tools.js?v=1"></script>
+  <script defer src="tool-shelf.js?v=1"></script>
   <script defer src="studies.js?v=popup-experiments"></script>
   <script defer src="render-tests.js"></script>
   <script defer src="astra-tests.js?v=astra-popup"></script>
@@ -33,76 +36,77 @@
   <script defer src="studio-export.js?v=mv1"></script>
   <script defer src="studio-clip.js?v=mv1"></script>
   <script defer src="lab.js?v=studio2"></script>
-  <script defer src="catalog.js?v=mv1"></script>
+  <script defer src="catalog.js?v=studio2"></script>
+  <script defer src="gallery.js?v=1"></script>
   <script defer src="studio.js?v=studio2"></script>
   <script defer src="mv-inputs.js?v=1"></script>
-  <script defer src="picker.js?v=mv1"></script>
-  <script defer src="insights.js?v=1"></script>
+  <script defer src="picker.js?v=studio2"></script>
+  <script defer src="insights.js?v=2"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
   <header class="site-header" id="top">
     <div class="shell header-inner">
-      <a class="brand" href="#original" aria-label="에용.zip 렌더링 카탈로그 첫 목록">
+      <a class="brand" href="#original" aria-label="에용.zip 모션 스튜디오 홈">
         <svg class="brand-mark" aria-hidden="true" viewBox="0 0 38 34" fill="none">
           <path d="M.5 28 8 5c.6-2 2-3 4-3h16l-3 9H15L9 30H2a1.6 1.6 0 0 1-1.5-2Z" fill="currentColor"/>
-          <path d="M10 32 16 14h10l3.5-11h6a1.6 1.6 0 0 1 1.5 2L29 29c-.6 2-2 3-4 3z" fill="currentColor"/>
+          <path d="M10 32 16 14h10l3.5-11h6a1.6 1.6 0 0 1 1.5 2L29 29h0c-.6 2-2 3-4 3z" fill="currentColor"/>
           <path d="m18 17 6 4.5-8.5 4z" fill="#fff"/>
         </svg>
         <strong>에용<span>.zip</span></strong>
       </a>
-      <nav class="library-nav" aria-label="카탈로그 목록">
-        <a href="#original" data-library="original" aria-current="page">카탈로그</a>
-        <a href="#longform" data-library="longform">롱폼 화풍</a>
-        <a href="#experiments" data-library="experiments"><span class="nav-prefix">직접&nbsp;</span>렌더 실험</a>
-        <a href="#research" data-library="research">외부 연구</a>
+      <nav class="library-nav" id="nav-links" aria-label="작업 공간">
+        <a href="#original" data-library="original" aria-current="page">템플릿</a>
+        <a href="#longform" data-library="longform">롱폼</a>
+        <a href="#experiments" data-library="experiments">렌더 실험</a>
+        <a href="#research" data-library="research">레퍼런스</a>
+        <a href="#tools" data-library="tools">도구 모음<span class="tool-badge">20</span></a>
       </nav>
       <div class="header-actions">
-        <a id="start-guide" href="#start" title="짧은 영상 따라 만들기" aria-label="따라 만들기" aria-haspopup="dialog"><span data-icon="book"></span>따라 만들기</a>
-        <a href="#saved" id="saved-toggle" data-library="saved" title="보관함"><span data-icon="bookmark"></span>보관함<span id="saved-count" hidden></span></a>
+        <button type="button" id="find-all" title="전체 검색 (Ctrl K)" aria-label="전체 검색" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><span data-icon="search"></span></button>
+        <a href="#saved" id="saved-toggle" data-library="saved" title="보관함" aria-label="보관함"><span data-icon="bookmark"></span><span id="saved-count" hidden></span></a>
       </div>
       <div class="create-actions">
-        <button type="button" id="studio-open" title="짧은 영상 편집" aria-haspopup="dialog"><span id="studio-open-label">짧은 영상</span></button>
-        <a class="primary" id="script-open" href="story-ai.html"><span data-icon="film"></span>대본으로 만들기</a>
+        <button type="button" id="studio-open" aria-haspopup="dialog"><span data-icon="plus"></span><span id="studio-open-label">영상 만들기</span></button>
+        <button type="button" id="create-toggle" aria-expanded="false" aria-controls="create-menu" aria-label="다른 제작 방법"><span data-icon="down"></span></button>
+        <div class="action-menu" id="create-menu" hidden>
+          <a id="start-guide" href="#start" aria-haspopup="dialog"><span data-icon="book"></span><span>따라 만들기<small>처음부터 한 단계씩</small></span></a>
+          <a id="script-open" href="story-ai.html"><span data-icon="script"></span><span>대본으로 만들기<small>장면과 내레이션을 담은 긴 영상</small></span></a>
+          <a href="story.html"><span data-icon="film"></span><span>롱폼 간편 편집<small>준비된 그림으로 바로 시작</small></span></a>
+        </div>
       </div>
+      <button type="button" id="nav-toggle" aria-label="메뉴" aria-expanded="false" aria-controls="nav-links"><span data-icon="menu"></span></button>
     </div>
   </header>
   <main class="shell" id="main">
-    <section class="feature" aria-label="추천 모션" hidden>
-      <canvas id="feature-art" aria-hidden="true"></canvas>
-      <video id="feature-film" hidden playsinline muted loop preload="none" aria-hidden="true"></video>
+    <section class="feature" aria-label="추천 모션" aria-roledescription="캐러셀" hidden>
       <div class="feature-copy">
-        <div class="feature-meta"><span id="feature-label"></span><span id="feature-length"></span></div>
-        <h2 id="feature-title"></h2>
-        <p id="feature-text"></p>
-        <div class="feature-actions">
-          <button type="button" id="feature-create"><span>이 장면으로 만들기</span><span data-icon="arrow"></span></button>
-          <button type="button" id="feature-play"><span data-icon="play"></span>미리보기</button>
+        <p class="kicker"><span class="mini-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>에용 모션 랩</p>
+        <h1 lang="en">Motion <span>Studio<svg aria-hidden="true" class="pinwheel" viewBox="-24 -24 48 48"><g stroke="currentColor" stroke-width="5.7"><path transform="rotate(0)" d="M0 -23V23"/><path transform="rotate(30)" d="M0 -23V23"/><path transform="rotate(60)" d="M0 -23V23"/><path transform="rotate(90)" d="M0 -23V23"/><path transform="rotate(120)" d="M0 -23V23"/><path transform="rotate(150)" d="M0 -23V23"/></g></svg></span></h1>
+        <p class="feature-blurb">장면을 고르고 문구와 음악을 더해 보세요.<br>나만의 모션 그래픽이 완성됩니다.</p>
+      </div>
+      <div class="feature-stage">
+        <div id="feature-deck" tabindex="0" role="group" aria-label="추천 장면, 좌우 방향키로 넘기기"></div>
+        <button type="button" id="feature-motion" aria-label="추천 영상 일시 정지"></button>
+        <div class="feature-nav">
+          <button type="button" id="feature-prev" aria-label="이전 추천"><span data-icon="back"></span></button>
+          <div id="feature-picks" role="group" aria-label="추천 장면 선택"></div>
+          <button type="button" id="feature-next" aria-label="다음 추천"><span data-icon="arrow"></span></button>
         </div>
       </div>
-      <button type="button" id="feature-motion" aria-label="배경 일시 정지"></button>
-      <div class="feature-nav">
-        <button type="button" id="feature-prev" aria-label="이전 추천"><span data-icon="left"></span></button>
-        <div id="feature-picks" role="group" aria-label="추천 장면 선택"></div>
-        <button type="button" id="feature-next" aria-label="다음 추천"><span data-icon="right"></span></button>
+      <div class="feature-actions">
+        <button type="button" id="feature-create" aria-haspopup="dialog">이 장면으로 만들기<span data-icon="upRight"></span></button>
+        <button type="button" id="feature-play" aria-haspopup="dialog"><span data-icon="play"></span>미리보기</button>
       </div>
+      <p id="feature-state" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
     </section>
-    <section id="insights" hidden></section>
     <section class="library" aria-labelledby="library-title">
       <div class="library-heading">
-        <h1 id="library-title">렌더링 카탈로그</h1>
-        <div class="query-controls">
-          <label class="search-label">
-            <span data-icon="search"></span>
-            <input id="search" type="search" aria-label="카탈로그 검색" placeholder="제목, 화풍, 기법 검색" autocomplete="off">
-          </label>
-          <label class="topic-label">
-            <select id="topic" aria-label="주제"><option value="all">모든 주제</option></select>
-          </label>
-        </div>
+        <h2 id="library-title">템플릿</h2>
       </div>
       <div class="library-intro">
         <p id="library-description" hidden></p>
+        <a id="tool-source" href="https://x.com/0xMovez/status/2131886817352024288" target="_blank" rel="noopener noreferrer" hidden>참고한 글 · @0xMovez <span data-icon="upRight"></span></a>
         <a class="small-button series-main" id="longform-play" hidden href="#item-longform-reel" aria-haspopup="dialog"><span data-icon="play"></span>6편 이어보기 · 36초</a>
       </div>
       <div class="astra-series" id="astra-series" hidden>
@@ -115,6 +119,15 @@
       </div>
       <div class="controls">
         <div class="filter-buttons" role="group" aria-label="자료 분류"></div>
+        <div class="query-controls">
+          <label class="search-label">
+            <span data-icon="search"></span>
+            <input id="search" type="search" aria-label="목록 내 검색" placeholder="검색" autocomplete="off">
+          </label>
+          <label class="topic-label">
+            <select id="topic" aria-label="주제"><option value="all">모든 주제</option></select>
+          </label>
+        </div>
         <span id="result-count" aria-live="polite" aria-atomic="true"></span>
         <label id="version-control" hidden>실험 영상
           <select id="preview-version">
@@ -123,8 +136,8 @@
             <option value="codex">코덱스 6.3</option>
           </select>
         </label>
-        <label class="preview-option">
-          <input id="loop-preview" type="checkbox" role="switch">자동 미리보기
+        <label class="preview-option" title="화면에 보이는 영상을 무음으로 반복 재생">
+          <input id="loop-preview" type="checkbox" role="switch" aria-label="목록 자동 미리보기">자동 재생
         </label>
         <div class="view-switch" role="group" aria-label="목록 보기 방식">
           <button type="button" id="view-grid" title="카드로 보기" aria-label="카드로 보기" aria-pressed="true"><span data-icon="grid"></span></button>
@@ -134,17 +147,28 @@
       <div id="card-grid" class="card-grid"></div>
       <noscript><p class="empty-state">카탈로그를 보려면 JavaScript를 켜 주세요. <a href="../">기존 카탈로그 열기 ↗</a></p></noscript>
     </section>
+    <section id="insights" hidden></section>
   </main>
   <footer class="site-footer">
     <div class="shell footer-inner">
-      <span><strong>에용.zip</strong> 렌더링 카탈로그</span>
+      <span><strong>에용.zip</strong> Motion Studio</span>
       <div>
-        <a href="../">기존 사이트 ↗</a>
-        <a href="../#sec-skill">렌더링 스킬과 요청문 ↗</a>
+        <a href="../">클래식 카탈로그 ↗</a>
+        <a href="../#sec-skill">제작 가이드 ↗</a>
         <a href="#top">맨 위로 ↑</a>
       </div>
     </div>
   </footer>
+  <dialog id="finder" aria-label="전체 검색">
+    <div class="finder-field">
+      <span data-icon="search"></span>
+      <input type="search" id="find-query" placeholder="장면, 기법, 도구 검색" aria-label="장면, 기법, 도구 검색" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="find-options" aria-autocomplete="list" autofocus>
+      <form method="dialog"><button type="submit" aria-label="닫기"><span data-icon="close"></span></button></form>
+    </div>
+    <p id="find-caption" role="status"></p>
+    <div id="find-options" role="listbox" aria-label="검색 결과"></div>
+    <div class="find-hint"><span><kbd>↑</kbd><kbd>↓</kbd> 이동</span><span><kbd>Enter</kbd> 열기</span><span><kbd>Esc</kbd> 닫기</span></div>
+  </dialog>
   <aside id="selection-tray" hidden aria-label="비교 목록">
     <div id="selection-items"></div>
     <div class="tray-controls">

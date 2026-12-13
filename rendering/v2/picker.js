@@ -134,7 +134,8 @@
     heading.textContent = comparing ? "시안 " + (select === sourceA ? "A" : "B") + "에 쓸 장면 선택" : "화풍과 영상 찾기";
     query.value = "";
     // A research bookmark points to its locally produced sample, just like the card's create action.
-    savedItems = new Set([...savedIds].map(id => localSample(recordById.get(id).item).id));
+    savedItems = new Set([...savedIds].filter(id => recordById.get(id).name !== "tools")
+      .map(id => localSample(recordById.get(id).item).id));
     filters.replaceChildren();
     mobileFilter.replaceChildren();
     addCategory("all", "전체", entries.length);

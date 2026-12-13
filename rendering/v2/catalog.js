@@ -1,6 +1,19 @@
 "use strict";
 
 const paths = {
+  upRight: "M5 19 19 5M6 5h13v13",
+  down: "m6 9 6 6 6-6",
+  back: "M20 12H4m7 7-7-7 7-7",
+  menu: "M4 6h16M4 12h16M4 18h16",
+  script: "M6 3h8l5 5v13H5V3h1m8 0v6h5M9 13h6m-6 4h5",
+  copy: "M9 9h12v12H9zM5 15H3V3h12v2",
+  sliders: "M4 7h6m5 0h5M4 17h10m5 0h1M13 4v6M16 14v6",
+  undo: "M8 4 3 9l5 5M3 9h11a6 6 0 1 1 0 12",
+  redo: "M16 4l5 5-5 5m5-5H10a6 6 0 1 0 0 12",
+  sound: "M3 9h4l5-5v16l-5-5H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14",
+  silent: "M3 9h4l5-5v16l-5-5H3zm13 0 6 6m0-6-6 6",
+  focus: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
+  music: "M9 17V6l11-3v12m-11 2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
   arrow: "M4 12h16m-7-7 7 7-7 7",
   book: "M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14",
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
@@ -71,13 +84,13 @@ function notifyUser(text) {
 }
 
 const saved = readLocal("saved", []);
-const allCards = [...archive.items, starterScene, ...window.longformStyles, ...studies.research, ...earlierExperiments];
+const allCards = [...archive.items, starterScene, ...window.longformStyles, ...studies.research, ...earlierExperiments, ...window.motionTools];
 const savedIds = new Set(Array.isArray(saved) ? saved.filter(id => allCards.some(item => item.id === id)) : []);
 libraries.saved = {
   title: "보관함",
   topics: { ...archive.topics, ...libraries.longform.topics, ...studies.researchTopics, ...libraries.experiments.topics },
   description: "",
-  groups: [["original", "카탈로그"], ["longform", "롱폼 화풍"], ["experiments", "렌더 실험"], ["research", "외부 연구"]],
+  groups: [["original", "템플릿"], ["longform", "롱폼"], ["experiments", "렌더 실험"], ["research", "레퍼런스"], ["tools", "도구"]],
   items: []
 };
 
@@ -118,7 +131,7 @@ function saveButton(item) {
 function showEmptyGrid() {
   const empty = element("div", "empty-state");
   if (activeLibrary === "saved" && !savedIds.size) {
-    empty.append(icon("bookmark"), element("h3", "", "보관한 영상이 없습니다"),
+    empty.append(icon("bookmark"), element("h3", "", "보관한 카드가 없습니다"),
       element("p", "", "카드의 책갈피를 누르면 이 브라우저에서 다시 볼 수 있어요."));
     const link = element("a", "primary", "카탈로그로 이동");
     link.href = "#original";
@@ -298,7 +311,7 @@ function makeCard(item, name, index) {
   if (item.visual) media.append(element("span", "card-media-caption", item.visual));
   if (name !== "research") {
     const seconds = cover.seconds ?? (cover.kind === "ultra" ? 6 : 5);
-    media.append(element("span", "duration", versions ? versionName(cover) + " · " + seconds + "초" : "0:06"));
+    media.append(element("span", "duration", versions ? versionName(cover) + " · " + seconds + "초" : "0:" + String(seconds).padStart(2, "0")));
   }
   const play = element("span", "card-action");
   play.append(icon(item.video || item.embed ? "play" : "right"));
@@ -346,107 +359,3 @@ for (const key of ["grid", "list"]) {
   });
 }
 setCardView(readLocal("view", "grid") === "list");
-
-const featured = [
-  ["mv-remix", "새 화풍 · 캐릭터 리믹스 MV", "별빛 배달부", "내 그림 두 장으로 주인공을 바꿔 보세요.", "43%"],
-  ["afterglow", "여행 오프닝", starterScene.title, "제목을 넣고 화면 비율을 골라 나만의 오프닝을 만들어 보세요."],
-  ["codex-parallax", "패럴랙스", "노을 속의 감시탑", "겹겹이 포개진 산과 숲을 지나며 이야기의 배경을 소개해 보세요.", "28%"],
-  ["watercolor-bay", "수채화 기행", "포구의 아침", "작은 돛단배가 물살을 가르는 동안 잔잔한 첫 문장을 띄워 보세요.", "52%"],
-  ["codex-style-clay-diorama", "클레이 디오라마", "작업대의 작은 불빛", "토큰이 떨어지고 전선을 따라 꽃 모양 램프가 켜집니다.", "49%"],
-  ["shadow-theatre", "종이 그림자극", "달빛 아래 나룻배", "나룻배의 등불과 어두운 실루엣으로 옛이야기를 열어 보세요.", "62%"]
-];
-let featureIndex = 0;
-let featurePlaying = !reducedMotion.matches;
-const featureFilm = document.querySelector("#feature-film");
-const featureArt = document.querySelector("#feature-art");
-const featureMotion = document.querySelector("#feature-motion");
-const feature = document.querySelector(".feature");
-let featureVisible = true;
-let artFrame, lastPaint = 0, playhead = 0.32;
-
-function paintFeature() {
-  if (featureArt.hidden || !feature.clientWidth) return;
-  const phone = feature.clientWidth <= 620;
-  const w = phone ? 720 : 1536;
-  const h = Math.round(w * feature.clientHeight / feature.clientWidth);
-  if (featureArt.width !== w || featureArt.height !== h) {
-    featureArt.width = w;
-    featureArt.height = h;
-  }
-  window.drawAfterglow(featureArt.getContext("2d"), {
-    width: w, height: h, p: playhead, centered: false, accent: "#ffb35c", banner: true
-  });
-}
-function animateFeature(time) {
-  if (time - lastPaint >= 1000 / 24) {
-    playhead = (playhead + Math.min(100, time - lastPaint) / 6000) % 1;
-    lastPaint = time;
-    paintFeature();
-  }
-  artFrame = requestAnimationFrame(animateFeature);
-}
-function syncFeature() {
-  cancelAnimationFrame(artFrame);
-  const play = !feature.hidden && featurePlaying && featureVisible && !document.hidden && !document.querySelector("dialog[open]");
-  if (play && !featureFilm.hidden) featureFilm.play().catch(() => {});
-  else featureFilm.pause();
-  if (play && !featureArt.hidden) artFrame = requestAnimationFrame(animateFeature);
-  featureMotion.replaceChildren(icon(featurePlaying ? "pause" : "play"));
-  featureMotion.setAttribute("aria-label", featurePlaying ? "배경 일시 정지" : "배경 재생");
-}
-function setFeature(index) {
-  featureIndex = (index + featured.length) % featured.length;
-  const [id, category, title, text, position] = featured[featureIndex];
-  const { item, name } = recordById.get(id);
-  const live = item === starterScene && typeof window.drawAfterglow === "function";
-  featureFilm.hidden = live;
-  featureArt.hidden = !live;
-  if (live) paintFeature();
-  else {
-    const direct = item.kind === "direct";
-    featureFilm.poster = direct ? "media/styles/" + id + ".webp" : mediaUrl(item.poster, name);
-    featureFilm.style.objectPosition = "center " + (position ?? "center");
-    featureFilm.src = direct ? "media/styles/" + id + ".mp4" : mediaUrl(item.video, name);
-  }
-  document.querySelector("#feature-label").textContent = category;
-  document.querySelector("#feature-length").textContent = item.seconds + "초";
-  document.querySelector("#feature-title").textContent = title;
-  document.querySelector("#feature-text").textContent = text;
-  document.querySelectorAll("#feature-picks button").forEach((button, i) =>
-    button.setAttribute("aria-pressed", String(i === featureIndex)));
-  syncFeature();
-}
-featured.forEach(([id, category, title], index) => {
-  const { item, name } = recordById.get(id);
-  const pick = action("", "", "", () => setFeature(index));
-  pick.append(previewImage(item, name, false));
-  pick.title = title;
-  pick.setAttribute("aria-label", category + " · " + title);
-  document.querySelector("#feature-picks").append(pick);
-});
-new ResizeObserver(paintFeature).observe(feature);
-document.querySelector("#feature-prev").addEventListener("click", () => setFeature(featureIndex - 1));
-document.querySelector("#feature-next").addEventListener("click", () => setFeature(featureIndex + 1));
-document.querySelector("#feature-play").addEventListener("click", event => {
-  const record = recordById.get(featured[featureIndex][0]);
-  openDetail(record.item, record.name, event.currentTarget, true);
-});
-document.querySelector("#feature-create").addEventListener("click", () => openStudio([featured[featureIndex][0]], true));
-featureMotion.addEventListener("click", () => {
-  featurePlaying = !featurePlaying;
-  syncFeature();
-});
-new IntersectionObserver(entries => {
-  featureVisible = entries[0].isIntersecting;
-  syncFeature();
-}).observe(feature);
-
-const modalObserver = new MutationObserver(() => {
-  refreshPreviews();
-  syncFeature();
-});
-document.querySelectorAll("dialog").forEach(modal => modalObserver.observe(modal, { attributes: true, attributeFilter: ["open"] }));
-document.addEventListener("visibilitychange", syncFeature);
-updateSaved();
-setFeature(0);
-handleLocation();

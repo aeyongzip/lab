@@ -62,7 +62,7 @@ const catalogFolder = /\/rendering\/v2\/(?:index\.html)?$/.test(location.pathnam
 
 const libraries = {
   original: {
-    title: "렌더링 카탈로그",
+    title: "템플릿",
     description: "모션 그래픽, 화풍, 연출 기법을 고르고 짧은 영상을 만들어 보세요.",
     topics: archive.topics,
     items: archive.items,
@@ -74,6 +74,14 @@ const libraries = {
     topics: { opening: "도입", narrative: "사건 전개", explanation: "원리 설명", transition: "장면 전환", ending: "마무리" },
     groups: [["documentary", "역사·다큐"], ["story", "여행·이야기"], ["explainer", "과학·기술"]],
     items: window.longformStyles
+  },
+  tools: {
+    title: "모션 도구 모음",
+    description: "장면 설계부터 사운드와 출력까지, 작업에 맞는 도구 20개를 골라 보세요. 각 카드에 GitHub 링크와 바로 쓸 수 있는 요청문을 담았어요.",
+    topics: {},
+    groups: [["plan", "기획"], ["assets", "소재"], ["video", "영상"], ["space", "3D"],
+      ["motion", "모션"], ["sound", "사운드"], ["output", "출력"]],
+    items: window.motionTools
   },
   research: {
     title: "외부 연구",
@@ -185,14 +193,39 @@ function makeVideo(item, name) {
 
 const visibleCards = new Set();
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+let hoveredCard, hoverTimer;
+
+function hoverPreview(card) {
+  clearTimeout(hoverTimer);
+  if (hoveredCard !== card) {
+    hoveredCard = null;
+    refreshPreviews();
+  }
+  if (!card || !finePointer.matches || reducedMotion.matches || navigator.connection?.saveData) return;
+  hoverTimer = setTimeout(() => {
+    hoveredCard = card;
+    refreshPreviews();
+  }, 180);
+}
+grid.addEventListener("pointerover", event => {
+  const card = event.target.closest(".card");
+  if (!card || card.contains(event.relatedTarget)) return;
+  hoverPreview(card);
+});
+grid.addEventListener("pointerout", event => {
+  const card = event.target.closest(".card");
+  if (card && !card.contains(event.relatedTarget)) hoverPreview(null);
+});
 
 function refreshPreviews() {
-  const enabled = loopPreview.checked && !document.querySelector("dialog[open]") && !document.hidden;
+  const ready = !document.querySelector("dialog[open]") && !document.hidden;
   for (const card of visibleCards) {
+    const enabled = ready && (loopPreview.checked || (hoveredCard === card && !reducedMotion.matches));
     let preview = card.querySelector("video");
     if (enabled && !preview) {
       const { item, name } = recordById.get(card.dataset.previewId);
-      if (!item.video || name === "research") continue;
+      if (!item?.video || name === "research") continue;
       preview = previewVideo(item);
       preview.muted = true;
       preview.loop = true;
@@ -201,7 +234,7 @@ function refreshPreviews() {
     }
     if (!preview) continue;
     preview.hidden = !enabled;
-    if (enabled) preview.play().catch(() => { preview.hidden = true; });
+    if (enabled) preview.play().catch(() => { if (preview.paused) preview.hidden = true; });
     else preview.pause();
   }
 }
@@ -223,6 +256,8 @@ const previewObserver = new IntersectionObserver((entries) => {
 }, { threshold: 0.58 });
 
 function refineGrid() {
+  clearTimeout(hoverTimer);
+  hoveredCard = null;
   previewObserver.disconnect();
   visibleCards.clear();
   grid.querySelectorAll("video").forEach((video) => video.pause());
@@ -235,6 +270,7 @@ function refineGrid() {
     const versions = versionsByOriginal.get(item.id);
     const terms = [
       item.title, item.summary, styleNotes[item.id], item.source, item.model, item.engine, item.keywords, item.placement,
+      item.owner, item.task, item.path, item.requires,
       versions?.dot.summary, versions?.dot.model, versions?.dot.engine,
       versions?.codex.summary, versions?.codex.model, versions?.codex.engine,
       versions?.codex.reason, versions ? "닷 코덱스 dot codex" : "",
@@ -243,10 +279,13 @@ function refineGrid() {
     const searchable = terms.join(" ").toLowerCase();
     return matchGroup && matchTopic && query.every((word) => searchable.includes(word));
   });
-  const cards = matches.map((item, index) => makeCard(item, recordById.get(item.id).name, index));
+  const cards = matches.map((item, index) => {
+    const name = recordById.get(item.id).name;
+    return name === "tools" ? toolCard(item) : makeCard(item, name, index);
+  });
   document.querySelector("#version-control").hidden = !matches.some(item => versionsByOriginal.has(item.id));
   grid.replaceChildren(...cards);
-  cards.forEach((card) => previewObserver.observe(card));
+  cards.forEach(card => { if (card.dataset.previewId) previewObserver.observe(card); });
   if (!cards.length) showEmptyGrid();
   document.querySelector("#result-count").textContent = matches.length + "개";
 }
@@ -266,13 +305,16 @@ function switchLibrary(name) {
   const description = document.querySelector("#library-description");
   description.textContent = library.description;
   description.hidden = name === "original" || name === "saved";
-  document.querySelector(".preview-option").hidden = name === "research";
+  document.querySelector(".preview-option").hidden = name === "research" || name === "tools";
+  document.querySelector(".topic-label").hidden = name === "tools";
+  document.querySelector("#tool-source").hidden = name !== "tools";
   document.querySelector(".feature").hidden = name !== "original";
   syncFeature();
   document.querySelector("#astra-series").hidden = name !== "experiments";
   document.querySelector("#longform-play").hidden = name !== "longform";
 
   search.value = "";
+  search.placeholder = name === "tools" ? "도구 검색" : "목록 검색";
   topicSelect.replaceChildren(new Option(name === "longform" ? "모든 구간" : "모든 주제", "all"));
   topicSelect.setAttribute("aria-label", name === "longform" ? "영상 구간" : "주제");
   for (const [key, text] of Object.entries(library.topics)) {
@@ -661,7 +703,7 @@ function recordUsage(ids, event) {
 function openDetail(item, name, trigger, playRequested = false) {
   const previous = recordById.get(openItemId)?.item;
   const sameCard = (previous?.originalId ?? previous?.id) === (item.originalId ?? item.id);
-  if (!dialog.open || !sameCard) recordUsage([item.id], "view");
+  if (name !== "tools" && (!dialog.open || !sameCard)) recordUsage([item.id], "view");
   if (!dialog.open || !sameCard || !returnFocus?.isConnected) returnFocus = trigger;
   openItemId = item.id;
   const label = labelFor(item, name);
@@ -673,11 +715,17 @@ function openDetail(item, name, trigger, playRequested = false) {
     detailKind.append((isOriginal ? " · 원본 " : " · ") + seconds + "초");
   }
   document.querySelector("#detail-title").textContent = item.title;
-  if (item.kind !== "direct") renderDetailTools(item, name);
   pauseDetailVideos();
   renderAstraActions(item);
-  renderMedia(item, name, playRequested);
-  renderDetailNotes(item, name);
+  dialog.classList.toggle("tool-dialog", name === "tools");
+  if (name === "tools") {
+    detailKind.textContent = "TOOL  /  " + String(item.order).padStart(2, "0");
+    renderTool(item);
+  } else {
+    if (item.kind !== "direct") renderDetailTools(item, name);
+    renderMedia(item, name, playRequested);
+    renderDetailNotes(item, name);
+  }
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   dialog.querySelector(".detail-close").focus({ preventScroll: true });

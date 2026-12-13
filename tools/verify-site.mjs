@@ -27,6 +27,14 @@ if (process.argv.includes("--syntax")) {
   }
   const window = {};
   runInNewContext(read("rendering/v2/archive.js"), {window});
+  runInNewContext(read("rendering/v2/motion-tools.js"), {window});
+  const resources = window.motionTools;
+  assert.equal(resources.length, 20);
+  assert.equal(new Set(resources.map(item=>item.id)).size, resources.length);
+  for (const item of resources) {
+    assert.equal(new URL(item.url).origin, "https://github.com");
+    assert.ok(item.prompt && item.example && item.requires, item.id);
+  }
   const entries = window.renderingArchive.items;
   assert.equal(new Set(entries.map(item => item.id)).size, entries.length);
   for (const item of entries) {

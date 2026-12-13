@@ -1,0 +1,248 @@
+"use strict";
+
+// Curated resources. These links never load a plugin or run a provider.
+window.motionTools = [
+  {
+    "id": "tool-codex",
+    "title": "Codex CLI",
+    "kind": "plan",
+    "path": "openai/codex",
+    "task": "모션 코드를 작성하고 렌더 결과를 점검할 때",
+    "summary": "터미널에서 실행하는 코딩 에이전트입니다. 이미 있는 프로젝트에 장면을 추가하고 렌더 오류까지 확인할 때 유용해요.",
+    "requires": "개발 환경과 Codex 인증",
+    "prompt": "기존 영상 코드를 살펴보고 장면을 도입, 핵심, 마무리로 나눠 줘. 화면 비율과 문구를 설정으로 분리하고 처음, 중간, 마지막 프레임을 각각 렌더해 글자 잘림을 검사해 줘.",
+    "example": "type-beat",
+    "keywords": "코덱스 CLI 터미널 agent"
+  },
+  {
+    "id": "tool-plugins",
+    "title": "Codex Plugins",
+    "kind": "plan",
+    "path": "openai/plugins",
+    "task": "반복하는 작업을 팀에서 공유할 때",
+    "summary": "도구별 스킬과 보조 파일이 플러그인 안에서 어떻게 묶이는지 살펴볼 수 있습니다. 팀에서 자주 쓰는 검수 절차를 정리할 때 참고하세요.",
+    "requires": "Codex 플러그인 환경",
+    "prompt": "영상 제작을 소재 준비, 모션, 출력 검사로 나눠 줘. 현재 사용 가능한 플러그인과 필요한 입력을 각 단계에 붙이고 설치가 필요한 단계는 따로 표시해 줘.",
+    "example": "pm-library",
+    "keywords": "플러그인 마켓 도구 모음"
+  },
+  {
+    "id": "tool-imagegen",
+    "title": "Imagegen",
+    "kind": "assets",
+    "path": "openai/skills/tree/main/skills/.system/imagegen",
+    "task": "배경과 인물을 분리해서 만들 때",
+    "summary": "배경은 빈 공간을 남겨 두고 인물은 투명하게 준비하세요. 편집기에서 그림을 바꿀 때 외곽선이 깔끔하게 이어집니다.",
+    "requires": "이미지 생성 기능과 사용 권한",
+    "prompt": "서로 구분되는 두 오리지널 캐릭터를 각각 투명 PNG로 디자인해 줘. 같은 광원과 시점을 유지하고 머리부터 발끝까지 담아 줘. 배경은 인물 없이 별도 파일로 만들고 제목이 들어갈 공간을 남겨 줘.",
+    "example": "mv-remix",
+    "keywords": "이미지 생성 배경 캐릭터 사진 텍스처 PNG"
+  },
+  {
+    "id": "tool-hatch",
+    "title": "Hatch Pet",
+    "kind": "assets",
+    "path": "openai/skills/tree/main/skills/.curated/hatch-pet",
+    "task": "작은 캐릭터의 동작을 이어 붙일 때",
+    "summary": "한 장에 여러 자세를 그린 스프라이트 시트를 설계할 때 활용할 수 있습니다. 발이 닿는 위치를 고정하면 반복 동작이 자연스러워져요.",
+    "requires": "Codex 스킬과 이미지 제작 환경",
+    "prompt": "새로운 마스코트가 숨을 쉬다가 손을 흔드는 루프를 설계해 줘. 자세마다 눈높이와 발의 기준점을 유지하고 프레임 격자와 각 칸의 재생 시간을 명시해 줘. 시트와 첫 자세의 투명 PNG를 분리해 줘.",
+    "example": "mv-remix",
+    "keywords": "펫 스프라이트 픽셀 캐릭터 마스코트"
+  },
+  {
+    "id": "tool-remotion-plugin",
+    "title": "Remotion for Codex",
+    "kind": "video",
+    "path": "openai/plugins/tree/main/plugins/remotion",
+    "task": "프레임 기준으로 자막과 컷을 설계할 때",
+    "summary": "Codex에서 Remotion 작업에 참고하는 플러그인입니다. 반복되는 장면과 자막 타이밍을 코드로 다룰 때 적합합니다.",
+    "requires": "Codex 플러그인, Node.js와 Remotion",
+    "prompt": "Remotion용 제작 지침을 참고해 장면 구성을 짜 줘. 모든 컷의 시작 프레임과 길이를 표시하고 자막과 이미지를 각각 교체할 수 있게 분리해 줘. 전환 직전과 직후 프레임을 확인해 줘.",
+    "example": "rm-presscut",
+    "keywords": "리모션 코덱스 자막 frame 플러그인"
+  },
+  {
+    "id": "tool-hyperframes",
+    "title": "HyperFrames",
+    "kind": "video",
+    "path": "openai/plugins/tree/main/plugins/hyperframes",
+    "task": "웹 화면을 영상 시퀀스로 옮길 때",
+    "summary": "HTML과 CSS로 만든 화면을 시간 순서대로 움직이도록 설계합니다. 버튼 상태나 패널이 바뀌는 소프트웨어 데모에 잘 맞아요.",
+    "requires": "HyperFrames 실행 환경과 웹 브라우저",
+    "prompt": "HTML과 CSS로 제품 화면을 만들고 패널이 열리며 핵심 기능이 드러나는 장면을 설계해 줘. 재생 시간을 직접 지정할 수 있는 타임라인으로 만들고 폰트와 미디어 로딩이 끝난 뒤 렌더해 줘.",
+    "example": "pm-ui-morph",
+    "keywords": "웹 애니메이션 HTML CSS GSAP 하이퍼프레임"
+  },
+  {
+    "id": "tool-sora",
+    "title": "Sora Sample App",
+    "kind": "video",
+    "path": "openai/openai-sora-sample-app",
+    "task": "영상 생성 앱의 작업 흐름을 연구할 때",
+    "summary": "영상 생성 요청 이후의 대기, 진행 상태, 실패와 다시 시도하기를 어떻게 화면으로 표현하는지 살펴볼 수 있는 샘플 코드입니다.",
+    "requires": "구조 참고용. 실제 서비스와 모델의 지원 여부는 별도 확인",
+    "prompt": "샘플 앱의 상태 관리 방식만 참고해 영상 제작 요청, 대기, 미리보기, 재시도 화면을 설계해 줘. 외부 API 호출 없이 예시 데이터로 상태별 동작을 검증해 줘.",
+    "example": "pm-ui-morph",
+    "keywords": "소라 동영상 생성 샘플 API 큐"
+  },
+  {
+    "id": "tool-game",
+    "title": "Game Studio",
+    "kind": "space",
+    "path": "openai/plugins/tree/main/plugins/game-studio",
+    "task": "게임 같은 카메라와 동선을 설계할 때",
+    "summary": "3D 공간에서 물체가 움직일 경로와 카메라 위치를 함께 정할 수 있습니다. 움직임의 원인을 이해하기 쉬운 구도를 먼저 잡아 보세요.",
+    "requires": "Codex 플러그인과 3D 개발 환경",
+    "prompt": "오리지널 3D 소품 하나가 경사로를 굴러 내려와 목표 지점에 닿는 장면을 설계해 줘. 중력과 충돌을 일관되게 적용하고 카메라가 소품을 놓치지 않는지 확인해 줘.",
+    "example": "codex-style-clay-diorama",
+    "keywords": "게임 스튜디오 물리 Rapier Three.js"
+  },
+  {
+    "id": "tool-shape",
+    "title": "Shap-E",
+    "kind": "space",
+    "path": "openai/shap-e",
+    "task": "텍스트나 이미지로 입체 형태를 실험할 때",
+    "summary": "간단한 소품의 실루엣을 빠르게 탐색하는 연구용 모델입니다. 실제 장면에 넣기 전 메시와 재질을 여러 방향에서 확인하세요.",
+    "requires": "Python, 모델 가중치와 연산 환경",
+    "prompt": "단순한 기하 형태의 오리지널 소품 한 개를 정하고 Shap-E에 사용할 묘사를 만들어 줘. 정면, 측면, 후면 실루엣을 확인한 뒤 메시의 구멍과 표면 정리가 필요한 부분을 표시해 줘.",
+    "example": "prism-loop",
+    "keywords": "셰이프 3d 메시 생성 모델"
+  },
+  {
+    "id": "tool-three",
+    "title": "Three.js",
+    "kind": "space",
+    "path": "mrdoob/three.js",
+    "task": "빛과 재질이 있는 3D 장면을 만들 때",
+    "summary": "웹에서 카메라, 조명, 메시를 조합하는 라이브러리입니다. 회전하는 물체의 윤곽을 살리고 싶다면 반대편 가장자리에 작은 빛을 더해 보세요.",
+    "requires": "JavaScript 개발 환경과 그래픽 가속",
+    "prompt": "Three.js로 닫힌 곡선을 따라 매끄러운 유리 리본을 만들고 스튜디오 조명을 배치해 줘. 시간에 따라 한 바퀴 돌리되 마지막 프레임을 중복하지 말고 시작과 끝의 속도도 일치시켜 줘.",
+    "example": "prism-loop",
+    "keywords": "쓰리 제이에스 WebGL 유리 조명 3D 렌더 카메라"
+  },
+  {
+    "id": "tool-figma",
+    "title": "Figma",
+    "kind": "assets",
+    "path": "openai/plugins/tree/main/plugins/figma",
+    "task": "디자인 시안을 움직이는 UI로 옮길 때",
+    "summary": "디자인 파일의 컴포넌트와 간격을 확인하고, 상태가 바뀔 때 유지할 요소를 정하면 화면 전환을 설계하기 쉬워집니다.",
+    "requires": "Figma 파일 접근 권한과 플러그인",
+    "prompt": "내가 지정한 디자인의 두 상태를 비교해 같은 요소와 바뀌는 요소를 정리해 줘. 여백과 색을 유지하면서 공통 요소가 끊기지 않는 전환을 만들고 작은 화면에서 레이아웃도 확인해 줘.",
+    "example": "pm-ui-morph",
+    "keywords": "피그마 디자인 레이아웃 UI UX"
+  },
+  {
+    "id": "tool-principles",
+    "title": "Motion Design Skill",
+    "kind": "motion",
+    "path": "LottieFiles/motion-design-skill",
+    "task": "전환이 어색한 이유를 찾을 때",
+    "summary": "LottieFiles의 모션 설계 지침입니다. 속도가 변하는 곡선, 순서, 시선이 머무는 시간을 함께 검토할 때 쓰세요.",
+    "requires": "문서 또는 에이전트용 스킬",
+    "prompt": "시선이 어디에서 어디로 옮겨가는지 먼저 적고, 움직일 요소마다 시작 시점, 길이, 가속과 감속을 정해 줘. 서로 시선을 빼앗는 움직임을 줄이고 동작 줄이기 설정의 대안도 제안해 줘.",
+    "example": "ac-motion",
+    "keywords": "로티 타이밍 이징 연출 안무 전환 timing easing"
+  },
+  {
+    "id": "tool-gsap",
+    "title": "GSAP",
+    "kind": "motion",
+    "path": "greensock/GSAP",
+    "task": "여러 레이어의 순서를 정밀하게 맞출 때",
+    "summary": "타임라인에 이름 붙인 지점을 만들고 제목, 이미지, 전환을 그 기준에 맞춰 배치하면 수정하기 쉬워요.",
+    "requires": "JavaScript와 GSAP",
+    "prompt": "GSAP 타임라인에 도입, 강조, 정리 구간을 만들고 글자와 그래픽을 앞뒤로 엇갈려 등장시켜 줘. 재생과 일시 정지, 특정 시점으로 이동하는 기능을 넣고 같은 시점이면 항상 같은 화면인지 검증해 줘.",
+    "example": "type-beat",
+    "keywords": "지샙 타임라인 애니메이션 트윈 timeline"
+  },
+  {
+    "id": "tool-motion",
+    "title": "Motion",
+    "kind": "motion",
+    "path": "motiondivision/motion",
+    "task": "손가락 움직임에 반응하는 UI를 만들 때",
+    "summary": "드래그와 스프링 애니메이션을 조합해 카드를 넘기거나 순서를 바꾸는 인터랙션을 만들 수 있습니다.",
+    "requires": "JavaScript 또는 React와 Motion",
+    "prompt": "가로로 넘길 수 있는 카드 묶음을 만들어 줘. 움직인 거리와 속도를 보고 다음 장으로 넘어가되 세로 스크롤은 유지해 줘. 키보드와 터치로 같은 선택을 할 수 있게 해 줘.",
+    "example": "pm-ui-morph",
+    "keywords": "모션 React 리액트 spring 스프링 제스처 드래그"
+  },
+  {
+    "id": "tool-speech",
+    "title": "Speech",
+    "kind": "sound",
+    "path": "openai/skills/tree/main/skills/.curated/speech",
+    "task": "내레이션을 장면 길이에 맞출 때",
+    "summary": "문장을 의미 단위로 나누고 낭독 속도와 쉼을 정합니다. 제작한 음성은 권한을 확인한 뒤 편집기에서 사용할 수 있어요.",
+    "requires": "음성 생성 스킬과 사용 가능한 음성 서비스",
+    "prompt": "한국어 대사를 장면 길이에 맞춰 짧게 다듬고 쉼표, 숫자 읽는 법, 강조할 단어를 표시해 줘. 음성 생성 전 예상 길이와 발음 확인용 대본을 먼저 보여 줘.",
+    "example": "light-tide",
+    "keywords": "TTS 스피치 목소리 발음 보이스 내레이션 더빙"
+  },
+  {
+    "id": "tool-fm",
+    "title": "OpenAI.fm",
+    "kind": "sound",
+    "path": "openai/openai-fm",
+    "task": "같은 대사를 여러 톤으로 비교할 때",
+    "summary": "음성 데모의 입력 항목과 재생 방식을 살펴볼 수 있는 예제 코드입니다. 같은 문장으로 속도와 강세만 바꾸면 차이를 듣기 쉬워요.",
+    "requires": "샘플 코드 참고용. 음성 생성에는 별도 접근 필요",
+    "prompt": "같은 문장으로 차분한 안내와 활기찬 소개 두 가지 낭독 지시문을 써 줘. 톤, 속도, 강세를 각각 적고 문장 길이를 바꾸지 말아 줘. 음성 합성은 실행하지 마.",
+    "example": "afterglow",
+    "keywords": "음성 데모 목소리 내레이션 Speech TTS 억양"
+  },
+  {
+    "id": "tool-whisper",
+    "title": "Whisper",
+    "kind": "sound",
+    "path": "openai/whisper",
+    "task": "녹음에서 시간 정보가 있는 자막을 만들 때",
+    "summary": "음성을 글로 바꾸고 구간별 시작과 끝을 확인할 수 있습니다. 고유명사와 숫자는 원본을 들으며 대조하세요.",
+    "requires": "Python과 모델, 오디오 디코딩 환경",
+    "prompt": "사용 권한이 있는 한국어 녹음에서 시간 정보가 있는 자막 초안을 만들어 줘. 숨을 고르는 지점에서 줄을 나누고 들리지 않는 부분은 추측하지 말고 표시해 줘. 숫자와 고유명사는 검수 목록에 따로 모아 줘.",
+    "example": "x-caption-reel",
+    "keywords": "위스퍼 전사 음성 인식 STT 자막 SRT"
+  },
+  {
+    "id": "tool-apps",
+    "title": "Apps SDK Examples",
+    "kind": "plan",
+    "path": "openai/openai-apps-sdk-examples",
+    "task": "미리보기와 편집 옵션을 한 화면에 놓을 때",
+    "summary": "대화 안에서 데이터를 보여 주고 선택받는 구성 사례입니다. 생성 요청과 사용자의 최종 확인을 분리해 설계할 때 참고하세요.",
+    "requires": "Apps SDK 개발 환경",
+    "prompt": "대화 안에서 세 가지 장면 미리보기를 고르는 위젯을 설계해 줘. 사용자가 장면과 비율을 확인한 뒤 내보내기를 누르도록 하고 취소하거나 이전 선택으로 돌아갈 수 있게 해 줘.",
+    "example": "pm-library",
+    "keywords": "앱스 SDK 위젯 챗지피티 ChatGPT"
+  },
+  {
+    "id": "tool-remotion",
+    "title": "Remotion",
+    "kind": "video",
+    "path": "remotion-dev/remotion",
+    "task": "데이터만 바꿔 같은 구성을 다시 렌더할 때",
+    "summary": "React 컴포넌트로 영상의 각 프레임을 구성합니다. 날짜, 제목, 수치가 자주 바뀌는 시리즈에서 반복 작업을 줄일 수 있어요.",
+    "requires": "Node.js와 React, 사용 범위에 맞는 라이선스",
+    "prompt": "Remotion 컴포지션의 제목, 색, 데이터 값을 입력 속성으로 분리해 줘. 현재 프레임으로만 애니메이션을 계산하고 긴 제목, 빈 값, 큰 숫자에서 글자가 겹치지 않는지 확인해 줘.",
+    "example": "rm-barline",
+    "keywords": "리모션 리액트 컴포지션 영상 자동화"
+  },
+  {
+    "id": "tool-ffmpeg",
+    "title": "FFmpeg",
+    "kind": "output",
+    "path": "FFmpeg/FFmpeg",
+    "task": "배포할 영상의 규격과 소리를 확인할 때",
+    "summary": "렌더한 파일을 분석하거나 다른 규격으로 변환할 수 있습니다. 데스크톱에서는 ffprobe로 영상 크기와 오디오 트랙 유무부터 확인하세요.",
+    "requires": "FFmpeg와 ffprobe가 설치된 환경",
+    "prompt": "완성한 영상의 해상도, 실제 길이, 프레임 수, 오디오 트랙을 ffprobe로 확인하는 명령을 알려 줘. ffmpeg로 처음부터 끝까지 디코딩 오류도 검사해 줘. 원본 파일은 덮어쓰지 마.",
+    "example": "type-beat",
+    "keywords": "압축 출력 인코딩 ffprobe mp4 코덱 변환"
+  }
+].map((item,index)=>({
+  ...item, order:index+1, owner:item.path.split("/")[0], topics:[],
+  source:"GitHub", url:"https://github.com/"+item.path
+}));
