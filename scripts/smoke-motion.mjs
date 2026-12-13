@@ -6,6 +6,7 @@ import { once } from "node:events";
 import { mkdirSync,writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createUsageServer } from "../tools/usage-server.mjs";
+import { testSequence } from "./smoke-sequence.mjs";
 
 const out="test-output";
 mkdirSync(out,{recursive:true});
@@ -197,6 +198,13 @@ try {
   let rising=0;
   for(let i=8001;i<16001;i++) if(signal[i-1]<0&&signal[i]>=0) rising++;
   assert.ok(Math.abs(rising-523)<5,"Unexpected audio frequency: "+rising);
+  await click("#scene-add");
+  await click("#scene-open");
+  assert.equal(await page.inputValue("#reel-ratio"),"9:16");
+  const settings=await page.evaluate(()=>localStorage.getItem("aeyong.lab.reel"));
+  assert.ok(!settings.includes("synthetic-tone") && !settings.includes('"local"'));
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#reel",{state:"hidden"});
   await page.keyboard.press("Escape");
   console.log("Private local WAV, invalid input, frequency and portrait MP4 passed.");
   const phone=await newPage({hasTouch:true,isMobile:true,viewport:{width:390,height:844}});
@@ -220,6 +228,7 @@ try {
     }
   }
   console.log("Touch gestures, mobile navigation and all libraries at nine widths passed.");
+  await testSequence({newPage,checkMovie,out,url});
   assert.deepEqual(issues,[]);
 } finally {
   await browser.close();

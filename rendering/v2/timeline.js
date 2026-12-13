@@ -187,6 +187,15 @@ const cutDesk = (() => {
   }
   $("no-sound").addEventListener("click",()=>selectSong("none"));
   $("file-use").addEventListener("click",()=>{ if(personal) selectSong("local"); });
+  async function decodeMusic(file) {
+    if(file.size>20*1024*1024 || !file.type.startsWith("audio/")) throw new Error("20MB 이하의 오디오 파일을 선택하세요.");
+    const ctx=new OfflineAudioContext(2,1,score.rate);
+    const data=await ctx.decodeAudioData(await file.arrayBuffer()).catch(()=>{
+      throw new Error("오디오를 열 수 없어요. 다른 MP3 또는 WAV 파일을 선택하세요.");
+    });
+    if(data.numberOfChannels>2 || !data.length) throw new Error("모노 또는 스테레오 파일을 선택하세요.");
+    return {channels:[data.getChannelData(0),data.getChannelData(data.numberOfChannels-1)],duration:data.duration};
+  }
   fileInput.addEventListener("change",async()=>{
     const file=fileInput.files[0];
     if(!file || loading || exportRun) return;
@@ -195,11 +204,8 @@ const cutDesk = (() => {
     exportButton.disabled=fileInput.disabled=true;
     fileMessage.textContent="오디오를 확인하고 있어요.";
     try {
-      if(file.size>20*1024*1024 || !file.type.startsWith("audio/")) throw new Error("20MB 이하의 오디오 파일을 선택하세요.");
-      const ctx=new OfflineAudioContext(2,1,score.rate);
-      const data=await ctx.decodeAudioData(await file.arrayBuffer());
-      if(data.numberOfChannels>2 || !data.length) throw new Error("모노 또는 스테레오 파일을 선택하세요.");
-      personal=[data.getChannelData(0),data.getChannelData(data.numberOfChannels-1)];
+      const data=await decodeMusic(file);
+      personal=data.channels;
       cachedMix=waveformKey=null;
       offset.max=Math.max(0,data.duration-.1).toFixed(2);
       offset.value=0;
@@ -479,6 +485,7 @@ const cutDesk = (() => {
   }
   function busy(value) {
     quality.disabled=value;
+    for(const button of $("scene-actions").children) button.disabled=value;
     trimIn.disabled=trimOut.disabled=value||guided;
     $("frame-save").disabled=value;
     for (const button of studio.querySelectorAll(".edit-tabs button,[data-show]")) button.disabled=value;
@@ -520,6 +527,6 @@ const cutDesk = (() => {
       }
     }
   });
-  return {init,read,restore,tab,sync,setTime,decorate,busy,silence,soundtrack,startAudio,monitor,reviewFile,
+  return {init,read,restore,tab,sync,setTime,decorate,busy,silence,soundtrack,startAudio,monitor,reviewFile,decodeMusic,
     get loop(){return looping;},get pending(){return loading;}};
 })();

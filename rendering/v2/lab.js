@@ -308,6 +308,7 @@ function switchLibrary(name) {
   document.querySelector(".preview-option").hidden = name === "research" || name === "tools";
   document.querySelector(".topic-label").hidden = name === "tools";
   document.querySelector("#tool-source").hidden = name !== "tools";
+  document.querySelector("#my-scenes").hidden = name !== "saved";
   document.querySelector(".feature").hidden = name !== "original";
   syncFeature();
   document.querySelector("#astra-series").hidden = name !== "experiments";
@@ -325,6 +326,8 @@ function switchLibrary(name) {
 }
 
 function renderFilters(library, name) {
+  document.querySelector("#bookmark-title").hidden=name!=="saved";
+  document.querySelector(".controls").hidden=name==="saved" && !library.items.length;
   const groups = [["all", "전체"], ...library.groups].map(([key, text]) => {
     const count = key === "all" ? library.items.length : library.items.filter(item => (name === "saved" ? recordById.get(item.id).name : item.kind) === key).length;
     const button = element("button", "", text);

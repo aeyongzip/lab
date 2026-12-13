@@ -1,0 +1,105 @@
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+
+// Use fresh browser contexts for transfers so no state can leak via localStorage.
+export async function testSequence({newPage,checkMovie,out,url}) {
+  const page=await newPage();
+  const click=s=>page.click(s);
+  const close=async d=>{
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(d,{state:"hidden"});
+  };
+  const seats=()=>page.locator(".reel-item .reel-info b").allTextContents();
+  const select=(id,val)=>page.selectOption("#reel-"+id,val);
+  await click("#create-toggle");
+  await click('#create-menu a[href="#reel"]');
+  await click("#reel-sample");
+  await page.waitForFunction(()=>+document.querySelector("#reel-seek").value>0);
+  await click("#reel-play");
+  assert.deepEqual(await seats(),["MOTION","Prism","빛의 조류"]);
+  assert.match(await page.innerText("#reel-length"),/9초/);
+  await click("#reel-list li:first-child .icon-down");
+  assert.deepEqual(await seats(),["Prism","MOTION","빛의 조류"]);
+  await click("#reel-undo");
+  await click("#reel-list li:nth-child(2) .icon-trash");
+  assert.deepEqual(await seats(),["MOTION","빛의 조류"]);
+  await click("#reel-undo");
+  await click("#reel-list li:nth-child(2) input");
+  assert.match(await page.innerText("#reel-length"),/6초/);
+  await click("#reel-list li:nth-child(2) input");
+  await select("transition","beat");
+  assert.match(await page.innerText("#reel-length"),/6초/);
+  await select("song","tide");
+  assert.match(await page.innerText("#reel-length"),/9초/);
+  await select("transition","fade");
+  await select("ratio","1:1");
+  assert.match(await page.innerText("#reel-length"),/8\.2초/);
+  await click("#reel-list li:nth-child(2) .icon-pen");
+  await page.fill("#studio-title","굴절");
+  await click("#scene-add");
+  await click("#scene-open");
+  assert.deepEqual(await seats(),["MOTION","굴절","빛의 조류"]);
+  await click("#reel-export");
+  await click("#reel-cancel");
+  await page.waitForFunction(()=>document.getElementById("reel-status").textContent.includes("중단"));
+  assert.ok(!await page.isVisible("#reel-download"));
+  await click("#reel-export");
+  await page.waitForFunction(()=>document.getElementById("reel").getAttribute("aria-busy")==="false",null,{timeout:120000});
+  assert.ok(await page.isVisible("#reel-download"),await page.innerText("#reel-status"));
+  const save=async(selector,filename)=>{
+    const event=page.waitForEvent("download");
+    await click(selector);
+    const path=out+"/"+filename;
+    await (await event).saveAs(path);
+    return path;
+  };
+  const movie=await save("#reel-download","reel-square.mp4");
+  checkMovie(movie,720,720,8.2);
+  await click("#reel-review");
+  await page.waitForFunction(()=>document.querySelector("#movie-review video").currentTime>0);
+  await close("#movie-review");
+  const json=await save("#project-save","reel-sample.json");
+  const project=JSON.parse(readFileSync(json,"utf8"));
+  assert.equal(project.scenes.length,3);
+  assert.equal(project.scenes[1].title,"굴절");
+  assert.equal(project.config.transition,"fade");
+  assert.equal(project.config.song,"tide");
+  await close("#reel");
+  await click("#scene-copy");
+  await close("#studio");
+  await click("#saved-toggle");
+  await page.reload();
+  await page.waitForSelector("#scene-shelf .shelf-item");
+  assert.equal(await page.locator(".shelf-item").count(),4);
+  await click("#scene-shelf .shelf-item:nth-child(2)");
+  assert.equal(await page.inputValue("#studio-title"),"굴절");
+  await close("#studio");
+  console.log("Edited scene, copy, reopen, order, undo, timing, cancellation and square H.264 + stereo reel passed.");
+
+  const other=await newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  await other.goto(url+"#reel");
+  const file=other.locator("#project-file");
+  await file.setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("invalid")});
+  await other.waitForSelector("#project-error");
+  assert.match(await other.textContent("#project-error"),/파일/);
+  assert.equal(await other.locator(".reel-item").count(),0);
+  await file.setInputFiles(json);
+  await other.waitForSelector(".reel-item");
+  const titles=()=>other.locator(".reel-item .reel-info b").allTextContents();
+  assert.deepEqual(await titles(),["MOTION","굴절","빛의 조류"]);
+  assert.equal(await other.inputValue("#reel-ratio"),"1:1");
+  assert.equal(await other.inputValue("#reel-song"),"tide");
+  assert.equal(await other.inputValue("#reel-transition"),"fade");
+  await other.tap("#reel-list li:first-child .icon-down");
+  assert.deepEqual(await titles(),["굴절","MOTION","빛의 조류"]);
+  await file.setInputFiles(json);
+  await other.waitForSelector(".reel-item:nth-child(6)");
+  assert.deepEqual(await titles(),["굴절","MOTION","빛의 조류","MOTION","굴절","빛의 조류"]);
+  for(const w of [320,390,680,865,1040,1450]) {
+    await other.setViewportSize({width:w,height:840});
+    assert.ok(await other.locator("#reel").evaluate(el=>el.scrollWidth<=el.clientWidth),"Reel overflows at "+w);
+  }
+  console.log("Project JSON import into a fresh mobile context, invalid input, append and responsive reel passed.");
+  await other.close();
+  await page.close();
+}

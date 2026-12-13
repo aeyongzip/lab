@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="picker.css?v=1">
   <link rel="stylesheet" href="gallery.css?v=1">
   <link rel="stylesheet" href="timeline.css?v=1">
+  <link rel="stylesheet" href="reel.css?v=1">
   <script defer src="archive.js?v=studio2"></script>
   <script defer src="motion-tools.js?v=1"></script>
   <script defer src="tool-shelf.js?v=1"></script>
@@ -35,6 +36,7 @@
   <script defer src="motion-graphics.js?v=1"></script>
   <script defer src="studio-templates.js?v=studio2"></script>
   <script defer src="motion-score.js?v=1"></script>
+  <script defer src="sequence.js?v=1"></script>
   <script defer src="story-export.js?v=2"></script>
   <script defer src="studio-export.js?v=2"></script>
   <script defer src="studio-clip.js?v=2"></script>
@@ -44,6 +46,7 @@
   <script defer src="studio.js?v=studio2"></script>
   <script defer src="timeline.js?v=1"></script>
   <script defer src="mv-inputs.js?v=1"></script>
+  <script defer src="reel.js?v=1"></script>
   <script defer src="picker.js?v=studio2"></script>
   <script defer src="insights.js?v=2"></script>
 </head>
@@ -74,6 +77,7 @@
         <button type="button" id="studio-open" aria-haspopup="dialog"><span data-icon="plus"></span><span id="studio-open-label">영상 만들기</span></button>
         <button type="button" id="create-toggle" aria-expanded="false" aria-controls="create-menu" aria-label="다른 제작 방법"><span data-icon="down"></span></button>
         <div class="action-menu" id="create-menu" hidden>
+          <a href="#reel" aria-haspopup="dialog"><span data-icon="reel"></span><span>장면 잇기<small>보관한 장면을 한 편의 영상으로</small></span></a>
           <a id="start-guide" href="#start" aria-haspopup="dialog"><span data-icon="book"></span><span>따라 만들기<small>처음부터 한 단계씩</small></span></a>
           <a id="script-open" href="story-ai.html"><span data-icon="script"></span><span>대본으로 만들기<small>장면과 내레이션을 담은 긴 영상</small></span></a>
           <a href="story.html"><span data-icon="film"></span><span>롱폼 간편 편집<small>준비된 그림으로 바로 시작</small></span></a>
@@ -121,6 +125,13 @@
           <a class="small-button" href="#item-astra-comparison" aria-haspopup="dialog">이전 실험 22편 · 1분 50초</a>
         </div>
       </div>
+      <section id="my-scenes" aria-label="보관한 장면" hidden>
+        <div class="reel-caption"><h3>내 장면 <span id="scene-count"></span></h3>
+          <a href="#reel" aria-haspopup="dialog"><span data-icon="reel"></span>장면 잇기<span data-icon="right"></span></a>
+        </div>
+        <div id="scene-shelf"></div>
+      </section>
+      <h3 id="bookmark-title" hidden>북마크</h3>
       <div class="controls">
         <div class="filter-buttons" role="group" aria-label="자료 분류"></div>
         <div class="query-controls">
@@ -343,6 +354,11 @@
           </div>
         </fieldset>
         <div class="studio-bottom">
+        <div id="scene-actions">
+          <button type="button" id="scene-add"><span data-icon="plus"></span><span>장면 보관</span></button>
+          <button type="button" id="scene-copy" title="새 장면으로 보관" aria-label="새 장면으로 보관" hidden><span data-icon="copy"></span></button>
+          <button type="button" id="scene-open" aria-haspopup="dialog"><span data-icon="reel"></span>장면 잇기 <b>0</b></button>
+        </div>
         <div class="guide-actions" hidden>
           <button type="button" id="lesson-back"><span data-icon="left"></span>이전</button>
           <button type="button" id="lesson-next" class="primary"><span></span><span data-icon="arrow"></span></button>
@@ -361,6 +377,79 @@
         <a id="recent-download" hidden download><span data-icon="download"></span><span></span></a>
         </div>
       </div>
+    </div>
+  </dialog>
+  <dialog id="reel" aria-labelledby="reel-title">
+    <div class="reel-top">
+      <h2 id="reel-title"><span data-icon="reel"></span>장면 잇기</h2>
+      <button id="reel-undo" type="button" title="장면 변경 취소" aria-label="장면 변경 취소" disabled><span data-icon="undo"></span></button>
+      <span id="reel-state"></span>
+      <button id="project-open" type="button" title="이 기기의 프로젝트 파일에서 장면을 추가합니다"><span data-icon="open"></span>불러오기</button>
+      <input type="file" accept=".json,application/json" id="project-file" hidden>
+      <button id="project-save" type="button" title="장면 설정을 JSON 파일로 저장합니다"><span data-icon="download"></span>프로젝트 저장</button>
+      <form method="dialog"><button class="detail-close" type="submit" aria-label="장면 잇기 닫기"><span data-icon="close"></span></button></form>
+    </div>
+    <div class="reel-body">
+      <section class="reel-work" aria-label="연결한 영상">
+        <div class="reel-caption"><b id="reel-now"></b><span id="reel-length"></span></div>
+        <div id="reel-screen">
+          <canvas id="reel-picture" aria-label="이어 붙인 장면 미리보기"></canvas>
+          <div id="reel-welcome" hidden>
+            <div class="reel-deck" aria-hidden="true">
+              <img src="media/styles/type-beat-square.webp" loading="lazy" alt="">
+              <img src="media/styles/light-tide.webp" loading="lazy" alt="">
+              <img src="media/styles/prism-loop.webp" loading="lazy" alt="">
+            </div>
+            <h3>여러 장면을 한 편으로</h3>
+            <p>예시로 연습하거나 편집실에서 첫 장면을 보관하세요.</p>
+            <div class="reel-start">
+              <button class="primary" id="reel-sample" type="button"><span data-icon="play"></span>예시 3개로 시작</button>
+              <button class="small-button" id="reel-create" type="button"><span data-icon="plus"></span>직접 만들기</button>
+            </div>
+            <p id="project-error" role="alert" hidden></p>
+          </div>
+        </div>
+        <div id="reel-transport">
+          <button id="reel-play" type="button" aria-label="이어 재생"><span data-icon="play"></span></button>
+          <span id="reel-clock"></span>
+          <button type="button" id="reel-prev" aria-label="이전 장면"><span data-icon="stepBack"></span></button>
+          <button type="button" id="reel-next" aria-label="다음 장면"><span data-icon="stepNext"></span></button>
+        </div>
+        <div id="reel-track">
+          <div id="reel-strip" aria-hidden="true"></div>
+          <input type="range" id="reel-seek" min="0" max="1" value="0" step="1" aria-label="이어 재생 위치">
+        </div>
+      </section>
+      <section class="reel-side" aria-labelledby="reel-label">
+        <div class="reel-caption"><h3 id="reel-label">내 장면 <span id="reel-count"></span></h3><button id="reel-add" type="button"><span data-icon="plus"></span>편집실</button></div>
+        <ol id="reel-list"></ol>
+        <p id="reel-privacy">이 브라우저에 문구와 설정만 보관해요. 장면에 올린 파일은 제외하고 캐릭터는 기본 배역을 사용합니다.</p>
+        <fieldset id="reel-options">
+          <label>화면 비율<select id="reel-ratio"><option value="16:9">가로 16:9</option><option value="9:16">세로 9:16</option><option value="1:1">정사각 1:1</option></select></label>
+          <label>전환<select id="reel-transition"><option value="cut">바로 자르기</option><option value="fade">겹치기 · 0.4초</option><option value="beat">4박마다 전환</option></select></label>
+          <div class="reel-song-field">
+            <label for="reel-song">음악</label>
+            <button type="button" id="reel-pick" title="사용 권한이 있는 20MB 이하 오디오 파일 선택">내 파일</button>
+            <input id="reel-file" type="file" accept="audio/*" hidden>
+            <select id="reel-song"><option value="scene">장면별 설정</option><option value="none">무음</option></select>
+          </div>
+          <label>전체 음량 <output for="reel-volume"></output><input id="reel-volume" type="range" min="0" max="100" value="80"></label>
+          <div id="reel-private" hidden>
+            <label>음원 시작 (초)<input id="reel-offset" type="number" min="0" max="0" step="0.01" value="0"></label>
+            <label>기준 박자 (BPM)<input id="reel-bpm" type="number" min="50" max="210" step="1" value="120"></label>
+            <p><span id="reel-audio-hint"></span> <button type="button" id="reel-remove">파일 지우기</button></p>
+          </div>
+        </fieldset>
+        <div class="reel-output">
+          <select id="reel-quality" aria-label="전체 영상 해상도"><option value="720">720p</option><option value="1080">1080p</option></select>
+          <button type="button" class="primary" id="reel-export"><span data-icon="film"></span>한 편으로 만들기</button>
+          <progress id="reel-progress" value="0" max="1" aria-label="전체 영상 제작 진행률" hidden></progress>
+          <button type="button" class="small-button" id="reel-cancel" hidden>중단</button>
+          <button type="button" class="small-button" id="reel-review" hidden><span data-icon="play"></span>완성본</button>
+          <a class="primary" id="reel-download" hidden download><span data-icon="download"></span>MP4 다운로드</a>
+        </div>
+        <p id="reel-status" role="status"></p>
+      </section>
     </div>
   </dialog>
   <dialog id="movie-review" aria-labelledby="review-title">

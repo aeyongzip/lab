@@ -224,6 +224,7 @@ const findEntries = allCards.map(item=>{
 });
 const shortcuts=[
   ["film","짧은 영상 만들기","편집기",()=>openStudio()],
+  ["reel","장면 잇기","내 장면",()=>{ location.hash="reel"; }],
   ["book","단계별 따라 만들기","튜토리얼",()=>openStudio([starterScene.id],true)],
   ["script","대본으로 만들기","롱폼",()=>location.assign("story-ai.html")],
   ["bookmark","보관함 열기","내 작업",()=>{ location.hash="saved"; }]

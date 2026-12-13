@@ -1,6 +1,11 @@
 "use strict";
 
 const paths = {
+  reel: "M3 5h8v6H3zM13 5h8v6h-8zM3 15h18M3 19h12",
+  open: "M3 10V5h7l2 2h8v3M3 19l-1-9h20l-2 9Z",
+  trash: "M3 6h18m-13 0V3h8v3m3 0-1 15H6L5 6m5 4v7m4-7v7",
+  pen: "m4 20 4-1L21 6l-3-3L5 16zM14 7l3 3",
+  up: "m6 15 6-6 6 6",
   upRight: "M5 19 19 5M6 5h13v13",
   down: "m6 9 6 6 6-6",
   stepBack: "M5 5v14M19 5 8 12l11 7Z",
@@ -79,7 +84,7 @@ function writeLocal(key, value) {
 let noticeTimeout;
 function notifyUser(text) {
   const notice = document.querySelector(".notice");
-  const container = document.querySelector("dialog[open]") ?? document.body;
+  const container = [...document.querySelectorAll("dialog[open]")].at(-1) ?? document.body;
   container.append(notice);
   notice.textContent = text;
   notice.hidden = false;
@@ -101,8 +106,9 @@ libraries.saved = {
 function updateSaved() {
   libraries.saved.items = [...savedIds].reverse().map(id => recordById.get(id).item);
   const count = document.querySelector("#saved-count");
-  count.hidden = !savedIds.size;
-  count.textContent = String(savedIds.size);
+  const total = savedIds.size + Number(count.dataset.scenes || 0);
+  count.hidden = !total;
+  count.textContent = String(total);
   if (activeLibrary === "saved") {
     renderFilters(libraries.saved, "saved");
     refineGrid();
@@ -135,7 +141,7 @@ function saveButton(item) {
 function showEmptyGrid() {
   const empty = element("div", "empty-state");
   if (activeLibrary === "saved" && !savedIds.size) {
-    empty.append(icon("bookmark"), element("h3", "", "보관한 카드가 없습니다"),
+    empty.append(icon("bookmark"), element("h3", "", "아직 북마크한 카드가 없어요"),
       element("p", "", "카드의 책갈피를 누르면 이 브라우저에서 다시 볼 수 있어요."));
     const link = element("a", "primary", "카탈로그로 이동");
     link.href = "#original";

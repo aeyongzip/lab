@@ -1,0 +1,169 @@
+/* Saved scenes, portable projects and sequence playback */
+#scene-actions { display:flex; gap:6px; align-items:center; margin:-6px -4px 8px; }
+#studio.guided #scene-actions { display:none; }
+#scene-actions button,#reel-add,.reel-top>button,.reel-top h2,.reel-caption a {
+  display:inline-flex; align-items:center; gap:5px; min-height:34px; padding:0 7px;
+  font-size:12px; font-weight:650; white-space:nowrap; border-radius:16px;
+}
+#scene-actions button .icon, .reel-caption .icon, .reel-top>button .icon { width:16px; }
+#scene-actions #scene-open { margin-left:auto; }
+#scene-open b,#my-scenes h3 span,#reel-count {
+  background:var(--accent-fill); color:var(--accent); padding:2px 7px; font:650 11px var(--display); border-radius:15px;
+}
+#scene-actions button:hover, .reel-caption a:hover, .reel-top>button:hover:not(:disabled),
+.reel-action:hover:not(:disabled), #reel-transport>button:hover:not(:disabled), #reel-add:hover {
+  background:var(--accent-fill); color:var(--accent);
+}
+#studio .notice { border-radius:20px; padding:9px 16px; font-size:13px; pointer-events:none; bottom:30px; text-wrap:balance; }
+.reel-caption, .reel-top, #reel-transport, .reel-output, .reel-item, .reel-select, .shelf-item, #scene-shelf { display:flex; align-items:center; }
+.reel-caption { justify-content:space-between; font-size:13px; gap:9px; margin-bottom:13px; }
+.reel-caption h3 { display:flex; align-items:center; gap:6px; font-size:16px; letter-spacing:-.045em; }
+.reel-caption a, #reel-add { background:var(--tint); padding:2px 12px; }
+#my-scenes { margin:22px 0 30px; padding:19px 22px 12px; background:white; border-radius:21px; box-shadow:var(--panel-shadow); border:1px solid #10152c0a; }
+#my-scenes .reel-caption { margin-bottom:8px; }
+#bookmark-title { margin-top:20px; font-size:19px; letter-spacing:-.05em; }
+#bookmark-title:not([hidden])+.controls { margin-top:12px; }
+#card-grid[data-library-grid="saved"] .empty-state { margin-top:16px; padding:38px 20px; background:white; border-radius:20px; }
+#scene-shelf { overflow:auto; scrollbar-width:thin; gap:12px; font-size:13px; color:var(--muted); padding:6px 1px 10px; }
+#scene-shelf>a { color:var(--accent); font-weight:600; }
+.shelf-item { flex:0 0 235px; gap:10px; padding:7px; background:var(--tint); border-radius:14px; text-align:left; color:var(--ink); }
+.shelf-item:hover { background:var(--accent-fill); }
+.shelf-item img { width:72px; height:54px; border-radius:9px; object-fit:cover; }
+.shelf-item .icon { width:15px; margin-left:auto; margin-right:6px; color:var(--muted); }
+.shelf-item .scene-cover, .reel-item .scene-cover { object-fit:contain; background:#e1e4ed; }
+.reel-info,.reel-info b,.reel-info small,#reel-now { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.reel-info { min-width:0; font-size:13px; }
+.reel-info small { color:var(--muted); margin-top:1px; font-size:11px; }
+
+#reel { width:min(1140px,100% - 40px); max-height:calc(100dvh - 32px); border:0; border-radius:25px; box-shadow:var(--pop-shadow); }
+#reel::backdrop { background:#16193166; backdrop-filter:blur(10px); }
+.reel-top { gap:8px; height:63px; padding:0 20px; border-bottom:1px solid var(--line); background:white; z-index:4; position:sticky; top:0; }
+.reel-top h2 { padding:0 16px 0 2px; font-size:19px; margin:0; gap:9px; border-right:1px solid var(--line); border-radius:0; }
+.reel-top h2 .icon { color:var(--accent); width:21px; height:21px; }
+.reel-top>button { color:#505565; }
+#reel-state { font-size:12px; color:var(--muted); }
+#project-open { margin-left:auto; }
+#project-save { background:var(--tint); padding-inline:13px; }
+.reel-top .detail-close { margin-left:7px; }
+.reel-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(376px,35%); }
+.reel-work { display:flex; flex-direction:column; background:#f4f6fa; padding:23px 24px 24px; min-width:0; }
+#reel-length { color:var(--muted); white-space:nowrap; font-size:12px; }
+#reel-screen { position:relative; flex:auto; min-height:235px; display:grid; place-items:center; }
+#reel-screen.empty::before { content:"오른쪽 목록에서 장면을 체크하세요."; color:var(--muted); font-size:14px; }
+#reel-picture { position:absolute; max-width:100%; max-height:100%; height:auto; border-radius:13px; box-shadow:0 3px 12px #161e3e12; cursor:pointer; }
+#reel-screen.pending #reel-picture { opacity:0; }
+#reel-transport { gap:10px; min-height:64px; }
+#reel-transport button,.reel-action { display:grid; place-items:center; border-radius:50%; width:32px; height:32px; color:var(--muted); }
+#reel-transport #reel-play { width:38px; height:38px; color:white; background:var(--ink); }
+#reel-transport #reel-play:hover { background:var(--accent); }
+#reel-clock { font:500 12px var(--mono); margin-right:auto; }
+#reel-track { border-radius:14px; padding:12px; background:white; position:relative; box-shadow:var(--panel-shadow); }
+#reel-strip { height:43px; position:relative; }
+#reel-strip span { position:absolute; overflow:hidden; text-overflow:ellipsis; white-space:pre; color:white; font-size:12px;
+  line-height:43px; padding-inline:min(9px,1vw); border-right:2px solid white; border-radius:8px; background:var(--clip); }
+#reel-seek { position:absolute; appearance:none; cursor:ew-resize; left:9px; top:0; height:100%; width:calc(100% - 18px); margin:0; background:transparent; touch-action:pan-y; }
+#reel-seek::-webkit-slider-thumb { appearance:none; width:6px; height:55px; background:#12152a; border-radius:4px; border:1px solid white; box-shadow:0 2px 4px #14143c30; }
+#reel-seek::-moz-range-thumb { width:4px; height:53px; background:#12152a; border-radius:4px; border:1px solid white; }
+#reel-welcome { text-align:center; padding:34px 0; }
+.reel-deck { position:relative; width:clamp(114px,14vw,163px); aspect-ratio:1; margin:0 auto 38px; }
+.reel-deck img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:16px; border:6px solid white;
+  box-shadow:0 18px 26px -11px #15183833; transform:translate(-65%,11%) rotate(-13deg); }
+.reel-deck img:nth-child(2) { transform:translate(65%,11%) rotate(13deg); }
+.reel-deck img:last-child { transform:translateY(-4%); }
+#reel-welcome h3 { font-size:26px; letter-spacing:-.065em; }
+#reel-welcome p { color:var(--muted); margin:7px 0 19px; font-size:13px; }
+#reel .primary, #reel .small-button { border-radius:40px; }
+#reel.welcome { width:min(675px,100% - 20px); margin:auto; }
+#reel.welcome .reel-body { min-height:0; display:block; }
+#reel.welcome .reel-work { background:radial-gradient(ellipse at 54% 42%,#dfe5ff,transparent 75%),var(--paper); }
+#reel.welcome .reel-side,#reel.welcome .reel-caption,#reel.welcome #project-save { display:none; }
+.reel-start { display:flex; align-items:stretch; justify-content:center; gap:8px; flex-wrap:wrap; }
+.reel-start .small-button { background:white; padding:6px 14px; font-size:13px; }
+#reel-welcome #project-error { margin:15px 0 0; color:#b32a38; }
+.reel-side { min-width:0; padding:19px 20px; display:flex; flex-direction:column; }
+.reel-side .reel-caption { margin-bottom:8px; }
+#reel-list { display:grid; align-content:start; list-style:none; padding:2px; gap:5px; margin:0 -2px; flex:1;
+  overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; max-height:clamp(157px,100dvh - 460px,360px); min-height:181px; }
+#reel-list:empty { background:#f8f9fb; border-radius:13px; display:grid; place-content:center; }
+#reel-list:empty::after { content:"아직 보관한 장면이 없어요."; font-size:13px; color:var(--muted); }
+.reel-item { gap:1px; min-height:56px; min-width:0; border-radius:12px; padding:5px 4px 5px 8px; background:#f6f7fa; border:1px solid transparent; }
+.reel-item.current { background:#f1f4ff; border-color:#9baaff; }
+.reel-item input { width:16px; height:16px; flex:none; margin:0 7px 0 0; accent-color:var(--accent); cursor:pointer; }
+.reel-select { min-width:0; flex:1; gap:9px; text-align:left; }
+.reel-select img { width:45px; height:42px; border-radius:8px; object-fit:cover; border-bottom:3px solid var(--clip); }
+.reel-select:hover b { color:var(--accent); }
+.reel-action { width:28px; border-radius:8px; }
+.reel-action .icon { width:16px; }
+.reel-action:last-child:hover { background:#ffe7e7; color:#bf3131; }
+#reel-privacy,#reel-status { font-size:12px; color:var(--muted); margin-top:10px; line-height:1.55; word-break:keep-all; }
+#reel-options { border:0; border-top:1px solid var(--line); margin:14px 0 18px; padding:13px 0 0; display:grid; min-width:0; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px 13px; }
+#reel-options label { font-size:12px; font-weight:600; }
+.reel-song-field { font-size:12px; }
+#reel-pick,#reel-remove { color:var(--accent); font-weight:600; white-space:nowrap; }
+#reel-pick { float:right; padding-inline:6px; border-radius:8px; background:var(--accent-fill); }
+#reel-private { display:grid; grid-column:1/-1; grid-template-columns:1fr 1fr; gap:6px 13px; }
+#reel-private input { display:block; width:100%; height:36px; margin-top:4px; border-radius:10px; border:1px solid var(--line); padding:0 8px; }
+#reel-private p { grid-column:1/-1; color:var(--muted); font-size:12px; word-break:keep-all; }
+#reel-options output { float:right; font:500 12px var(--mono); color:var(--accent); }
+#reel-options select, #reel-quality { padding:0 9px; border:1px solid var(--line); background:white; border-radius:10px; font-size:13px; height:39px; }
+#reel-options select, #reel-volume { display:block; width:100%; margin:5px 0 0; height:39px; accent-color:var(--accent); }
+.reel-output { gap:8px; border-top:1px solid var(--line); padding-top:15px; margin-top:auto; min-height:58px; }
+.reel-output .primary,#reel-progress { flex:auto; }
+#reel-progress { accent-color:var(--accent); }
+#reel-quality { width:88px; border-radius:25px; height:42px; }
+#reel-status { text-align:center; margin-top:7px; min-height:19px; }
+@media(min-width:861px) {
+  .reel-body { min-height:min(648px,100dvh - 115px); }
+}
+@media(max-width:860px) {
+  #reel { width:min(650px,100% - 16px); border-radius:19px; max-height:calc(100dvh - 16px); }
+  .reel-body { grid-template-columns:100%; }
+  .reel-top { height:54px; padding:0 14px; gap:4px; }
+  .reel-top h2 { padding-right:9px; font-size:16px; }
+  #reel-state { display:none; }
+  #reel-screen { min-height:0; aspect-ratio:16/9; }
+  #reel-screen.empty::before { content:"아래 목록에서 장면을 체크하세요."; }
+  #reel:not([data-ratio="16:9"]) #reel-screen { aspect-ratio:auto; height:clamp(220px,39dvh,370px); }
+  #reel-screen:has(#reel-welcome:not([hidden])) { aspect-ratio:auto; height:auto; }
+  #reel-welcome { padding:17px 12px 12px; }
+  #reel-welcome h3 { font-size:22px; }
+  #reel-welcome p { text-wrap:balance; word-break:keep-all; }
+  .reel-work,.reel-side { padding:14px 17px; }
+  .reel-caption { margin-bottom:10px; }
+  #reel-list { min-height:0; max-height:328px; }
+  #reel-list:empty { display:none; }
+  #reel-transport { min-height:53px; }
+  #reel-track { padding-block:9px; }
+  #reel-strip { height:34px; }
+  #reel-strip span { line-height:34px; font-size:11px; }
+  #reel-seek::-webkit-slider-thumb { height:47px; }
+  #reel-seek::-moz-range-thumb { height:45px; }
+  #my-scenes { padding:12px; margin:12px 0 24px; border-radius:17px; }
+  #scene-shelf:has(p) { align-items:start; flex-direction:column; }
+  #reel .reel-action { height:39px; width:33px; }
+}
+@media(max-width:550px) {
+  #reel.welcome { border-radius:21px; }
+  .reel-start .primary, .reel-start .small-button { min-height:41px; font-size:12px; padding-inline:10px; gap:5px; }
+  .reel-start .icon { width:14px; }
+  #reel-welcome { padding-inline:0; }
+  #reel { width:100%; max-width:none; margin:auto 0 0; max-height:calc(100dvh - 4px); border-radius:21px 21px 0 0; }
+  .reel-side { padding-bottom:max(15px,env(safe-area-inset-bottom)); }
+  .reel-top { gap:2px; padding:0 12px; }
+  .reel-top h2 .icon,.reel-top #project-open>.icon { display:none; }
+  .reel-top .detail-close { margin:0; }
+  #project-save { padding-inline:8px; }
+  #reel-options select { font-size:14px; padding:0 5px; }
+  #scene-actions button { min-height:37px; }
+}
+@media(max-width:380px) {
+  .reel-top #project-save>.icon,.reel-select img { display:none; }
+  .reel-top h2 { font-size:15px; }
+  .reel-top>button { font-size:11px; }
+  .reel-work,.reel-side { padding-inline:12px; }
+  .reel-deck { width:100px; }
+  #reel .reel-action { width:29px; }
+  #reel-options select { font-size:13px; }
+  #scene-actions { gap:1px; }
+  #scene-actions button { font-size:11px; padding-inline:5px; }
+}

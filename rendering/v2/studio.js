@@ -369,7 +369,7 @@ function selectValue(field, value) {
   if ([...field.options].some(option => option.value === String(value))) field.value = value;
 }
 
-function openStudio(requested, practice = false) {
+function openStudio(requested, practice = false, initial) {
   if (studio.open) return;
   // A close event from the previous session may still be queued when the dialog is reopened.
   if (exportRun) {
@@ -380,7 +380,7 @@ function openStudio(requested, practice = false) {
   pauseDetailVideos();
   guided = practice;
   lesson = 0;
-  const previous = readLocal(guided ? "practice" : "draft", {});
+  const previous = initial ?? readLocal(guided ? "practice" : "draft", {});
   const cached = guided && previous.ids?.[0] !== requested?.[0] ? {} : previous;
   const ids = requested ?? (Array.isArray(cached.ids) ? cached.ids : []);
   loadDraft(cached,ids);

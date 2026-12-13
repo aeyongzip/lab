@@ -99,7 +99,7 @@
   function typeBeat(ctx,s) {
     const {w,h,p,subtitle,color,tall,entry}=s;
     const title=phrase(s.title,tall?7:11,s.timing);
-    const phase=p*12;
+    const phase=p*s.beats;
     const cycle=Math.floor(phase);
     const beat=phase-cycle;
     const hit=Math.exp(-beat*8)*Math.sin(beat*8);
@@ -128,7 +128,7 @@
     ctx.translate(-edge,h*.449);
     for(let i=0;i<12;i++) {
       const bw=2*edge/12;
-      ctx.globalAlpha=(i===cycle?1:.22);
+      ctx.globalAlpha=(i===cycle%12?1:.22);
       ctx.fillRect(-edge+bw*i,h*.442,bw-6,9);
     }
     ctx.globalAlpha=entry;
@@ -144,7 +144,7 @@
       const sy=Math.min(1,Math.max(.2,sx*2.4));
       ctx.textAlign="center";
       for (let i=-Math.floor(rows/2);i<=Math.floor(rows/2);i++) {
-        const wave=Math.sin(p*tau*3)*smooth(beat*4)*smooth((1-beat)*4);
+        const wave=Math.sin(phase*tau/4)*smooth(beat*4)*smooth((1-beat)*4);
         const slip=i*(wave*w*.09+Math.sin(tau*p)*w*.065);
         ctx.save();
         ctx.translate(slip+(1-entry)*w*((i%2)?1:-1),i*dy+dy*.055);
@@ -266,7 +266,8 @@
       ctx.textBaseline="middle";
       const hideType=style==="type-beat" && !entry;
       const safe=1/(1+((options.cut?.zoom||0)+(options.cut?.hit||0))/100);
-      draw(ctx,{p,w,h,safe,timing,color:accent||defaultColor,title:clean||hideType?"":title.trim(),subtitle:clean||hideType?"":subtitle.trim(),
+      const beats=(options.duration||6)*(options.cut?.bpm||120)/60;
+      draw(ctx,{p,w,h,safe,timing,beats,color:accent||defaultColor,title:clean||hideType?"":title.trim(),subtitle:clean||hideType?"":subtitle.trim(),
         wide:w>h,tall:w<h,entry});
     } finally { ctx.restore(); }
   };
