@@ -1,10 +1,21 @@
-# 강남 타임 어택 · 출근지옥 V7
+# 강남 타임 어택 · 출근지옥 V9
 
-**[강남역에서 출근하기](https://aeyongzip.github.io/lab/gangnam/)**　·　[자유 산책](https://aeyongzip.github.io/lab/gangnam/?walk=1)　·　[출근일지 열기](https://aeyongzip.github.io/lab/gangnam/?week=0)
+**[게임 시작](https://aeyongzip.github.io/lab/gangnam/)**　·　**[게임 설명과 플레이 영상](https://aeyongzip.github.io/lab/gangnam/guide/)**　·　[키보드 조작법](https://aeyongzip.github.io/lab/gangnam/guide/#controls)　·　[제작 자료](CREDITS.md)
 
-월요일엔 커피 두 잔, 토요일엔 지옥철. 일요일 아침엔 당직 호출까지 왔습니다. **[072번 버스에 타기](https://aeyongzip.github.io/lab/gangnam/?week=7)**
+월요일 오전 8시 57분. 최 팀장이 건넨 네 샷 라테 한 잔에 빨대가 두 개 꽂혀 있습니다. 한 번에 마실까요, 반씩 나눠 마실까요?
 
-에용.zip에서 만든 **PC 키보드·마우스용 브라우저 게임**입니다. Chrome이나 Edge에서 하드웨어 가속을 켜고 열어 주세요. 처음에는 약 42MB의 게임 파일과 그래픽을 준비하는 데 시간이 걸립니다. 화면을 클릭하거나 키를 누르면 소리가 시작됩니다.
+에용.zip에서 만든 PC 키보드·마우스용 게임입니다. WebGL 2를 지원하는 Chrome 또는 Edge로 열어 주세요. 첫 접속 때 약 55MB를 내려받습니다. 모바일에서는 [58초 하이라이트와 게임 소개](https://aeyongzip.github.io/lab/gangnam/guide/)를 볼 수 있습니다.
+
+## V9 바로 시작
+
+| 첫 화면 | 미션 | 조작 |
+| --- | --- | --- |
+| **8** | [팀장님, 저 지금 급해요](https://aeyongzip.github.io/lab/gangnam/?fps=60&week=8&start=key) | W로 다가가 F로 대화하세요. 결과 화면에서 I로 엽서를 봅니다. |
+| **9** | [출근 네컷](https://aeyongzip.github.io/lab/gangnam/?fps=60&walk=9&start=key) | 사진관에서 F를 누르고 1~3으로 포즈를 고르세요. |
+| **9 → Q** | [강남김밥](https://aeyongzip.github.io/lab/gangnam/?fps=60&walk=11&start=key) | 동료들과 대화한 뒤 F나 Space로 주문을 마감하세요. |
+| **0** | [대리 출근](https://aeyongzip.github.io/lab/gangnam/?fps=60&walk=10&start=key) | Space로 출발해 방향키로 날고 로비에서 F로 태그하세요. |
+
+네컷 사진과 경주 우승 후의 변화를 이어서 보려면 같은 창에서 Home으로 돌아가 9 → 0 → 8 순서로 플레이하세요. 새로고침하면 촬영한 사진은 사라집니다.
 
 ## 오늘의 미션
 
@@ -36,10 +47,10 @@
 - **C**는 시점, **M**은 지도, **K**는 음악, **V**는 전체 소리입니다. 느리면 **L**로 그래픽 부하를 줄여 보세요.
 - **P**로 쉬어 가며 조작법을 확인할 수 있습니다. **R**은 재시작, **Home**은 첫 화면입니다.
 
-기록은 브라우저에 저장됩니다. 강남역 일대를 압축한 가상의 거리입니다. 건물, 상호, 노선과 대사는 게임을 위해 각색했습니다. 072번의 한국어 안내방송은 Qwen3-TTS Sohee로 합성했습니다.
+기록은 브라우저에 저장됩니다. 강남역 일대를 압축한 가상의 거리입니다. 건물, 상호, 노선과 대사는 게임을 위해 각색했습니다. 캐릭터 음성과 072번 안내방송은 Qwen3-TTS로 합성했습니다.
 
 ## 제작 자료
 
-게임 HTML에 모델, 동작, 텍스처와 음악 제작에 관한 고지를 포함했습니다. [Three.js](THREE-LICENSE.txt) · [글꼴 사용 조건](OFL.txt) · [MakeHuman](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) · [Poly Haven](https://polyhaven.com/license)
+[제작 자료](CREDITS.md)와 게임 HTML에 모델, 동작, 텍스처와 음악 제작에 관한 고지를 포함했습니다. [Three.js](THREE-LICENSE.txt) · [글꼴 사용 조건](OFL.txt) · [MakeHuman](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) · [Poly Haven](https://polyhaven.com/license)
 
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
