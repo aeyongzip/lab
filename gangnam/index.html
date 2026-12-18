@@ -2,12 +2,12 @@
 <html lang="ko"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>강남역 08:17 · 두 번째 출근 V11 | 에용.zip</title>
-<meta name="description" content="사원증이 없어졌는데 벌써 출근했다고요? 아침 8시 17분 강남역에서 시작하는 PC 웹게임. 길을 찾고, 버스를 타고, 에용 GT로 하늘을 날아보세요.">
+<title>강남역 08:17 · 오늘도 강남 V12 | 에용.zip</title>
+<meta name="description" content="사원증이 없어졌는데 벌써 출근했다고요? 아침 8시 17분 강남역에서 시작하는 PC 웹게임. 반차골목을 걷고 한강 출근선에 올라보세요.">
 <link rel="canonical" href="https://aeyongzip.github.io/lab/gangnam/">
-<meta property="og:title" content="강남역 08:17 · 두 번째 출근 V11">
+<meta property="og:title" content="강남역 08:17 · 오늘도 강남 V12">
 <meta property="og:description" content="사라진 사원증을 찾아 강남역부터 한강까지. 에용.zip의 PC 웹게임">
-<meta property="og:image" content="https://aeyongzip.github.io/lab/gangnam/play/morning11.webp">
+<meta property="og:image" content="https://aeyongzip.github.io/lab/gangnam/play/morning12.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#091920">
 <link rel="icon" href="data:,">
@@ -63,28 +63,31 @@
 }
 #launch.failed{overflow:auto;touch-action:pan-y}#launch.failed main{padding-block:24px}#launch.failed:before{position:fixed;background:linear-gradient(18deg,#01131bf9 4%,#03141cce 43%,transparent 85%)}#launch.failed img{position:fixed}
 @media(max-height:520px){#launch main,#launch.morning main{margin-top:0;margin-bottom:0;width:86vw}#launch #opening{font-size:34px}#tools,#phone{margin-top:8px}#launch p{margin:.3rem 0}}
+@media (max-width:560px){#launch a,#launch button{font-size:13px;padding:11px 12px}#launch #tools {gap:7px;margin-top:12px}#launch #tip{font-size:13px}#launch.failed main{width:89vw;margin-inline:5.5vw}}
 </style></head>
 <body>
 <div id="launch" class="morning">
-<img alt="" id="poster"><img alt="" id="morning" fetchpriority="high" src="./play/morning11.webp">
+<img alt="" id="poster" src="./play/title.webp" fetchpriority="low"><img alt="" id="morning" fetchpriority="high" src="./play/morning12.webp">
 <main>
-<small id="badge">에용.zip　/　강남역 08:17　·　V11</small>
-<strong id="opening">두 번째 출근</strong>
+<small id="badge">에용.zip　/　강남역 08:17　·　V12</small>
+<strong id="opening">오늘도 강남</strong>
 <i id="meter" role="progressbar" aria-label="게임 자료 준비" aria-valuemin="0" aria-valuemax="100"></i>
 <p id="progress" role="status">강남역으로 가는 중입니다.</p>
 <p id="tip">W A S D 이동　·　E 대화　·　M 지도</p>
 <div id="phone" hidden><button id="copy">PC용 주소 복사</button><button id="run">이 기기에서 실행</button><input type="text" readonly hidden id="address" aria-label="게임 주소"></div>
-<div id="tools"><button id="again" hidden>다시 시도</button><a href="./guide/" target="_blank" rel="noopener">게임 소개와 조작법 ↗</a><a href="./v9/">이전 버전 · V9</a></div>
+<div id="tools"><button id="again" hidden>다시 시도</button><a href="./guide/" target="_blank" rel="noopener">지도와 조작법 ↗</a><a href="./v11/">V11 이어하기</a><a href="./v9/">V9</a></div>
 <noscript>게임을 시작하려면 자바스크립트를 켜 주세요.</noscript>
 </main>
 </div>
 <script>
 (async () => {
  'use strict';
- const info={"build":"530c1d8b46bce14c70e8b5173e71c3c90223d81a013b0645ee3354b1ebbac651","engine":"play/city-3708f327b5.js","integrity":"sha256-NwjzJ7VLR43YBnC0DgADO/A92K8JdLkG1GH1/S8LI2Y=","packs":[{"file":"play/area-01-0dab820c59.pack","size":9815118,"sha":"0dab820c59d4c491586f9f2007814be7523a5505e0fce8f04a4154d92eeeac24"},{"file":"play/area-02-df5d7f1723.pack","size":10464526,"sha":"df5d7f17235e0e657f09b1047042ff21ec26c5d48fd3c4a294ce621a5ad1fb8c"},{"file":"play/area-03-aeea44b667.pack","size":8968123,"sha":"aeea44b667df911838bd7073258f8d389fa9e08ddc73b93fac7f24b587aaea93"},{"file":"play/area-04-17fb610def.pack","size":5072507,"sha":"17fb610def5fdcb71600651a2cf9c9d3425c91b638e2731141c07ea2dfbc2562"},{"file":"play/area-05-e70ddc9561.pack","size":7816919,"sha":"e70ddc95618f483561a186c657364de3f8c111308d463c3fd4375ed207eab02f"},{"file":"play/area-06-238404f89b.pack","size":6568711,"sha":"238404f89b4e598c74790e0f0058fad8b5b6432774b20028a77ec154a7664e12"},{"file":"play/area-07-a7ad1254d9.pack","size":9169499,"sha":"a7ad1254d9063a644eb05b6f588889c352060d962f110b2e4ba000d4c9632120"},{"file":"play/area-08-45a964d94a.pack","size":1253708,"sha":"45a964d94a5fe223a2382f5f40e1ca5d5146dbccaa8c0345cfd852730986702e"}],"count":59}, mode=new URLSearchParams(location.search);
+ const info={"build":"b8417f2b11969f920050252de6b22ef3c05b3f85afbb98c64867b1362aad51ef","engine":"play/city-2950c630bd.js","integrity":"sha256-KVDGML2rPLFHo8LFHPK5t3u0DsvJQcyWVzjNSJ0/Ky0=","packs":[{"file":"play/area-01-361fbeae25.pack","size":10704436,"sha":"361fbeae2508b9f3268d53658f2b87b36667a7c4dbbc9b1a2658dde80aa7b782"},{"file":"play/area-02-c3349d6416.pack","size":10011953,"sha":"c3349d64165ebcfb65a7103578d666fedc8dc1b2286e212f9af5b29ccb905ecf"},{"file":"play/area-03-7d471d1af3.pack","size":7700148,"sha":"7d471d1af3e7f4f04a74856877bb3c2884378b900dea04476dfa3eef7bedde79"},{"file":"play/area-04-9fb651ebb1.pack","size":8498897,"sha":"9fb651ebb1c081b85461a442072c490ab4e0f7303db27815c7c2d2d16ae0c416"},{"file":"play/area-05-f657cc7654.pack","size":8668568,"sha":"f657cc7654be142431a9ffaf8aebc0ab8c532ac6d37df2e6dd1f672570035d33"},{"file":"play/area-06-ba1e729082.pack","size":8665226,"sha":"ba1e729082f7c1ec30f7bd8ab88b6cf94b23a76640a5f7e65e85c49dc5e1a904"},{"file":"play/area-07-0d99efa4fa.pack","size":10656353,"sha":"0d99efa4fa085f7be6a7a73e61152a072520e140d19e92bcac98a8c1fd717123"},{"file":"play/area-08-3e30b602bc.pack","size":489599,"sha":"3e30b602bc375209545ea9476bc4e601a4f91dbe02deddcba302fb8cb15499e7"}],"count":73}, mode=new URLSearchParams(location.search);
  const launch=document.querySelector('#launch'), title=document.querySelector('#opening'), message=document.querySelector('#progress'), meter=document.querySelector('#meter');
  const tools=document.querySelector('#tools'), handheld=matchMedia('(pointer: coarse) and (hover: none)').matches && !matchMedia('(any-pointer:fine)').matches;
- const url=new URL('./',location.href).href;
+ const link=new URL('./',location.href);
+ for(const k of ['city','guest','district','river','week','walk','stamp','start','story','jam']) if(mode.has(k))link.searchParams.set(k,mode.get(k));
+ const url=link.href;
  const phone=document.querySelector('#phone'), again=document.querySelector('#again');
  document.querySelector('#copy').onclick=async()=>{
    try{await navigator.clipboard.writeText(url);document.querySelector('#copy').textContent='주소 복사 완료'}
@@ -98,7 +101,7 @@
  }
  if(handheld && !mode.has('pc')){
    phone.hidden=false;
-   stop('두 번째 출근','PC에서 키보드와 마우스로 플레이하세요. 주소를 복사하거나 먼저 강남역을 둘러보세요.',false);
+   stop('오늘도 강남','PC에서 키보드와 마우스로 플레이하세요. 주소를 복사하거나 먼저 강남역을 둘러보세요.',false);
    return;
  }
  if(!('DecompressionStream' in window)||!window.crypto?.subtle){
@@ -162,7 +165,7 @@
    message.textContent='강남역의 건물과 조명을 준비하고 있어요.';
    const font=new FontFace('OfficeBlack','url(data:font/woff2;base64,'+data.__interface+') format("woff2")',{weight:'900'});
    delete data.__interface;document.fonts.add(await font.load());
-   window.__gangnamV11Data=data;
+   window.__gangnamV12Data=data;
    window.addEventListener('webglcontextlost',()=>stop('화면 연결이 끊겼어요','그래픽 장치를 확인한 뒤 다시 시작해 주세요.'),true);
    const script=document.createElement('script');script.src='./'+info.engine;script.integrity=info.integrity;
    await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;document.head.append(script)});
@@ -170,7 +173,7 @@
    await Promise.all([window.gangnam.ready,document.fonts.ready]);
    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!launch.classList.contains('failed')){launch.classList.add('gone');launch.inert=true;document.activeElement?.blur()}}));
  }catch(e){
-   aborted=true;console.error('Gangnam V11',e?.message||'load error');
+   aborted=true;console.error('Gangnam V12',e?.message||'load error');
    stop(phase?'게임을 시작할 수 없어요':'자료를 받지 못했어요',phase?'PC용 Chrome이나 Edge의 하드웨어 가속 설정을 확인하고 다시 시도해 주세요.':'인터넷 연결을 확인하고 다시 시도해 주세요.');
  }
 })();

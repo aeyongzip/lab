@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강남역 08:17 · V11 게임 안내 | 에용.zip</title>
+<meta name="theme-color" content="#081217">
+<meta name="description" content="강남역 11번 출구에서 에용 GT를 찾고 0817번 버스로 한강까지. 두 번째 출근의 첫 단서, 길 찾기와 키보드 조작법.">
+<link rel="canonical" href="https://aeyongzip.github.io/lab/gangnam/guide/v11.html">
+<meta property="og:title" content="강남역 08:17 · 두 번째 출근 V11">
+<meta property="og:image" content="https://aeyongzip.github.io/lab/gangnam/play/morning11.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+:root{color-scheme:dark;--paper:#f6f2e9;--mint:#96f2da;--gold:#ffcf7e;--line:#f1fff326;--dark:#081217}
+body{margin:0;background:var(--dark);color:var(--paper);font:16px/1.76 system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;letter-spacing:-.025em;word-break:keep-all}
+a{color:inherit;text-decoration:none}a:hover,summary:hover{color:var(--mint)}a:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:.28rem}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:850;letter-spacing:-.055em;line-height:1.25}
+.frame{width:min(1150px,88vw);margin:auto}header{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{font-size:21px;letter-spacing:-.065em;font-weight:900}.brand span{color:#ff8462;font-family:monospace;letter-spacing:-.075em}
+nav,.actions,footer .links{display:flex;gap:clamp(14px,2.5vw,30px);align-items:center;font-size:15px;font-weight:700;flex-wrap:wrap}
+.hero{position:relative;overflow:hidden;isolation:isolate;background:#182222}
+.hero img,.hero:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;object-position:62% 45%}
+.hero:after{content:"";z-index:-1;background:linear-gradient(90deg,#041116f8,#041318cb 26%,#0713185b 54%,transparent 79%),linear-gradient(0deg,#081217,transparent 33%)}
+.hero .frame{min-height:clamp(532px,43vw,735px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:4.8rem 0}
+.station,.eyebrow{display:flex;align-items:center;gap:.68em;color:var(--mint);font-size:14px;font-weight:750;letter-spacing:.035em}
+.station b{display:grid;place-items:center;border-radius:50%;background:var(--gold);color:#07151b;width:29px;height:29px;font-size:15px;letter-spacing:-.06em}
+.station span{font-size:13px;color:#f1efe8b8;font-variant-numeric:tabular-nums;padding-left:.84em;border-left:1px solid #fff4;line-height:1.1}
+h1{font-size:clamp(55px,6.5vw,104px);margin:22px 0 15px;line-height:1.1}.intro{color:#efece5;font-size:clamp(17px,1.5vw,22px);line-height:1.55;font-weight:600}
+.actions{margin:2.1rem 0 .9rem;gap:12px}
+.cta{display:inline-flex;align-items:center;justify-content:center;font:750 17px/1.1 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.035em;border-radius:11px;padding:18px 24px;color:#0b201f;background:var(--mint);gap:18px}
+.cta:hover{background:#c5ffeb;color:#07181d}.cta.alt{border:1px solid #fff5;color:var(--paper);background:#08171cb3}.cta.alt:hover{border-color:var(--mint)}
+.cta svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sub{color:#d5dfdf;font-size:14px;line-height:1.64}.wide{display:grid;grid-template-columns:31fr 69fr;gap:5%;padding:clamp(48px,6vw,86px) 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(29px,3vw,45px);margin:.55rem 0 1.3rem}h3{font-size:22px;margin-bottom:9px;color:var(--paper)}
+.steps{display:grid;gap:33px;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:38px 1fr;gap:17px;color:#c2cfd3}
+.steps b{display:grid;place-items:center;color:var(--gold);font:600 15px/1 ui-monospace,monospace;height:34px;border:1px solid #ffcf7e80;border-radius:50%}
+kbd{display:inline-block;white-space:nowrap;min-width:1.65em;vertical-align:.05em;text-align:center;color:#fff4da;background:#17282f;border:1px solid #52646c;border-bottom-width:2px;border-radius:5px;padding:.14em .42em;font:650 .9em/1.22 ui-monospace,Consolas,monospace;letter-spacing:0;margin:1px}
+.bus{margin-top:48px;padding:26px 0 18px}.bus .number{color:#091a1c;background:var(--mint);font:bold 22px/1 ui-monospace,monospace;border-radius:7px;padding:5px 10px;letter-spacing:-.06em;margin-right:12px}
+.route{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);font-weight:650;line-height:1.45}
+.route li{position:relative;text-align:center;padding-top:24px}.route li:before,.route li:after{content:"";position:absolute;background:var(--mint);top:0}
+.route li:before{height:4px;left:0;right:0}.route li:after{left:50%;width:13px;height:13px;top:2px;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 3px #081217,0 0 0 5px var(--mint)}
+.route li:first-child:before{left:50%}.route li:last-child:before{right:50%}
+.bus p{color:#b8cacd;margin-top:22px;font-size:15px}
+#controls dl{margin:0;display:grid;grid-template-columns:126px 1fr;align-items:baseline}
+dt,dd{margin:0;padding:13px 0;line-height:1.7}dt{font-weight:750;color:var(--paper)}
+dd{color:#c5d2d4}details{border-bottom:1px solid #ccfff51a;padding:14px 0}
+summary{cursor:pointer;color:var(--paper);font-size:18px;font-weight:700;line-height:1.55}
+details p{color:#c3d3d5;margin:.8em 0}details a,footer a{color:var(--mint)}
+footer{padding:40px 0 54px;display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;font-size:14px;color:#adc1c6}
+footer .links{font-size:14px}
+@media(max-width:780px){
+ .frame{width:88vw}header{min-height:58px}.brand{font-size:18px}nav{font-size:13px;gap:17px}nav a:first-child{display:none}
+ .hero img{height:64%;object-position:83% 46%}.hero:after{background:linear-gradient(0deg,#081217 37%,#081217ca 52%,transparent 82%)}
+ .hero .frame{min-height:auto;padding:clamp(206px,64vw,350px) 0 20px}
+ h1{margin:13px 0 15px;font-size:clamp(44px,11.5vw,72px)}.station{font-size:13px}.station b{width:25px;height:25px}
+ .actions{gap:9px;display:grid;grid-template-columns:1fr 1fr;margin-top:22px;width:100%}.cta{font-size:15px;padding:16px 5px;gap:8px}
+ .sub{font-size:13px}.wide{display:block;padding:44px 0}h2{margin:.45rem 0 1.65rem}
+ .steps li{grid-template-columns:29px 1fr;gap:13px;font-size:15px}.steps b{font-size:14px;height:29px}h3{font-size:20px}
+ .bus{margin-top:28px}.bus h3{line-height:1.6}.bus .number{font-size:18px}.route{display:block;margin:23px 0 0 9px}
+ .route li{text-align:left;padding:9px 0 9px 25px}
+ .route li:before,.route li:first-child:before,.route li:last-child:before{top:0;bottom:0;left:0;right:auto;height:auto;width:3px}
+ .route li:first-child:before{top:50%}.route li:last-child:before{bottom:50%}
+ .route li:after{top:50%;left:1.5px;width:10px;height:10px}
+ #controls dl{display:block}dt{padding:12px 0 0}dd{padding:6px 0 10px;border-bottom:1px solid #ccfff51a;font-size:15px}
+ summary{font-size:16px}footer{padding:26px 0 35px}footer .links{gap:10px 16px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="frame">
+ <a class="brand" href="../../" aria-label="에용랩 홈">에용<span>.zip</span></a>
+ <nav aria-label="게임 안내"><a href="#start">처음이라면</a><a href="#controls">조작법</a><a href="../v11/">게임 시작 ↗</a></nav>
+</header>
+<main>
+<section class="hero">
+ <img src="../play/morning11.webp" alt="사원증 없이 강남역 11번 출구 앞에 선 에용" fetchpriority="high">
+ <div class="frame">
+  <div class="station"><b>11</b> 강남역　08:17 <span>V11</span></div>
+  <h1>두 번째 출근</h1>
+  <p class="intro">“에용 님, 출근이 완료됐습니다.”<br>저 아직 강남역인데요?</p>
+  <div class="actions">
+   <a class="cta" href="../v11/">플레이하기 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+   <a class="cta alt" href="../v11/?city=1&amp;guest=1">저장 없이 체험</a>
+  </div>
+  <p class="sub">PC용 Chrome·Edge　/　키보드와 마우스　/　약 61MB<br>기록이 있으면 같은 브라우저에서 이어집니다.</p>
+ </div>
+</section>
+<div class="frame">
+ <section class="wide" id="start">
+  <div><div class="eyebrow">08:17　·　강남역 대합실</div><h2>사원증은<br>어디 갔지?</h2></div>
+  <ol class="steps">
+   <li><b>01</b><div><h3>바닥에 떨어진 주황색 줄</h3>강남역을 나가기 전에 <kbd>E</kbd>를 누르세요. <kbd>1</kbd>로 줄을 주운 다음 역무원에게 물어보세요. 길 건너 카페에 먼저 들러도 됩니다.</div></li>
+   <li><b>02</b><div><h3>길을 잃었다면</h3><kbd>M</kbd>으로 지도를 열고 <kbd>↑</kbd> <kbd>↓</kbd>로 목적지를 고른 뒤 <kbd>Enter</kbd>를 누르세요. 화살표를 따라 걸어가면 됩니다. 들은 이야기는 <kbd>J</kbd>로 다시 볼 수 있어요.</div></li>
+   <li><b>03</b><div><h3>영상 속 하얀 차를 타려면</h3>걸어 다닐 때 <kbd>G</kbd>로 에용 GT의 위치를 찾으세요. 차 옆에서 <kbd>E</kbd>로 타고 큰길에서 <kbd>G</kbd>를 한 번 더 누르면 하늘로 뜹니다. <kbd>N</kbd>을 누르면 소나기가 내려요.</div></li>
+  </ol>
+ </section>
+ <section class="bus" aria-label="게임 속 0817번 순환버스">
+  <h3><span class="number">0817</span>오늘은 한강으로 갈까요?</h3>
+  <ol class="route"><li>강남역 11번 출구</li><li>에용커피 앞</li><li>한강 나들목</li><li>잠원 산책길</li><li>은행나무 공원</li><li>에용랩 앞</li></ol>
+  <p>정류장에서 <kbd>E</kbd>로 행선지를 선택하세요. 창가에 앉아 <kbd>C</kbd>로 시점을 바꿔 보세요. 시간제한이 있는 일을 맡은 동안은 버스를 탈 수 없어요.</p>
+ </section>
+ <section id="controls" class="wide">
+  <div><div class="eyebrow">키보드와 마우스</div><h2>조작법</h2></div>
+  <dl>
+   <dt>걷기</dt><dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 이동　<kbd>Shift</kbd> 달리기　마우스 왼쪽 드래그로 둘러보기</dd>
+   <dt>대화와 조사</dt><dd><kbd>E</kbd> 시작　숫자 또는 방향키와 <kbd>Enter</kbd>로 선택　<kbd>Esc</kbd> 닫기</dd>
+   <dt>길 찾기</dt><dd><kbd>M</kbd> 지도　<kbd>J</kbd> 수첩　<kbd>Tab</kbd> 전환　지도에서 <kbd>X</kbd> 안내 끄기</dd>
+   <dt>운전</dt><dd><kbd>G</kbd> 내 차 찾기　<kbd>E</kbd> 타고 내리기　<kbd>Space</kbd> 제동　<kbd>F</kbd> 경적</dd>
+   <dt>비행</dt><dd><kbd>G</kbd> 이착륙　<kbd>Space</kbd> 상승　<kbd>F</kbd> 하강</dd>
+   <dt>카메라</dt><dd><kbd>O</kbd> 촬영 모드　<kbd>C</kbd> 확대　<kbd>Space</kbd> 촬영　<kbd>S</kbd> 사진 저장</dd>
+   <dt>거리 풍경</dt><dd><kbd>B</kbd> 빛 바꾸기　<kbd>N</kbd> 소나기　<kbd>H</kbd> 화면 안내　<kbd>Y</kbd> 커피 마시기</dd>
+   <dt>환경 설정</dt><dd><kbd>V</kbd> 전체 소리　<kbd>K</kbd> 음악　<kbd>L</kbd> 그래픽 부하 줄이기</dd>
+   <dt>잠시 멈추기</dt><dd><kbd>P</kbd> 일시정지　<kbd>P</kbd> → <kbd>T</kbd> 역으로 복귀　<kbd>Home</kbd> 이전 에피소드 메뉴</dd>
+  </dl>
+ </section>
+ <section class="wide">
+  <div><div class="eyebrow">플레이 도움말</div><h2>잠깐만요</h2></div>
+  <div>
+   <details><summary>휴대폰에서도 운전할 수 있나요?</summary><p>이 버전은 PC용입니다. 휴대폰에서 <a href="../v11/">게임 시작 화면</a>을 열고 ‘PC용 주소 복사’를 눌러 컴퓨터로 보내 주세요. 키보드와 마우스가 필요합니다.</p></details>
+   <details><summary>느리거나 화면이 열리지 않아요.</summary><p>처음 열면 게임 자료를 받은 뒤 거리와 조명을 준비합니다. PC의 Chrome이나 Edge에서 WebGL 2와 그래픽 가속을 지원하는지 확인하세요. 실행한 뒤에는 <kbd>L</kbd>을 누르거나 창 크기를 줄여 보세요.</p></details>
+   <details><summary>이어 하려면 어떻게 저장하나요?</summary><p>차에서 내린 뒤 걸어 다니는 상태에서 <kbd>P</kbd>로 멈추고 창을 닫으세요. 같은 기기와 브라우저 프로필에서 이어집니다. 사이트 데이터를 지우면 기록과 사진도 사라질 수 있어요. ‘저장 없이 체험’은 기존 기록을 건드리지 않습니다.</p></details>
+   <details><summary>지난 영상의 출근지옥은 어디 있나요?</summary><p><a href="../v9/">V9 바로 플레이</a>와 <a href="./v9.html">V9 하이라이트·조작법</a>도 그대로 남겨뒀습니다. 강남역과 한강 일대의 건물, 버스 노선, 상호와 사건은 게임을 위해 각색했습니다.</p></details>
+  </div>
+ </section>
+</div>
+</main>
+<footer class="frame">
+ <span>에용.zip · 강남역 08:17 · V11</span>
+ <div class="links"><a href="../v11/">플레이하기 ↗</a><a href="../">최신판 V12</a><a href="../v9/">V9</a><a href="https://github.com/aeyongzip/lab/blob/main/gangnam/v11/CREDITS.md">제작 자료와 이용 조건</a></div>
+</footer>
+</body></html>
